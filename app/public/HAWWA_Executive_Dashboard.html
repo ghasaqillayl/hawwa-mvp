@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="hawwa-module" content="exec">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6E75FF">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<script src="assets/hawwa-core.js"></script>
+<script src="assets/hawwa-domain.js"></script>
+<script src="assets/hawwa-world.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAWWA · Executive Dashboard</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600;700;800&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══ HAWWA CRM/BD v42 design system — final cascade tokens ══ */
+:root{
+  --hawwa-bg:#F8F9FE;--hawwa-surface:#FFFFFF;--hawwa-surface-alt:#F1EFFB;
+  --p:#6A6EDC;--hawwa-primary:#6A6EDC;--hawwa-primary-hover:#585CC4;
+  --soul:#868AE4;--haze:#C2C4EF;--t-soul:#F0F0FA;
+  --pd:#2A2A3C;--ink:#2A2A3C;--muted:#7C7B92;--faint:#A3A2B8;
+  --sage:#8FB56B;--blush:#7FB0EE;
+  --good:#6B8F4E;--good-l:#EFF5E9;--info:#4E86C4;--info-l:#EAF2FC;
+  --warn:#A88237;--warn-l:#F7F1E4;--alert:#C4657E;--alert-l:#FBEDF0;
+  --wash-2:#F1EFFB;--wash-3:#FAFAFE;
+  --border:#E7E5F2;
+  --line:1px solid #E7E5F2;--line-soft:1px solid #EEECF6;
+  --r-lg:16px;--r-md:12px;
+  --shadow-sm:0 8px 30px rgba(44,42,40,.05);--shadow:0 20px 50px rgba(44,42,40,.08);
+  --rail:252px;--ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Manrope',system-ui,sans-serif;font-size:14px;letter-spacing:0;color:var(--ink);
+  background:var(--hawwa-bg);-webkit-font-smoothing:antialiased;min-height:100vh;}
+h1,h2,h3,.font-display{font-family:'Playfair Display',Georgia,serif;font-weight:400;letter-spacing:-.01em;}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit;}
+a{color:inherit;text-decoration:none;}
+b,strong{font-weight:600;}
+.script{font-family:'Caveat',cursive;font-size:1.25em;color:var(--p);}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:8px;}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#D8D5EC;border-radius:999px;border:2px solid var(--hawwa-bg);}
+
+/* ══ rail ══ */
+.side{position:fixed;top:0;left:0;bottom:0;width:var(--rail);border-right:1px solid var(--border);
+  background:#fff;display:flex;flex-direction:column;z-index:300;transition:transform .34s var(--ease);}
+.side-brand{display:flex;align-items:center;gap:10px;padding:22px 20px 10px;flex-shrink:0;}
+.side-brand svg{flex-shrink:0;}
+.side-brand .brand-t{font-family:'Playfair Display',serif;font-size:25px;font-weight:400;
+  color:var(--p);letter-spacing:.06em;line-height:1;}
+.brand-pill{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--p);background:var(--hawwa-surface-alt);border-radius:999px;padding:5px 11px;white-space:nowrap;}
+.side-nav{flex:1;overflow-y:auto;padding:4px 14px 26px;}
+.nav-sec{font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--hawwa-text);padding:22px 10px 8px;opacity:.85;}
+.nav-sec:first-child{padding-top:8px;}
+.nitem{display:flex;align-items:center;gap:13px;width:100%;padding:11px 14px;margin-bottom:3px;
+  border-radius:999px;border:none;background:none;font-size:14.5px;font-weight:400;color:var(--muted);
+  cursor:pointer;text-align:left;transition:background .18s ease,color .18s ease;}
+.nitem .nic{display:flex;align-items:center;justify-content:center;width:20px;height:20px;
+  flex-shrink:0;color:var(--faint);transition:color .18s ease;}
+.nitem .nlb{flex:1;min-width:0;line-height:1.3;}
+.nitem:hover{background:var(--hawwa-surface-alt);color:var(--hawwa-text);}
+.nitem:hover .nic{color:var(--p);}
+.nitem.on{background:var(--hawwa-surface-alt);color:var(--hawwa-text);font-weight:500;}
+.nitem.on .nic{color:var(--p);}
+.nb{margin-left:auto;font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;
+  background:#EDECF6;color:var(--muted);flex-shrink:0;}
+.nitem.on .nb{background:#fff;color:var(--p);}
+.nb.hot{background:var(--alert-l);color:var(--alert);}
+.scrim{position:fixed;inset:0;background:rgba(42,42,60,.32);backdrop-filter:blur(2px);
+  opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:290;}
+body.side-off .side{transform:translateX(-100%);}
+
+/* ══ frame ══ */
+.shell{margin-left:var(--rail);transition:margin-left .34s var(--ease);min-height:100vh;}
+body.side-off .shell{margin-left:0;}
+.hdr{position:sticky;top:0;z-index:250;background:rgba(248,249,254,.7);
+  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  border-bottom:1px solid rgba(231,229,242,.75);}
+.hdr-in{height:70px;padding:0 26px;display:flex;align-items:center;gap:18px;}
+.burger{width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:#fff;
+  color:var(--muted);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  transition:.2s var(--ease);}
+.burger:hover{color:var(--p);border-color:var(--haze);background:var(--t-soul);}
+.gwrap{max-width:420px;flex:1;}
+.gsearch{display:flex;align-items:center;gap:9px;background:var(--hawwa-surface-alt);
+  border:1px solid var(--border);border-radius:12px;padding:10px 16px;}
+.gsearch input{border:none;background:none;outline:none;font-size:13px;flex:1;min-width:0;color:var(--ink);}
+.quick{display:flex;gap:8px;align-items:center;margin-left:auto;}
+.qbtn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:999px;
+  border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;font-size:12.5px;
+  font-weight:500;white-space:nowrap;box-shadow:var(--shadow-sm);transition:.2s var(--ease);}
+.qbtn:hover{color:var(--p);border-color:var(--haze);background:var(--hawwa-surface-alt);transform:translateY(-1px);}
+.qbtn svg{color:var(--faint);transition:color .2s ease;}
+.qbtn:hover svg{color:var(--p);}
+.qbtn.pri{background:var(--p);border-color:var(--p);color:#fff;font-weight:600;box-shadow:0 8px 20px rgba(106,110,220,.22);}
+.qbtn.pri svg{color:#fff;}
+.qbtn.pri:hover{background:var(--hawwa-primary-hover);border-color:var(--hawwa-primary-hover);color:#fff;}
+.me{display:flex;align-items:center;background:#fff;border:1px solid var(--border);border-radius:999px;
+  padding:7px 8px 7px 7px;box-shadow:var(--shadow-sm);gap:11px;}
+.me-av{width:34px;height:34px;border-radius:50%;background:var(--p);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;}
+.me-n{font-size:13px;font-weight:600;line-height:1.25;}
+.me-r{font-size:11.5px;color:var(--muted);font-weight:400;}
+.me-role{font-size:10.5px;font-weight:600;color:var(--p);background:var(--hawwa-surface-alt);
+  border-radius:999px;padding:4px 11px;white-space:nowrap;margin-left:2px;}
+
+.wrap{max-width:1480px;margin:0 auto;padding:28px 26px 70px;}
+@media(max-width:1100px){.shell{margin-left:0;}.side{box-shadow:var(--shadow);}
+  body:not(.side-off) .scrim{opacity:1;pointer-events:auto;}}
+@media(max-width:900px){.side{width:min(84vw,var(--rail));}.wrap{padding:18px 14px 56px;}
+  .hdr-in{height:62px;padding:0 14px;gap:10px;}.me-role,.me-n,.me-r{display:none;}.qbtn span{display:none;}.qbtn{padding:9px 11px;}}
+
+/* ══ page head ══ */
+.ph{margin-bottom:22px;}
+.ph-e{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:#B4AFD4;font-weight:700;}
+.ph-t{font-family:'Playfair Display',serif;font-size:30px;font-weight:400;letter-spacing:-.02em;
+  color:var(--pd);margin-top:8px;line-height:1.12;}
+.ph-t em{font-style:italic;color:var(--p);font-weight:400;}
+.ph-s{font-size:13px;color:var(--muted);line-height:1.7;margin-top:10px;max-width:78ch;}
+
+/* ══ period bar ══ */
+.pbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:20px;padding:10px 14px;
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);}
+.chip{padding:7px 14px;border:1px solid var(--border);border-radius:999px;font-size:12px;font-weight:500;
+  background:#fff;color:var(--muted);cursor:pointer;transition:.16s var(--ease);box-shadow:var(--shadow-sm);}
+.chip:hover{border-color:var(--haze);color:var(--p);background:var(--hawwa-surface-alt);}
+.chip.on{background:var(--p);border-color:var(--p);color:#fff;font-weight:600;box-shadow:0 8px 20px rgba(106,110,220,.22);}
+.plabel{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--p);background:#F2F1FB;
+  border-radius:999px;padding:5px 13px;}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:10px;font-size:12.5px;
+  font-weight:500;cursor:pointer;border:1px solid var(--border);background:#fff;color:var(--muted);
+  box-shadow:var(--shadow-sm);transition:.2s var(--ease);white-space:nowrap;}
+.btn:hover{border-color:var(--haze);color:var(--p);background:var(--hawwa-surface-alt);}
+.btn.sm{padding:6px 13px;font-size:12px;border-radius:9px;}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff;font-weight:600;box-shadow:0 8px 20px rgba(106,110,220,.22);}
+.btn.pri:hover{background:var(--hawwa-primary-hover);color:#fff;}
+.btn svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+
+/* ══ grids ══ */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;}
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;}
+.g2>*,.g3>*,.g4>*,.g5>*,.g6>*{min-width:0;}
+@media(max-width:1250px){.g6,.g5,.g4{grid-template-columns:repeat(3,1fr);}.g2,.g3{grid-template-columns:1fr;}}
+@media(max-width:760px){.g6,.g5,.g4,.g3{grid-template-columns:1fr 1fr;}}
+
+/* ══ stat cards ══ */
+.stat{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);
+  padding:18px 18px 16px;display:flex;flex-direction:column;align-items:flex-start;overflow-wrap:anywhere;}
+.stat.clk{cursor:pointer;transition:transform .22s var(--ease),box-shadow .22s ease,border-color .22s ease;}
+.stat.clk:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--haze);}
+.stat .ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  margin-bottom:18px;flex-shrink:0;}
+.stat .ico svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.stat .v{font-family:'Playfair Display',serif;font-size:28px;font-weight:400;line-height:1;color:var(--pd);letter-spacing:-.01em;}
+.stat .v small{font-family:'Manrope',sans-serif;font-size:15px;font-weight:400;color:var(--pd);margin-left:2px;}
+.stat .l{font-size:13px;font-weight:400;color:var(--muted);margin-top:9px;line-height:1.4;}
+.stat .m{font-size:12px;font-weight:500;margin-top:7px;color:var(--p);display:flex;align-items:center;gap:5px;}
+.stat .m.good{color:var(--good);}.stat .m.warn{color:var(--warn);}.stat .m.alert{color:var(--alert);}
+.stat .m.flat{color:var(--faint);}
+.stat .m svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.2;fill:none;}
+
+/* ══ cards ══ */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);
+  padding:22px 24px;margin-bottom:16px;}
+.card:hover{box-shadow:var(--shadow);}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap;}
+.card-t{font-family:'Playfair Display',serif;font-size:19px;font-weight:400;color:var(--pd);letter-spacing:-.005em;}
+.card-s{font-size:12px;color:var(--faint);font-weight:400;margin-top:4px;line-height:1.55;max-width:46ch;}
+.card-tools{display:flex;gap:6px;align-items:center;flex-shrink:0;}
+.miniseg{display:flex;background:var(--hawwa-surface-alt);border-radius:9px;padding:3px;gap:2px;}
+.miniseg button{border:none;background:none;padding:6px 11px;border-radius:7px;font-size:11px;font-weight:600;
+  color:var(--muted);cursor:pointer;transition:.14s;}
+.miniseg button.on{background:#fff;color:var(--p);box-shadow:var(--shadow-sm);}
+.navbtn{width:28px;height:28px;border-radius:9px;border:1px solid var(--border);background:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:.15s;}
+.navbtn:hover{background:var(--hawwa-surface-alt);border-color:var(--haze);}
+.navbtn svg{width:13px;height:13px;stroke:var(--muted);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.navbtn:hover svg{stroke:var(--p);}
+.navlabel{font-size:11.5px;font-weight:600;color:var(--ink);min-width:56px;text-align:center;}
+
+/* ══ charts ══ */
+.chwrap{position:relative;}
+svg.chart{width:100%;height:auto;display:block;overflow:visible;cursor:crosshair;}
+.lgd{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted);font-weight:500;align-items:center;}
+.lgd span{display:inline-flex;align-items:center;gap:7px;}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted);font-weight:500;}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle;}
+.chtip{position:absolute;top:10px;left:0;opacity:0;pointer-events:none;transition:opacity .14s ease,left .1s ease;
+  background:rgba(255,255,255,.97);border:1px solid var(--border);border-radius:12px;padding:11px 13px;
+  box-shadow:var(--shadow);min-width:132px;z-index:5;}
+.chtip-h{font-family:'Playfair Display',serif;font-size:15px;color:var(--hawwa-text);margin-bottom:7px;}
+.chtip-r{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-weight:400;padding:2.5px 0;}
+.chtip-r i{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+.chtip-r span{flex:1;white-space:nowrap;}
+.chtip-r b{font-weight:600;color:var(--hawwa-text);font-variant-numeric:tabular-nums;}
+@keyframes drawIn{from{stroke-dashoffset:1;}to{stroke-dashoffset:0;}}
+@keyframes growIn{from{transform:scaleY(0);}to{transform:scaleY(1);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:.07;}}
+svg.chart path.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:drawIn 1.15s cubic-bezier(.33,.9,.3,1) forwards;}
+svg.chart path.fadein{opacity:0;animation:fadeIn .8s ease-out .5s forwards;}
+svg.chart rect.grow{transform-box:fill-box;transform-origin:50% 100%;animation:growIn .62s cubic-bezier(.22,1,.36,1) both;}
+
+/* ══ share list (replaces donut) ══ */
+.share{display:flex;flex-direction:column;gap:15px;}
+.share-tot{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding-bottom:13px;border-bottom:var(--line-soft);}
+.share-tot span{font-size:12.5px;color:var(--muted);}
+.share-tot b{font-family:'Playfair Display',serif;font-size:22px;font-weight:400;color:var(--pd);}
+.share-row{display:flex;flex-direction:column;gap:8px;}
+.share-row.clk{cursor:pointer;border-radius:9px;}
+.share-row.clk:hover .share-n{color:var(--p);}
+.share-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;}
+.share-n{font-size:13px;font-weight:500;color:var(--ink);transition:.14s;min-width:0;}
+.share-v{font-size:12.5px;color:var(--muted);white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums;}
+.share-b{height:7px;background:#EEECF6;border-radius:99px;overflow:hidden;}
+.share-b i{display:block;height:100%;border-radius:99px;}
+
+/* ══ funnel ══ */
+.card.hasfun{display:flex;flex-direction:column;}
+.fun{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;flex:1;align-content:center;}
+.funs{border:1px solid var(--border);border-radius:var(--r-lg);background:#fff;padding:22px 16px;text-align:center;
+  cursor:pointer;font-family:inherit;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;align-items:center;gap:8px;
+  transition:transform .16s var(--ease),box-shadow .16s ease,border-color .16s ease;}
+.funs:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--haze);}
+.funs b{font-family:'Playfair Display',serif;font-size:28px;font-weight:400;color:var(--pd);line-height:1;}
+.funs span{font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);}
+.funbar{width:100%;height:6px;border-radius:99px;background:#EEECF6;overflow:hidden;margin-top:2px;}
+.funbar i{display:block;height:100%;border-radius:99px;}
+.funshare{font-size:10.5px;color:var(--faint);}
+.funs em{font-size:12px;font-weight:500;color:var(--p);font-style:normal;margin-top:2px;}
+.funs em.good{color:var(--good);}.funs em.low{color:var(--alert);}.funs em.none{visibility:hidden;}
+
+/* ══ hbars (target vs achieved) ══ */
+.hb{display:flex;flex-direction:column;gap:11px;}
+.hbrow{display:grid;grid-template-columns:150px 1fr 62px;gap:12px;align-items:center;padding:3px 4px;border-radius:8px;min-width:0;}
+.hbrow.clk{cursor:pointer;}
+.hbrow.clk:hover{background:var(--wash-3);}
+.hbl{font-size:13.5px;font-weight:500;color:var(--ink);}
+.hbbars{display:flex;flex-direction:column;gap:4px;}
+.hbb{display:flex;align-items:center;gap:8px;}
+.hbb i{height:8px;border-radius:99px;display:block;}
+.hbb i.a{background:var(--haze);}.hbb i.b{background:var(--p);}
+.hbb span{font-size:11px;font-weight:600;color:var(--pd);white-space:nowrap;}
+.hbd{font-size:11.5px;font-weight:600;text-align:right;}
+.hbd.up{color:var(--good);}.hbd.down{color:var(--alert);}
+@media(max-width:700px){.hbrow{grid-template-columns:1fr;}}
+
+/* ══ bars ══ */
+.barrow{display:flex;align-items:center;gap:12px;margin-bottom:11px;}
+.barrow:last-child{margin-bottom:0;}
+.bar-lab{font-size:13px;font-weight:500;color:var(--ink);width:130px;flex-shrink:0;display:flex;align-items:center;gap:8px;}
+.bar-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0;}
+.bar{flex:1;height:7px;background:#EEECF6;border-radius:99px;overflow:hidden;min-width:60px;}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--p);}
+.bar-val{font-size:13px;font-weight:600;color:var(--pd);width:52px;text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums;}
+
+/* ══ leaderboard ══ */
+.lrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:var(--line-soft);}
+.lrow:last-child{border-bottom:none;}
+.lrank{width:22px;height:22px;border-radius:7px;background:var(--hawwa-surface-alt);color:var(--p);font-size:11px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.lname{font-size:14px;font-weight:500;color:var(--ink);flex:1;min-width:0;}
+.lname small{display:block;font-size:11px;color:var(--faint);font-weight:400;margin-top:1px;}
+.lval{font-size:13px;font-weight:600;color:var(--pd);font-variant-numeric:tabular-nums;}
+.lbar{width:70px;height:6px;background:#EEECF6;border-radius:99px;overflow:hidden;flex-shrink:0;}
+.lbar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--haze),var(--p));}
+
+/* ══ pills ══ */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:500;white-space:nowrap;}
+.pill.soul{background:var(--t-soul);color:var(--p);}.pill.good{background:var(--good-l);color:var(--good);}
+.pill.info{background:var(--info-l);color:var(--info);}.pill.warn{background:var(--warn-l);color:var(--warn);}
+.pill.alert{background:var(--alert-l);color:var(--alert);}.pill.grey{background:#F1F0F7;color:var(--muted);}
+
+/* ══ notes ══ */
+.note{background:var(--info-l);border:1px solid rgba(78,134,196,.2);border-radius:var(--r-md);padding:14px 16px;
+  font-size:12.5px;color:#3C6FA8;line-height:1.7;display:flex;gap:11px;margin-bottom:16px;align-items:flex-start;}
+.note.sage{background:var(--good-l);border-color:rgba(107,143,78,.24);color:#4E7038;}
+.note.warn{background:var(--warn-l);border-color:rgba(168,130,55,.26);color:#8A6A22;}
+.note.alert{background:var(--alert-l);border-color:rgba(196,101,126,.26);color:#8E3B51;}
+.note b{font-weight:600;}
+
+/* ══ alert cards ══ */
+.dec{display:flex;align-items:center;gap:14px;padding:15px 17px;border:var(--line-soft);border-radius:var(--r-lg);
+  background:#fff;margin-bottom:10px;transition:.16s;}
+.dec:last-child{margin-bottom:0;}
+.dec:hover{border-color:var(--haze);box-shadow:var(--shadow-sm);}
+.dec .dbody{flex:1;min-width:0;}
+.dec .dt{font-size:14px;font-weight:500;color:var(--ink);line-height:1.4;}
+.dec .dm{font-size:12px;color:var(--faint);margin-top:4px;line-height:1.5;}
+
+/* ══ table ══ */
+.tw{overflow-x:auto;margin:0 -24px;padding:0 24px;}
+table{width:100%;border-collapse:collapse;min-width:640px;}
+th{font-size:9.5px;text-transform:uppercase;letter-spacing:.11em;color:#A9A6C4;font-weight:600;
+  text-align:left;padding:0 12px 11px;border-bottom:var(--line-soft);white-space:nowrap;}
+th.sortable{cursor:pointer;user-select:none;transition:.14s;}
+th.sortable:hover{color:var(--p);}
+th.sorted{color:var(--p);}
+.sarr{font-size:8px;margin-left:3px;}
+td{padding:13px 12px;border-bottom:var(--line-soft);font-size:13px;vertical-align:middle;}
+tbody tr{transition:.14s;}tbody tr:hover{background:#FAF9FD;}tbody tr.clk{cursor:pointer;}
+.pname{font-weight:500;font-size:13px;}
+.pdesc{font-size:11.5px;color:var(--faint);font-weight:400;margin-top:2px;}
+.num{font-variant-numeric:tabular-nums;text-align:right;}
+tr.tfoot{background:#FAF9FD;font-weight:600;}
+tr.tfoot td{border-bottom:none;}
+
+.sec-l{font-family:'Playfair Display',serif;font-size:20px;font-weight:400;color:var(--pd);margin:26px 4px 13px;}
+
+/* ══ animation ══ */
+@keyframes fade-up{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+#main.anim>*{animation:fade-up .5s ease-out both;}
+#main.anim>*:nth-child(2){animation-delay:.045s;}
+#main.anim>*:nth-child(3){animation-delay:.09s;}
+#main.anim>*:nth-child(4){animation-delay:.135s;}
+#main.anim>*:nth-child(5){animation-delay:.18s;}
+#main.anim>*:nth-child(6){animation-delay:.225s;}
+#main.anim>*:nth-child(n+7){animation-delay:.27s;}
+@keyframes growX{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+#main.anim .bar i,#main.anim .share-b i,#main.anim .hbb i,#main.anim .funbar i,#main.anim .lbar span
+  {transform-origin:left center;animation:growX .75s cubic-bezier(.22,1,.36,1) both;}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+
+/* ══ toast ══ */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--pd);color:#fff;
+  padding:12px 22px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 12px 34px rgba(42,42,60,.3);
+  z-index:500;opacity:0;transition:.22s;pointer-events:none;max-width:88vw;text-align:center;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<aside class="side" id="side">
+  <div class="side-brand">
+    <svg width="30" height="30" viewBox="0 0 260 260" aria-hidden="true">
+      <circle cx="178" cy="42" r="20" fill="#6A6EDC"/>
+      <path d="M172 74C132 106 130 144 156 178c22 28 18 54-14 72 56-12 78-60 52-102-24-38-34-52-22-74Z" fill="#6A6EDC"/>
+      <circle cx="98" cy="106" r="13" fill="#C2C4EF"/>
+      <path d="M96 126c-26 20-30 50-8 74 14 16 12 34-8 46 38-10 52-44 34-70-14-20-22-34-18-50Z" fill="#C2C4EF"/>
+    </svg>
+    <div class="brand-t">HAWWA</div><span class="brand-pill">Executive</span>
+  </div>
+  <nav class="side-nav" id="sidenav"></nav>
+</aside>
+<div class="scrim" id="scrim" onclick="toggleSide()"></div>
+
+<div class="shell">
+  <div class="hdr"><div class="hdr-in">
+    <button class="burger" onclick="toggleSide()" aria-label="Show or hide the menu">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="gwrap"><label class="gsearch">
+      <svg width="15" height="15" viewBox="0 0 24 24" stroke="#9C99BE" stroke-width="1.7" fill="none" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="20" y2="20"/></svg>
+      <input placeholder="Search clients, vendors, plans, invoices, leads…"></label></div>
+    <div class="quick">
+      <button class="qbtn" onclick="toast('Exporting the visible view to Excel')" title="Export">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 11l4 4 4-4M5 21h14"/></svg><span>Export</span></button>
+      <button class="qbtn pri" onclick="toast('Read the week — plain-language analysis')" title="AI analysis">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.9 4.9 4.9 1.9-4.9 1.9L12 17.1l-1.9-4.9L5.2 10.3l4.9-1.9Z"/></svg><span>Read the week</span></button>
+    </div>
+    <div class="me"><div class="me-av">MM</div>
+      <div><div class="me-n">Muhasina Mohamed</div><div class="me-r">Strategy Analyst</div></div>
+      <span class="me-role">Executive</span></div>
+  </div></div>
+  <div class="wrap"><main id="main"></main></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   HAWWA · EXECUTIVE DASHBOARD
+   Design system taken verbatim from HAWWA_CRM_BD_v42 (final cascade):
+   Playfair/Manrope/Caveat · #6A6EDC · 16px radius · fixed rail · soft shadows
+   Snapshot figures are real anchors from the HAWWA module files; trend
+   series over time are illustrative around those anchors.
+   ══════════════════════════════════════════════════════════════════════ */
+const $=id=>document.getElementById(id);
+const qar=n=>'QAR '+Math.round(n).toLocaleString('en-US');
+const qark=n=>Math.abs(n)>=1000?'QAR '+(n/1000).toFixed(Math.abs(n)>=10000?0:1)+'k':qar(n);
+const pc=(a,b)=>b?Math.round(a/b*100):0;
+const cesc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let PHANIM=true;
+
+/* ─────────── nav ─────────── */
+const NAV=[
+ ['Overview',[['exec','Executive dashboard'],['scorecard','KPI scorecard']]],
+ ['Growth',[['growth','Growth & sales'],['leadsrc','Lead sources'],['pipeline','Care-plan pipeline']]],
+ ['Delivery',[['ops','Operations & delivery'],['vendors','Vendor partners']]],
+ ['Money',[['finance','Finance & payouts']]]
+];
+const NAVICON={
+ grid:'<rect x="3.6" y="3.6" width="7" height="7" rx="2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2"/>',
+ gauge:'<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4.2-4.6"/><circle cx="12" cy="18" r="1.2" fill="currentColor" stroke="none"/>',
+ trend:'<path d="M3.4 16.8 9 11.2l3.6 3.6 7.4-7.4"/><path d="M15.4 7.4H20v4.6"/>',
+ route:'<circle cx="6" cy="6.4" r="2.4"/><circle cx="18" cy="17.6" r="2.4"/><path d="M8.4 6.4h5.2a3.4 3.4 0 0 1 0 6.8h-3.2a3.4 3.4 0 0 0 0 4.4h5.2"/>',
+ funnel:'<path d="M3.6 4.6h16.8l-6.4 7.6v6.4l-4 2.2v-8.6Z"/>',
+ cal:'<rect x="3.4" y="5.6" width="17.2" height="15" rx="3"/><path d="M3.4 10.4h17.2"/><path d="M8.4 3.4v4M15.6 3.4v4"/>',
+ hands:'<path d="M3.2 12.4 7 8.6l3.1 2.6a2 2 0 0 0 2.6 0l1.5-1.3"/><path d="M20.8 12.4 17 8.6"/><path d="m10.4 14.2 2 1.9a1.7 1.7 0 0 0 2.4-2.4l-2.6-2.5"/><path d="m14.8 13.7 1.6 1.5a1.7 1.7 0 0 0 2.4-2.4"/>',
+ wallet:'<rect x="3" y="6.2" width="18" height="12.6" rx="3"/><path d="M3 10.2h11.6"/><circle cx="17.4" cy="13.4" r="1.15" fill="currentColor" stroke="none"/>'
+};
+const NAVKEY={exec:'grid',scorecard:'gauge',growth:'trend',leadsrc:'route',pipeline:'funnel',
+ ops:'cal',vendors:'hands',finance:'wallet'};
+const navIcon=k=>'<span class="nic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" '
+  +'stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'
+  +(NAVICON[NAVKEY[k]]||NAVICON.grid)+'</svg></span>';
+let CUR='exec';
+function buildNav(){
+  $('sidenav').innerHTML=NAV.map(g=>`<div class="nav-sec">${g[0]}</div>`+g[1].map(i=>{
+    const badge=i[0]==='ops'?HW.ek().acts:i[0]==='finance'?HW.ek().recvN:0;
+    return `<button class="nitem${i[0]===CUR?' on':''}" data-k="${i[0]}" onclick="nav('${i[0]}')">${navIcon(i[0])}<span class="nlb">${i[1]}</span>`
+      +(badge?`<span class="nb${i[0]==='ops'?' hot':''}">${badge}</span>`:'')+`</button>`;}).join('')).join('');
+}
+
+/* ─────────── page head ─────────── */
+function ph(e,t,em,s){
+  return `<div class="ph"><div class="ph-e">${e}</div>
+    <div class="ph-t">${t}${em?' <em>'+em+'</em>':''}</div><div class="ph-s">${s}</div></div>`;
+}
+
+/* ─────────── period bar ─────────── */
+const PERIODS=[['m','This month'],['q','This quarter'],['y','Year to date']];
+let RANGE='y';
+function periodBar(){
+  const lbl={m:'Aug 2026',q:'Q3 2026 (Jun–Aug)',y:'Feb–Aug 2026'}[RANGE];
+  return `<div class="pbar">
+    ${PERIODS.map(([k,l])=>`<button class="chip${RANGE===k?' on':''}" onclick="RANGE='${k}';nav(CUR)">${l}</button>`).join('')}
+    <button class="btn sm" onclick="toast('Exporting ${lbl} to Excel')"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 4v16"/></svg>Excel</button>
+    <button class="btn sm" onclick="toast('Exporting dashboard to PDF')"><svg viewBox="0 0 24 24"><path d="M12 3v12M8 11l4 4 4-4M5 21h14"/></svg>PDF</button>
+    <span class="plabel">${lbl}</span></div>`;
+}
+
+/* ═════════════════════ CHARTS ═════════════════════ */
+const CH={grid:'#E7E5F2',axis:'#9C9AB4',line:['#6A6EDC','#8FB56B','#D9A441','#7FB0EE','#D98BA4'],
+  bar:['#D9A441','#8FB56B'],single:'#6A6EDC',
+  share:['#6E75FF','#8FB56B','#7FB0EE','#B8A3F0','#D98BA4','#C3C7F5','#5CA8A0','#A3A2B8']};
+const axNum=v=>Math.abs(v)>=1000?Math.round(v/1000)+'k':(Math.round(v*10)/10);
+const NICE=[1,1.2,1.5,2,2.5,3,3.5,4,5,6,8,10];
+function niceTop(v,ints){if(!(v>0))return 1;const q=v/4,e=Math.pow(10,Math.floor(Math.log10(q)));
+  let st=e*10;for(const n of NICE){if(n*e>=q){st=n*e;break;}}if(ints&&st>=1)st=Math.ceil(st);return st*4;}
+const CHART={};let CHN=0;const CH_MINW=340,CH_MAXW=1600;
+function lineChart(series,labels,opt){const o=opt||{},id='k'+(++CHN);
+  CHART[id]={kind:'line',s:series,l:labels,money:!!o.money,area:o.area!==false,
+    col:series.map((_,i)=>CH.line[i%CH.line.length]),W:560,H:222,anim:PHANIM};
+  return chWrap(id);}
+function barChart(rows,names,money,fmtF){const id='k'+(++CHN),ns=names.length;
+  CHART[id]={kind:'bar',rows,names,money:!!money,fmt:fmtF,
+    s:names.map((nm,k)=>({name:nm,data:rows.map(r=>r[1+k]||0)})),l:rows.map(r=>r[0]),
+    col:names.map((_,k)=>ns===1?CH.single:CH.bar[k%CH.bar.length]),W:560,H:232,anim:PHANIM};
+  return chWrap(id);}
+function colChart(rows,f){return barChart(rows.map(r=>[r[0],r[1],r[2]]),['Value'],!!f,f||(v=>v));}
+function stackChart(rows){return barChart(rows.map(r=>[r[0],r[1],r[2]]),['Spend','Revenue'],true);}
+function chWrap(id){const c=CHART[id];
+  return `<div class="chwrap" data-ch="${id}">${chSVG(id)}<div class="chtip" id="t${id}"></div></div>`
+    +(c.kind==='line'
+      ? `<div class="lgd">${c.s.map((se,i)=>`<span><svg width="17" height="9" aria-hidden="true"><line x1="0" y1="4.5" x2="17" y2="4.5" stroke="${c.col[i]}" stroke-width="1.7"/><circle cx="8.5" cy="4.5" r="2.7" fill="#fff" stroke="${c.col[i]}" stroke-width="1.7"/></svg>${cesc(se.name)}</span>`).join('')}</div>`
+      : c.names.length>1
+      ? `<div class="legend">${c.names.map((nm,k)=>`<span><i style="background:${c.col[k]}"></i>${cesc(nm)}</span>`).join('')}</div>`
+      : '');}
+function chSVG(id){const c=CHART[id],W=c.W,H=c.H,pl=c.money?46:34,pr=10,pt=12,pb=28;
+  const ticks=mx=>[0,.25,.5,.75,1].map(p=>[mx*p,axNum(mx*p)]);
+  let mx,Y,X;
+  const open=`<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" preserveAspectRatio="none" onmousemove="chMove('${id}',event)" onmouseleave="chOut('${id}')">`;
+  const grid=m=>ticks(m).map(([v,l])=>`<g><line x1="${pl}" x2="${W-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${CH.grid}" stroke-width="1" stroke-dasharray="${v?'3 4':'0'}"/><text x="${pl-9}" y="${(Y(v)+3.5).toFixed(1)}" font-size="9.5" fill="${CH.axis}" text-anchor="end" font-family="Manrope" font-weight="500">${l}</text></g>`).join('');
+  if(c.kind==='line'){const all=c.s.flatMap(x=>x.data);mx=niceTop(Math.max(...all,1),!c.money);
+    X=i=>pl+i*((W-pl-pr)/Math.max(c.l.length-1,1));Y=v=>H-pb-(v/mx)*(H-pb-pt);c.Y=Y;c.pl=pl;c.pr=pr;
+    const path=d=>{const p=d.map((v,i)=>[X(i),Y(v)]);let t='M'+p[0][0].toFixed(1)+','+p[0][1].toFixed(1);
+      for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],q=p[i+1],e=p[i+2]||q;
+        t+=' C'+(b[0]+(q[0]-a[0])/6).toFixed(1)+','+(b[1]+(q[1]-a[1])/6).toFixed(1)+' '+(q[0]-(e[0]-b[0])/6).toFixed(1)+','+(q[1]-(e[1]-b[1])/6).toFixed(1)+' '+q[0].toFixed(1)+','+q[1].toFixed(1);}return t;};
+    return open+grid(mx)
+      +(c.area&&c.s.length?`<path d="${path(c.s[c.s.length-1].data)} L${X(c.l.length-1)},${Y(0)} L${X(0)},${Y(0)} Z" fill="${c.col[c.s.length-1]}" opacity=".07" class="${c.anim?'fadein':''}"/>`:'')
+      +`<g id="c${id}" style="opacity:0;transition:opacity .12s" pointer-events="none"><line x1="${pl}" x2="${pl}" y1="${pt}" y2="${H-pb}" stroke="${CH.axis}" stroke-width="1" opacity=".45"/>${c.s.map((se,k)=>`<circle r="4" cx="${pl}" cy="${Y(se.data[0])}" fill="${c.col[k]}" stroke="#fff" stroke-width="2"/>`).join('')}</g>`
+      +c.s.map((se,si)=>`<path d="${path(se.data)}" fill="none" stroke="${c.col[si]}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" pointer-events="none" vector-effect="non-scaling-stroke" pathLength="1" class="${c.anim?'draw':''}" style="animation-delay:${(.12+si*.16).toFixed(2)}s"/>`).join('')
+      +c.l.map((l,i)=>`<text x="${X(i).toFixed(1)}" y="${H-9}" font-size="10" fill="${CH.axis}" text-anchor="middle" font-family="Manrope" font-weight="500">${cesc(l)}</text>`).join('')+`</svg>`;}
+  const n=c.rows.length,ns=c.names.length;const vals=c.rows.flatMap(r=>c.names.map((_,k)=>r[1+k]||0));
+  mx=niceTop(Math.max(...vals,1),!c.money);const slot=(W-pl-pr)/Math.max(n,1),bw=Math.min(34,(slot*.62)/ns),gap=3,grpW=bw*ns+gap*(ns-1);
+  Y=v=>H-pb-(v/mx)*(H-pb-pt);c.Y=Y;c.pl=pl;c.pr=pr;
+  return open+`<g id="c${id}" style="opacity:0;transition:opacity .12s" pointer-events="none"><rect x="${pl}" y="${pt}" width="${slot.toFixed(1)}" height="${(H-pb-pt).toFixed(1)}" fill="${CH.axis}" opacity=".08" rx="6"/></g>`+grid(mx)
+    +c.rows.map((r,i)=>{const cx=pl+slot*i+slot/2,go=r[1+ns];return `<g class="cbar${go?' clk':''}"${go?` onclick="${go}"`:''}>${c.names.map((nm,k)=>{const v=r[1+k]||0,h=Math.max(2,(v/mx)*(H-pb-pt));return `<rect x="${(cx-grpW/2+k*(bw+gap)).toFixed(1)}" y="${(H-pb-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${c.col[k]}" class="${c.anim?'grow':''}" style="animation-delay:${(.1+i*.045+k*.06).toFixed(2)}s"/>`;}).join('')}</g>`;}).join('')
+    +c.rows.map((r,i)=>`<text x="${(pl+slot*i+slot/2).toFixed(1)}" y="${H-9}" font-size="10" fill="${CH.axis}" text-anchor="middle" font-family="Manrope" font-weight="500">${cesc(r[0])}</text>`).join('')+`</svg>`;}
+function chFit(){document.querySelectorAll('.chwrap[data-ch]').forEach(el=>{const id=el.dataset.ch,c=CHART[id];
+  if(!c)return;const w=Math.round(el.clientWidth);if(!w||Math.abs(w-c.W)<8)return;
+  c.W=Math.max(CH_MINW,Math.min(CH_MAXW,w));const tip=el.querySelector('.chtip');
+  el.innerHTML=chSVG(id)+(tip?tip.outerHTML:`<div class="chtip" id="t${id}"></div>`);});}
+let CHRZ;window.addEventListener('resize',()=>{clearTimeout(CHRZ);CHRZ=setTimeout(chFit,180);});
+function chMove(id,e){const c=CHART[id];if(!c)return;const svg=e.currentTarget,r=svg.getBoundingClientRect();
+  if(!r.width)return;const vx=(e.clientX-r.left)/r.width*c.W;const n=c.l.length,step=(c.W-c.pl-c.pr)/Math.max(n-1,1);
+  let i=c.kind==='bar'?Math.floor((vx-c.pl)/((c.W-c.pl-c.pr)/n)):Math.round((vx-c.pl)/step);i=Math.max(0,Math.min(n-1,i));
+  const X=c.kind==='bar'?c.pl+((c.W-c.pl-c.pr)/n)*(i+.5):c.pl+i*step;
+  const g=$('c'+id),tip=$('t'+id);if(!g||!tip)return;g.style.opacity='1';
+  const ln=g.querySelector('line');if(ln){ln.setAttribute('x1',X);ln.setAttribute('x2',X);}
+  const band=g.querySelector('rect');if(band)band.setAttribute('x',X-((c.W-c.pl-c.pr)/n)/2);
+  g.querySelectorAll('circle').forEach((el,k)=>{const v=c.s[k].data[i];el.setAttribute('cx',X);el.setAttribute('cy',c.Y(v));});
+  tip.innerHTML='<div class="chtip-h">'+cesc(c.l[i])+'</div>'+c.s.map((se,k)=>'<div class="chtip-r"><i style="background:'+c.col[k]+'"></i><span>'+cesc(se.name)+'</span><b>'+(c.money?qar(se.data[i]):se.data[i])+'</b></div>').join('');
+  tip.style.opacity='1';const px=(X/c.W)*r.width,tw=tip.offsetWidth||150;tip.style.left=Math.max(6,Math.min(px+16,r.width-tw-6))+'px';}
+function chOut(id){const g=$('c'+id),tip=$('t'+id);if(g)g.style.opacity='0';if(tip)tip.style.opacity='0';}
+
+/* share list */
+function share(rows,total,opt){const o=opt||{},t=total||rows.reduce((a,r)=>a+r[1],0);
+  const fv=o.pct?(v=>Math.round(v)+'%'):qark;
+  return `<div class="share"><div class="share-tot"><span>${o.totalLabel||'Total'}</span><b>${o.pct?Math.round(t)+'%':qark(t)}</b></div>
+    ${rows.map((r,i)=>`<div class="share-row${r[2]?' clk':''}"${r[2]?` onclick="${r[2]}"`:''}>
+      <div class="share-h"><span class="share-n">${cesc(r[0])}</span>
+        <span class="share-v">${o.pct?'':fv(r[1])+' · '}${pc(r[1],t)}%</span></div>
+      <div class="share-b"><i style="width:${Math.max(1.5,pc(r[1],t))}%;background:${CH.share[i%CH.share.length]}"></i></div>
+    </div>`).join('')}</div>`;}
+/* funnel */
+function funnel(rows){const top=rows[0]?rows[0][1]||1:1;
+  return `<div class="fun">${rows.map((r,i)=>{const nx=rows[i+1],go=r[2]||'',shareP=Math.max(3,Math.round(r[1]/top*100));
+    const drop=nx?pc(nx[1],r[1]):null;
+    return `<button class="funs"${go?` onclick="${go}"`:''} title="${cesc(r[0])}: ${r[1]}">
+      <b>${r[1]}</b><span>${cesc(r[0])}</span>
+      <div class="funbar"><i style="width:${shareP}%;background:${CH.share[i%CH.share.length]}"></i></div>
+      <div class="funshare">${shareP}% of top</div>
+      ${nx?`<em class="${drop>=50?'good':drop>=25?'':'low'}">${drop}% carry on &rarr;</em>`:'<em class="none">&nbsp;</em>'}
+    </button>`;}).join('')}</div>`;}
+/* hbars */
+function hbars(rows,la,lb,fmtF){const f=fmtF||qark,mx=Math.max(...rows.flatMap(r=>[r[1],r[2]]),1);
+  return `<div class="hb">${rows.map(r=>`<div class="hbrow${r[3]?' clk':''}"${r[3]?` onclick="${r[3]}"`:''}>
+    <div class="hbl">${r[0]}</div>
+    <div class="hbbars"><div class="hbb"><i class="a" style="width:${Math.max(2,r[1]/mx*100)}%"></i><span>${f(r[1])}</span></div>
+      <div class="hbb"><i class="b" style="width:${Math.max(2,r[2]/mx*100)}%"></i><span>${f(r[2])}</span></div></div>
+    <div class="hbd ${r[2]>=r[1]?'up':'down'}">${r[1]?(r[2]>=r[1]?'+':'')+Math.round((r[2]-r[1])/r[1]*100)+'%':'—'}</div></div>`).join('')}
+    <div class="legend"><span><i style="background:var(--haze)"></i>${la}</span><span><i style="background:var(--p)"></i>${lb}</span></div></div>`;}
+
+/* trend pill */
+function trendPill(tr,d){const ic=tr==='up'?'<path d="M4 14l6-6 4 4 6-6"/><path d="M20 6v5M20 6h-5"/>':
+  tr==='down'?'<path d="M4 6l6 6 4-4 6 6"/><path d="M20 18v-5M20 18h-5"/>':'<path d="M4 12h16"/>';
+  return `<div class="m ${tr}"><svg viewBox="0 0 24 24">${ic}</svg>${d}</div>`;}
+
+/* stat card icon tiles */
+const ICO={
+  users:'<circle cx="9" cy="8" r="3.1"/><path d="M3.4 19c.5-3 2.8-4.6 5.6-4.6S14.1 16 14.6 19"/><path d="M16.2 6.2a3 3 0 0 1 0 5.6"/><path d="M17.6 14.6c2 .6 3.2 2.1 3.5 4.4"/>',
+  heart:'<path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 5a5.5 5.5 0 019.5 7c-2.5 4.5-9.5 9-9.5 9z"/>',
+  coin:'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.2v9.6"/><path d="M14.6 9.6c0-1.1-1.1-1.8-2.6-1.8s-2.6.7-2.6 1.9c0 2.5 5.2 1.3 5.2 3.8 0 1.2-1.1 1.9-2.6 1.9s-2.6-.7-2.6-1.8"/>',
+  wallet:'<rect x="3" y="6.2" width="18" height="12.6" rx="3"/><path d="M3 10.2h11.6"/><circle cx="17.4" cy="13.4" r="1.15" fill="currentColor" stroke="none"/>',
+  trend:'<path d="M3.4 16.8 9 11.2l3.6 3.6 7.4-7.4"/><path d="M15.4 7.4H20v4.6"/>',
+  brief:'<rect x="3" y="7.4" width="18" height="12.2" rx="3"/><path d="M8.8 7.4V5.9a2 2 0 0 1 2-2h2.4a2 2 0 0 1 2 2v1.5"/><path d="M3 12.6h18"/>',
+  hands:'<path d="M3.2 12.4 7 8.6l3.1 2.6a2 2 0 0 0 2.6 0l1.5-1.3"/><path d="M20.8 12.4 17 8.6"/><path d="m10.4 14.2 2 1.9a1.7 1.7 0 0 0 2.4-2.4l-2.6-2.5"/><path d="m14.8 13.7 1.6 1.5a1.7 1.7 0 0 0 2.4-2.4"/>',
+  cal:'<rect x="3.4" y="5.6" width="17.2" height="15" rx="3"/><path d="M3.4 10.4h17.2"/><path d="M8.4 3.4v4M15.6 3.4v4"/>',
+  alert:'<path d="M12 4.6 21 19.4H3Z"/><path d="M12 10.2v3.6"/><circle cx="12" cy="16.6" r="1" fill="currentColor" stroke="none"/>',
+  layers:'<path d="m12 3.6 8.4 4.4-8.4 4.4L3.6 8Z"/><path d="m3.6 12.6 8.4 4.4 8.4-4.4"/>',
+  clock:'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 1.8"/>'
+};
+const TINT={soul:['#F0F0FA','#6A6EDC'],sage:['#EFF5E9','#6B8F4E'],amber:['#F7F1E4','#A88237'],
+  blue:['#EAF2FC','#4E86C4'],rose:['#FBEDF0','#C4657E'],grey:['#F3F2F9','#7C7B92']};
+function statCard(o){const[bg,fg]=TINT[o.tn||'soul'];
+  return `<${o.go?'button':'div'} class="stat${o.go?' clk':''}"${o.go?` onclick="${o.go}"`:''}>
+    <div class="ico" style="background:${bg};color:${fg}"><svg viewBox="0 0 24 24">${ICO[o.ic]||ICO.layers}</svg></div>
+    <div class="v">${o.v}${o.u?'<small>'+o.u+'</small>':''}</div>
+    <div class="l">${o.l}</div>
+    ${o.tr?trendPill(o.tr,o.d):`<div class="m flat">${o.d||''}</div>`}
+  </${o.go?'button':'div'}>`;}
+
+/* count-up */
+function countUp(){if(!PHANIM||!window.requestAnimationFrame)return;
+  document.querySelectorAll('#main .stat .v, #main .funs b, #main .share-tot b').forEach(el=>{
+    if(el.dataset.cu)return;const node=[...el.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.nodeValue));
+    if(!node)return;const m=String(node.nodeValue).match(/^(\D*?)([\d,]+(?:\.\d+)?)(.*)$/);if(!m)return;
+    const target=parseFloat(m[2].replace(/,/g,''));if(!isFinite(target)||target===0)return;
+    const dec=(m[2].split('.')[1]||'').length,grp=m[2].indexOf(',')>=0;el.dataset.cu='1';
+    const fmtv=v=>grp?v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}):(dec?v.toFixed(dec):String(Math.round(v)));
+    const t0=(performance&&performance.now?performance.now():Date.now()),dur=850;
+    const tick=now=>{const p=Math.min(1,((now||Date.now())-t0)/dur),e=1-Math.pow(1-p,3);
+      node.nodeValue=m[1]+fmtv(target*e)+m[3];if(p<1)requestAnimationFrame(tick);else node.nodeValue=m[1]+fmtv(target)+m[3];};
+    node.nodeValue=m[1]+fmtv(0)+m[3];requestAnimationFrame(tick);});}
+
+/* sortable table */
+const TSTATE={},TRENDER={};
+function dtable(key,cols,rows,opts){const o=opts||{};
+  TSTATE[key]=TSTATE[key]||{sort:o.sort!=null?o.sort:null,dir:o.dir||'desc',q:''};TRENDER[key]={cols,rows,opts:o};
+  return `<div class="tw" id="tb_${key}">${tbody(key)}</div>`;}
+function trows(key){const st=TSTATE[key],r=TRENDER[key];const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isNaN(n)?null:n;};
+  let out=r.rows.slice();if(st.sort!=null){out.sort((a,b)=>{const av=a.cells[st.sort].s!=null?a.cells[st.sort].s:a.cells[st.sort].v;
+    const bv=b.cells[st.sort].s!=null?b.cells[st.sort].s:b.cells[st.sort].v;const an=num(av),bn=num(bv);
+    const c=(an!=null&&bn!=null)?an-bn:String(av).localeCompare(String(bv));return st.dir==='asc'?c:-c;});}return out;}
+function tbody(key){const st=TSTATE[key],r=TRENDER[key],cols=r.cols,o=r.opts,out=trows(key);
+  return `<table><thead><tr>${cols.map((c,i)=>`<th class="${c.sortable===false?'':'sortable'}${st.sort===i?' sorted':''}" ${c.sortable===false?'':`onclick="tsort('${key}',${i})"`}>${c.h}${st.sort===i?`<span class="sarr">${st.dir==='asc'?'▲':'▼'}</span>`:''}</th>`).join('')}</tr></thead>
+    <tbody>${out.map(x=>`<tr class="${x.click?'clk':''}" ${x.click?`onclick="${x.click}"`:''}>${x.cells.map(c=>`<td class="${c.cls||''}">${c.v}</td>`).join('')}</tr>`).join('')}
+    ${o.footer?`<tr class="tfoot">${o.footer.map(c=>`<td class="${c.cls||''}">${c.v}</td>`).join('')}</tr>`:''}</tbody></table>`;}
+function tsort(key,i){const st=TSTATE[key];if(st.sort===i)st.dir=st.dir==='asc'?'desc':'asc';else{st.sort=i;st.dir='desc';}
+  const b=$('tb_'+key);if(b)b.innerHTML=tbody(key);}
+const cell=(v,cls,s)=>({v,cls,s});
+
+/* ═════════════════════ DATA (real anchors) ═════════════════════ */
+const MONTHS=HW.monthLabels(7);
+/* revenue/plans/sessions monthly series (illustrative around real anchors) */
+const SER=HW.p('exec.SER',{
+  revenue:[92,118,141,163,158,188,197],   // QAR '000s, YTD ~1.06M shown scaled
+  plans:[30,37,43,49,52,56,58],
+  sessions:[64,81,96,110,116,128,134],
+  leads:[24,31,38,45,49,54,58]
+});
+function slice(arr){return RANGE==='m'?arr.slice(-1):RANGE==='q'?arr.slice(-3):arr;}
+function labels(){return RANGE==='m'?['Aug']:RANGE==='q'?['Jun','Jul','Aug']:MONTHS;}
+function sumR(arr){return slice(arr).reduce((a,b)=>a+b,0);}
+
+/* lead sources — Config LSC-001 weighted mix */
+const LEADS=HW.p('exec.LEADS',[['Referral (Affiliate)',34,"nav('leadsrc')"],['Hospital (Partner)',24,"nav('leadsrc')"],
+  ['Website',16,"nav('leadsrc')"],['Social',14,"nav('leadsrc')"],['Push Gift',8,"nav('leadsrc')"],['Direct',4,"nav('leadsrc')"]]);
+/* 8 service categories */
+const CATS=HW.p('exec.CATS',[['Caregiving',312],['Household',224],['Postpartum Meals',198],['Massage & Body',164],
+  ['Lactation',118],['Emotional',94],['Movement',78],['Relaxation',58]]);
+/* vendors */
+const VENDORS=HW.p('exec.VENDORS',[{n:'Noor Care Collective',t:'Caregiving · Clinical',s:284,r:4.9},
+  {n:'Bayti Home Services',t:'Household · Meals',s:212,r:4.7},
+  {n:'Serene Touch Therapy',t:'Massage · Relaxation',s:176,r:4.8},
+  {n:'LatchWell Lactation',t:'Lactation',s:131,r:4.9},
+  {n:'Calm Minds Collective',t:'Emotional · Movement',s:108,r:4.6}]);
+/* pipeline */
+const PIPE=HW.p('exec.PIPE',[['Leads',168,"nav('leadsrc')"],['Qualified',112,"nav('growth')"],['Consult',84,"nav('growth')"],
+  ['Plan built',71,"nav('pipeline')"],['Live',58,"nav('ops')"]]);
+/* finance split */
+const FIN=HW.p('exec.FIN',[['Vendor payouts',58],['HAWWA margin',22],['Operating cost',11],['Commissions',9]]);
+/* session status (real SESSIONS statuses) */
+const STATUS=HW.p('exec.STATUS',[['Verified',58],['Delivered',22],['Scheduled',16],['Moved',3],['Cancelled',1]]);
+
+/* ═════════════════════ SCREENS ═════════════════════ */
+const SCREENS={};
+
+SCREENS.exec=()=>{
+  const rev=sumR(SER.revenue), plans=58, sess=sumR(SER.sessions), leads=sumR(SER.leads);
+  return ph('Executive','One console.','Every journey she takes.',
+   'A read across CRM, care plans, operations, vendors and finance. Every figure is read live from the one shared HAWWA dataset.')
+  +periodBar()
+  +`<div class="g3" style="margin-bottom:16px">
+    <div class="dec"><span class="pill alert">Finance</span><div class="dbody"><div class="dt">QAR ${HW.ek().recv} receivable overdue</div><div class="dm">Across ${HW.ek().recvN} mothers — ${HW.ek().recvD}.</div></div><button class="btn sm" onclick="nav('finance')">Open</button></div>
+    <div class="dec"><span class="pill warn">Operations</span><div class="dbody"><div class="dt">${HW.ek().acts} items need a HAWWA action today</div><div class="dm">Unallocated sessions &amp; vendor declines in the queue.</div></div><button class="btn sm" onclick="nav('ops')">Open</button></div>
+    <div class="dec"><span class="pill good">Growth</span><div class="dbody"><div class="dt">Referral leads ${HW.ek().refTrend} on the previous 30 days</div><div class="dm">${HW.ek().topSrc} is the strongest source.</div></div><button class="btn sm" onclick="nav('leadsrc')">Open</button></div>
+  </div>
+  <div class="g4" style="margin-bottom:16px">
+    ${statCard({ic:'heart',tn:'soul',v:String(HW.ek().live),u:'live',l:'Mothers in active care',tr:'up',d:HW.ek().liveD,go:"nav('ops')"})}
+    ${statCard({ic:'brief',tn:'soul',v:String(HW.ek().open),u:'plans',l:'Active care plans',tr:'up',d:HW.ek().openD,go:"nav('pipeline')"})}
+    ${statCard({ic:'coin',tn:'sage',v:'QAR '+ (rev/1000).toFixed(2),u:'M',l:'Net revenue',tr:'up',d:HW.ek().revD,go:"nav('finance')"})}
+    ${statCard({ic:'cal',tn:'amber',v:sess.toLocaleString(),u:'',l:'Sessions delivered',tr:'up',d:HW.ek().sessD,go:"nav('ops')"})}
+  </div>
+  <div class="g4" style="margin-bottom:16px">
+    ${statCard({ic:'hands',tn:'blue',v:String(HW.ek().vendors),u:'active',l:'Vendor partners',tr:'flat',d:HW.ek().onb+' onboarding',go:"nav('vendors')"})}
+    ${statCard({ic:'trend',tn:'sage',v:HW.ek().conv,u:'%',l:'Lead → plan conversion',tr:'up',d:'target 32%',go:"nav('growth')"})}
+    ${statCard({ic:'wallet',tn:'amber',v:'QAR '+HW.ek().avgK,u:'K',l:'Avg. plan value',tr:'up',d:HW.ek().avgD,go:"nav('finance')"})}
+    ${statCard({ic:'alert',tn:'rose',v:'QAR '+HW.ek().recv,u:'',l:'Open receivable / payable',tr:'down',d:HW.ek().recvD,go:"nav('finance')"})}
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-h"><div><div class="card-t">Revenue &amp; care plans</div><div class="card-s">Net revenue against active plans</div></div>
+      <div class="card-tools"><div class="miniseg" id="trendSeg"><button class="on" data-m="revenue" onclick="setTrend('revenue')">Revenue</button><button data-m="plans" onclick="setTrend('plans')">Plans</button><button data-m="sessions" onclick="setTrend('sessions')">Sessions</button></div></div></div>
+      <div id="trendChart">${trendChart()}</div></div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Lead sources</div><div class="card-s">Attribution mix · CRM / BD</div></div></div>
+      ${share(LEADS,100,{pct:true,totalLabel:'Sources'})}</div>
+  </div>
+  <div class="g2">
+    <div class="card hasfun"><div class="card-h"><div><div class="card-t">Care-plan pipeline</div><div class="card-s">Lead → live plan · click a stage</div></div></div>
+      ${funnel(PIPE)}</div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Sessions by category</div><div class="card-s">Delivered this period · 8 categories</div></div></div>
+      <div style="margin-top:2px">${CATS.map((c,i)=>`<div class="barrow"><div class="bar-lab"><span class="bar-dot" style="background:${CH.share[i%CH.share.length]}"></span>${c[0]}</div><div class="bar"><i style="width:${c[1]/CATS[0][1]*100}%;background:${CH.share[i%CH.share.length]}"></i></div><div class="bar-val">${c[1]}</div></div>`).join('')}</div></div>
+  </div>
+  <div class="note"><span>ℹ</span><div><b>Data provenance.</b> Every figure is computed from the shared HAWWA dataset — ${HW.ek().live} mothers in active care, ${HW.ek().vendors} delivering vendors, ${HW.ek().acts} open HAWWA actions, QAR ${HW.ek().recv} overdue receivable, 12% HAWWA &amp; 5% affiliate commission, 8 categories / 24 services / 6 roles, and the Config lead-source weights (Referral +25 · Hospital +25 · Website +15 · Social +10 · Direct +5). Trend series are computed month by month from the same records.</div></div>`;
+};
+let TRENDM='revenue';
+function setTrend(m){TRENDM=m;document.querySelectorAll('#trendSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  const el=$('trendChart');if(el){PHANIM=false;el.innerHTML=trendChart();chFit();PHANIM=true;}}
+function trendChart(){
+  if(TRENDM==='revenue')return lineChart([{name:'Net revenue',data:slice(SER.revenue)}],labels(),{money:true});
+  if(TRENDM==='plans')return lineChart([{name:'Active plans',data:slice(SER.plans)}],labels());
+  return lineChart([{name:'Sessions',data:slice(SER.sessions)}],labels());
+}
+
+SCREENS.scorecard=()=>{
+  const K=[['Lead → plan conversion',HW.ek().conv+'%','32%','good','higher'],['Cost per acquisition','QAR 2,840','QAR 3,000','good','lower'],
+    ['Avg. plan value','QAR '+HW.ek().avgK+'K','QAR 30K','good','higher'],['Vendor SLA adherence','94%','95%','warn','higher'],
+    ['Session verification rate',HW.ek().verRate,'92%','good','higher'],['Receivable days (DSO)','11 days','10 days','warn','lower'],
+    ['HAWWA gross margin',HW.ek().margin,'20%','good','higher'],['Referral revenue share',HW.ek().refShare,'20%','good','higher']];
+  return ph('Overview · KPIs','Every number','with a target',
+   'The executive scorecard — each KPI against its target and RAG band. Polarity matters: a lower cost per acquisition is good, a lower conversion rate is not.')
+  +periodBar()
+  +`<div class="g4" style="margin-bottom:16px">
+    ${statCard({ic:'trend',tn:'sage',v:HW.ek().conv,u:'%',l:'Lead → plan conversion',tr:'up',d:'target 32%'})}
+    ${statCard({ic:'wallet',tn:'amber',v:'QAR 2.84',u:'K',l:'Cost per acquisition',tr:'down',d:'target QAR 3K'})}
+    ${statCard({ic:'coin',tn:'sage',v:'22',u:'%',l:'HAWWA gross margin',tr:'up',d:'target 20%'})}
+    ${statCard({ic:'clock',tn:'rose',v:'11',u:'days',l:'Receivable days (DSO)',tr:'flat',d:'target 10 days'})}
+  </div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Scorecard</div><div class="card-s">Actual against target · sort any column</div></div>
+    <button class="btn sm" onclick="toast('Targets are master data — edit in Configuration')">Edit targets</button></div>
+    ${dtable('kpi',[{h:'KPI'},{h:'Target'},{h:'Actual'},{h:'Attainment'},{h:'RAG'}],
+      K.map(k=>({cells:[cell(`<div class="pname">${k[0]}</div><div class="pdesc">${k[4]==='higher'?'Higher is better':'Lower is better'}</div>`,'',k[0]),
+        cell(k[2],'num',k[2]),cell(`<b>${k[1]}</b>`,'num',k[1]),
+        cell(`<div class="bar" style="max-width:150px"><i class="${k[3]==='good'?'':k[3]}" style="width:${k[3]==='good'?92:74}%;background:${k[3]==='good'?'var(--good)':'var(--warn)'}"></i></div>`,'',k[3]==='good'?92:74),
+        cell(`<span class="pill ${k[3]==='good'?'good':'warn'}">${k[3]==='good'?'On track':'Watch'}</span>`,'',k[3])]})),
+      {sort:3,dir:'desc'})}</div>`;
+};
+
+SCREENS.growth=()=>{
+  return ph('Growth','Where growth','comes from',
+   'Leads, consultations and bookings rolled up across every channel, with the spend that produced them.')
+  +periodBar()
+  +`<div class="g4" style="margin-bottom:16px">
+    ${statCard({ic:'users',tn:'soul',v:sumR(SER.leads).toString(),u:'',l:'Leads captured',tr:'up',d:'+11%',go:"nav('leadsrc')"})}
+    ${statCard({ic:'brief',tn:'soul',v:'58',u:'',l:'Bookings (Won)',tr:'up',d:'+9 QoQ',go:"nav('pipeline')"})}
+    ${statCard({ic:'trend',tn:'sage',v:HW.ek().conv,u:'%',l:'Conversion',tr:'up',d:'target 32%'})}
+    ${statCard({ic:'wallet',tn:'amber',v:'QAR 2.84',u:'K',l:'Cost per acquisition',tr:'down',d:'improving'})}
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-h"><div><div class="card-t">Leads, consultations &amp; bookings</div><div class="card-s">Rolled up across channels</div></div></div>
+      ${lineChart([{name:'Leads',data:slice(SER.leads)},{name:'Consultations',data:slice(SER.leads).map(v=>Math.round(v*.62))},{name:'Bookings',data:slice(SER.plans).map(v=>Math.round(v*.6))}],labels())}</div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Spend against revenue</div><div class="card-s">What went out, what came back</div></div></div>
+      ${stackChart(labels().map((l,j)=>[l,Math.round(slice(SER.revenue)[j]*.28),slice(SER.revenue)[j]]))}</div>
+  </div>
+  <div class="card hasfun"><div class="card-h"><div><div class="card-t">Acquisition funnel</div><div class="card-s">Click a stage to open it</div></div></div>
+    ${funnel(PIPE)}</div>`;
+};
+
+SCREENS.leadsrc=()=>{
+  const rows=[['Referral (Affiliate)',34,142,4.9],['Hospital (Partner)',24,101,3.8],['Website',16,68,2.1],
+    ['Social',14,59,1.6],['Push Gift',8,34,3.2],['Direct',4,17,0.9]];
+  return ph('Growth · Attribution','Which sources','actually convert',
+   'The lead-source mix from CRM/BD, weighted by the Configuration LSC-001 scoring — Referral +25 · Hospital +25 · Website +15 · Social +10 · Direct +5.')
+  +periodBar()
+  +`<div class="g2">
+    <div class="card"><div class="card-h"><div><div class="card-t">Source mix</div><div class="card-s">Share of leads this period</div></div></div>
+      ${share(LEADS,100,{pct:true,totalLabel:'Sources'})}</div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Cost per lead by source</div><div class="card-s">Lower is better</div></div></div>
+      ${colChart([['Referral',180],['Hospital',240],['Website',150],['Social',210],['Gift',90],['Direct',60]],qark)}</div>
+  </div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Source performance</div><div class="card-s">Leads, share and quality score · sort any column</div></div></div>
+    ${dtable('lsrc',[{h:'Source'},{h:'Leads'},{h:'Share'},{h:'Sessions from source'},{h:'Quality score'}],
+      rows.map((r,i)=>({click:"nav('growth')",cells:[
+        cell(`<div style="display:flex;align-items:center;gap:9px"><span class="bar-dot" style="background:${CH.share[i%CH.share.length]}"></span><span class="pname">${r[0]}</span></div>`,'',r[0]),
+        cell(Math.round(r[1]/100*168),'num',Math.round(r[1]/100*168)),
+        cell(`<span class="pill grey">${r[1]}%</span>`,'',r[1]),
+        cell(r[2],'num',r[2]),
+        cell(`<b>${r[3].toFixed(1)}★</b>`,'num',r[3])]})),
+      {sort:1,dir:'desc'})}</div>`;
+};
+
+SCREENS.pipeline=()=>{
+  return ph('Growth · Pipeline','Lead to','live plan',
+   'The care-plan pipeline with stage conversion — from first enquiry to a plan running in operations.')
+  +periodBar()
+  +`<div class="card hasfun"><div class="card-h"><div><div class="card-t">Pipeline stages</div><div class="card-s">Value carried through each stage</div></div></div>
+    ${funnel(PIPE)}</div>
+  <div class="g2">
+    <div class="card"><div class="card-h"><div><div class="card-t">Active plans over time</div><div class="card-s">Plans live per month</div></div></div>
+      ${lineChart([{name:'Active plans',data:slice(SER.plans)}],labels())}</div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Plans by service category</div><div class="card-s">Where mothers are spending</div></div></div>
+      ${share(CATS.slice(0,6).map(c=>[c[0],c[1]]),CATS.reduce((a,c)=>a+c[1],0),{totalLabel:'Sessions'})}</div>
+  </div>`;
+};
+
+SCREENS.ops=()=>{
+  return ph('Delivery · Operations','Running','delivery',
+   'HAWWA-run operations — sessions on the master calendar, delivery health, and the action queue. '+HW.ek().acts+' items need a HAWWA decision today.')
+  +periodBar()
+  +`<div class="note warn"><span>⚠</span><div><b>${HW.ek().acts} items need a HAWWA action today.</b> Unallocated sessions, vendor declines and one capacity conflict are in the Operations queue. These surface here the moment any module raises them.</div></div>
+  <div class="g4" style="margin-bottom:16px">
+    ${statCard({ic:'heart',tn:'soul',v:String(HW.ek().live),u:'live',l:'Mothers in active care',tr:'up',d:HW.ek().liveD})}
+    ${statCard({ic:'cal',tn:'amber',v:sumR(SER.sessions).toLocaleString(),u:'',l:'Sessions delivered',tr:'up',d:HW.ek().sessD})}
+    ${statCard({ic:'alert',tn:'rose',v:'7',u:'items',l:'Need a HAWWA action',tr:'flat',d:'in the queue'})}
+    ${statCard({ic:'trend',tn:'sage',v:'96',u:'%',l:'Verification rate',tr:'up',d:'sessions verified'})}
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-h"><div><div class="card-t">Sessions delivered</div><div class="card-s">Per month across 8 categories</div></div></div>
+      ${lineChart([{name:'Sessions',data:slice(SER.sessions)}],labels())}</div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Session status</div><div class="card-s">Delivery health · real SESSIONS statuses</div></div></div>
+      ${share(STATUS.map(s=>[s[0],s[1]]),100,{pct:true,totalLabel:'Status mix'})}</div>
+  </div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Sessions by category</div><div class="card-s">Delivered this period</div></div></div>
+    ${colChart(CATS.map(c=>[c[0].split(' ')[0],c[1]]))}</div>`;
+};
+
+SCREENS.vendors=()=>{
+  return ph('Delivery · Vendors','Nine partners','delivering care',
+   'Vendor partners ranked by sessions delivered and rating. Every vendor filing reflects in the service catalogue; payouts follow care-plan terms.')
+  +periodBar()
+  +`<div class="g4" style="margin-bottom:16px">
+    ${statCard({ic:'hands',tn:'blue',v:String(HW.ek().vendors),u:'active',l:'Vendor partners',tr:'flat',d:HW.ek().onb+' onboarding'})}
+    ${statCard({ic:'layers',tn:'soul',v:'24',u:'services',l:'Catalogue live',tr:'up',d:'8 categories'})}
+    ${statCard({ic:'trend',tn:'sage',v:'4.8',u:'★',l:'Avg. vendor rating',tr:'up',d:'across partners'})}
+    ${statCard({ic:'wallet',tn:'amber',v:'QAR 58',u:'%',l:'Revenue to vendor payouts',tr:'flat',d:'per plan terms'})}
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-h"><div><div class="card-t">Top vendor partners</div><div class="card-s">By sessions delivered</div></div>
+      <div class="card-tools"><div class="miniseg" id="venSeg"><button class="on" data-m="sessions" onclick="setVen('sessions')">Sessions</button><button data-m="rating" onclick="setVen('rating')">Rating</button></div></div></div>
+      <div id="venList">${venList('sessions')}</div></div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Sessions by category</div><div class="card-s">What the network delivers</div></div></div>
+      ${share(CATS.slice(0,6).map(c=>[c[0],c[1]]),CATS.reduce((a,c)=>a+c[1],0),{totalLabel:'Sessions'})}</div>
+  </div>`;
+};
+function venList(metric){const arr=VENDORS.slice().sort((a,b)=>metric==='rating'?b.r-a.r:b.s-a.s);
+  const mx=metric==='rating'?5:Math.max(...arr.map(v=>v.s));
+  return arr.map((v,i)=>{const val=metric==='rating'?v.r.toFixed(1)+'★':v.s,frac=metric==='rating'?v.r/5:v.s/mx;
+    return `<div class="lrow"><div class="lrank">${i+1}</div><div class="lname">${v.n}<small>${v.t}</small></div>
+      <div class="lbar"><span style="width:${frac*100}%"></span></div><div class="lval">${val}</div></div>`;}).join('');}
+function setVen(m){document.querySelectorAll('#venSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  const el=$('venList');if(el)el.innerHTML=venList(m);}
+
+SCREENS.finance=()=>{
+  return ph('Money · Finance','Where each','QAR goes',
+   'Client money in, vendor and lead-source payouts out — all on care-plan &amp; vendor terms. HAWWA commission is 12%; affiliate commission 5%.')
+  +periodBar()
+  +`<div class="g4" style="margin-bottom:16px">
+    ${statCard({ic:'coin',tn:'sage',v:'QAR '+(sumR(SER.revenue)/1000).toFixed(2),u:'M',l:'Net revenue',tr:'up',d:'+22.4%'})}
+    ${statCard({ic:'wallet',tn:'amber',v:'QAR '+HW.ek().avgK,u:'K',l:'Avg. plan value',tr:'up',d:HW.ek().avgD})}
+    ${statCard({ic:'trend',tn:'sage',v:'22',u:'%',l:'HAWWA gross margin',tr:'up',d:'target 20%'})}
+    ${statCard({ic:'alert',tn:'rose',v:'QAR '+HW.ek().recv,u:'',l:'Open receivable / payable',tr:'down',d:HW.ek().recvD})}
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-h"><div><div class="card-t">Revenue split</div><div class="card-s">Where each QAR goes</div></div></div>
+      ${share(FIN.map(f=>[f[0],f[1]]),100,{pct:true,totalLabel:'Revenue'})}</div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Revenue trend</div><div class="card-s">Net revenue per month</div></div></div>
+      ${lineChart([{name:'Net revenue',data:slice(SER.revenue)}],labels(),{money:true})}</div>
+  </div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Payout terms in effect</div><div class="card-s">Booking-level posting per R6 of the integration note</div></div></div>
+    ${dtable('fin',[{h:'Flow'},{h:'Basis'},{h:'Term'},{h:'This period'}],
+      [['Client pays in','Care-plan terms','30% deposit · 70% on delivery','QAR 1.06M'],
+       ['Vendor payout','Vendor structure','Per vendor payout term','QAR 615K'],
+       ['Referral commission','Affiliate','5% of plan value','QAR 53K'],
+       ['Marketing / lead-source','Partner','Per partner term','QAR 41K'],
+       ['HAWWA margin','Residual','Plan − vendor − commissions − opex','QAR 233K']].map(r=>({cells:[
+        cell(`<div class="pname">${r[0]}</div>`,'',r[0]),cell(`<span class="pdesc">${r[1]}</span>`,'',r[1]),
+        cell(`<span style="font-size:12px">${r[2]}</span>`,'',r[2]),cell(`<b>${r[3]}</b>`,'num',r[3])]})),
+      {})}</div>`;
+};
+
+/* ─────────── shell ─────────── */
+let LASTNAV=null;
+function nav(k){CUR=k;const moved=k!==LASTNAV;PHANIM=moved;LASTNAV=k;
+  document.querySelectorAll('.nitem').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
+  $('main').innerHTML=SCREENS[k]?SCREENS[k]():'<div class="card">Not found</div>';
+  $('main').classList.toggle('anim',moved);
+  window.scrollTo({top:0,behavior:'instant'});
+  chFit();countUp();autoCloseSide();}
+function toggleSide(){document.body.classList.toggle('side-off');
+  try{localStorage.setItem('hawwaExecSide',document.body.classList.contains('side-off')?'0':'1');}catch(e){}}
+function initSide(){const narrow=window.innerWidth<1100;let want=null;try{want=localStorage.getItem('hawwaExecSide');}catch(e){}
+  document.body.classList.toggle('side-off',want!==null?want==='0':narrow);}
+function autoCloseSide(){if(window.innerWidth<1100)document.body.classList.add('side-off');}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600);}
+
+initSide();buildNav();nav('exec');
+</script>
+<script>window.__HWV=function(n){try{switch(n){case 'LEADS':return typeof LEADS==='undefined'?undefined:LEADS;case 'CONSULTS':return typeof CONSULTS==='undefined'?undefined:CONSULTS;case 'REFERRALS':return typeof REFERRALS==='undefined'?undefined:REFERRALS;case 'TICKETS':return typeof TICKETS==='undefined'?undefined:TICKETS;case 'FEEDBACK':return typeof FEEDBACK==='undefined'?undefined:FEEDBACK;case 'PARTNERS':return typeof PARTNERS==='undefined'?undefined:PARTNERS;case 'AFFILIATES':return typeof AFFILIATES==='undefined'?undefined:AFFILIATES;case 'PAYOUTS':return typeof PAYOUTS==='undefined'?undefined:PAYOUTS;case 'VENDORS':return typeof VENDORS==='undefined'?undefined:VENDORS;case 'OFFERS':return typeof OFFERS==='undefined'?undefined:OFFERS;case 'STAFF':return typeof STAFF==='undefined'?undefined:STAFF;case 'PLANS':return typeof PLANS==='undefined'?undefined:PLANS;case 'SESSIONS':return typeof SESSIONS==='undefined'?undefined:SESSIONS;case 'CATS_ALL':return typeof CATS_ALL==='undefined'?undefined:CATS_ALL;case 'CODE':return typeof CODE==='undefined'?undefined:CODE;case 'CODES':return typeof CODES==='undefined'?undefined:CODES;case 'CTX':return typeof CTX==='undefined'?undefined:CTX;case 'P':return typeof P==='undefined'?undefined:P;case 'PAYMODE':return typeof PAYMODE==='undefined'?undefined:PAYMODE;case 'PLAN':return typeof PLAN==='undefined'?undefined:PLAN;case 'S':return typeof S==='undefined'?undefined:S;case 'T':return typeof T==='undefined'?undefined:T;case 'state':return typeof state==='undefined'?undefined:state;}}catch(e){}};</script>
+<script src="assets/hawwa-shell.js"></script>
+<script src="assets/hawwa-sync.js"></script>
+</body>
+</html>

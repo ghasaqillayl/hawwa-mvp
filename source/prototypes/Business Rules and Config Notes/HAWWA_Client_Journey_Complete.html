@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAWWA · The Client Journey — lead to booking to management</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--p:#6E75FF;--pd:#565DE6;--haze:#C3C6FF;--ink:#2A2A3C;--muted:#7C7B92;--faint:#A3A2B8;
+--surface:#fff;--alt:#F1EFFB;--line-c:#E7E5F2;--line:1px solid #E7E5F2;--line-soft:1px solid #EFEDF7;
+--good:#6E9A4A;--good-l:#F0F6E8;--info:#4E86C4;--info-l:#EAF2FC;--warn:#C08A2E;--warn-l:#FAF3E6;
+--alert:#C4657E;--alert-l:#FBEDF0;--grey-l:#F1F1F5;--mono:'JetBrains Mono',ui-monospace,monospace;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Manrope',system-ui,sans-serif;font-size:14px;line-height:1.65;color:var(--ink);
+background:linear-gradient(180deg,#F6F7FE,#FCFBFF 40%,#fff)}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:500;letter-spacing:-.01em;color:var(--pd)}
+a{color:var(--p);text-decoration:none}a:hover{text-decoration:underline}
+
+.shell{display:grid;grid-template-columns:264px 1fr;max-width:1560px;margin:0 auto}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:24px 16px 40px;
+border-right:var(--line);background:rgba(255,255,255,.62);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:0 6px}
+.bm{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,var(--p),var(--pd));display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bm svg{width:18px;height:18px;stroke:#fff;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bt{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;color:var(--pd);line-height:1.1}
+.bt span{display:block;font-size:8.4px;letter-spacing:.2em;text-transform:uppercase;color:var(--haze);font-weight:700;font-family:'Manrope';margin-top:3px}
+.toc a{display:block;padding:6px 11px;border-radius:9px;font-size:12.1px;color:var(--muted);font-weight:600;margin-bottom:1px;transition:.15s}
+.toc a:hover,.toc a.on{background:var(--alt);color:var(--p);text-decoration:none}
+.toc .g{font-size:9.6px;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);font-weight:800;margin:14px 11px 5px}
+.find{width:100%;border:var(--line);border-radius:10px;padding:8px 11px;font:600 12.5px 'Manrope';color:var(--ink);background:#fff;margin-bottom:6px;outline:none}
+.find:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(110,117,255,.14)}
+.findnote{font-size:11px;color:var(--faint);padding:0 11px 4px}
+
+.main{padding:38px 40px 100px;min-width:0}
+@media(max-width:1000px){.shell{grid-template-columns:1fr}.side{display:none}.main{padding:24px 16px 70px}}
+
+.cover{background:linear-gradient(150deg,#ECEAFB,#EEF4FC 60%,#F2F7ED);border-radius:22px;padding:34px 36px;margin-bottom:30px;box-shadow:0 8px 30px rgba(0,0,0,.03)}
+.kick{font-family:'Caveat',cursive;font-size:23px;color:var(--p)}
+.cover h1{font-size:34px;line-height:1.18;margin:4px 0 12px;max-width:25ch}
+.cover p{color:var(--muted);max-width:76ch}
+.meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--muted)}
+.meta b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-top:20px}
+.st{background:rgba(255,255,255,.72);border-radius:12px;padding:11px 13px}
+.st b{font-family:'Playfair Display',serif;font-size:22px;color:var(--pd);display:block;line-height:1.1}
+.st span{font-size:10.4px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+
+section{margin-bottom:42px;scroll-margin-top:16px}
+.snum{font-family:'Caveat',cursive;font-size:21px;color:var(--p);display:block}
+h2{font-size:25px;margin-bottom:6px}h3{font-size:17.5px;margin:24px 0 8px}
+h4{font-family:'Manrope';font-size:14.5px;font-weight:700;margin:16px 0 6px;color:var(--ink)}
+p{margin-bottom:11px;max-width:82ch}ul,ol{margin:0 0 12px 20px}li{margin-bottom:6px;max-width:80ch}
+.lead{color:var(--muted);margin-bottom:16px;max-width:80ch}
+
+.board{background:#fff;border:var(--line);border-radius:18px;padding:16px 16px 10px;margin:14px 0 6px;
+box-shadow:0 14px 44px rgba(42,42,60,.06);overflow-x:auto}
+.board svg{min-width:1060px;display:block}
+.cap{font-size:12px;color:var(--muted);margin:2px 0 20px;display:flex;gap:8px;align-items:baseline}
+.cap b{color:var(--pd);font-family:'Playfair Display',serif;font-size:14px;font-weight:600}
+
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12.4px;background:#fff;border:var(--line);border-radius:14px;overflow:hidden}
+th{background:var(--alt);text-align:left;padding:9px 12px;font-size:11.2px;font-weight:700;color:var(--pd);border-bottom:var(--line)}
+td{padding:9px 12px;border-bottom:var(--line-soft);vertical-align:top}tr:last-child td{border-bottom:none}
+tr.hide{display:none}
+code,.tag{font-family:var(--mono);font-size:11.2px;background:var(--alt);color:var(--pd);padding:2px 6px;border-radius:5px}
+.tag{display:inline-block;margin:1px 2px 1px 0}
+td .id{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--pd);white-space:nowrap}
+.mod td:first-child,table.rules td:first-child{white-space:nowrap;width:86px}
+
+.callout{border-left:3px solid var(--p);background:var(--alt);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0;font-size:13px}
+.callout.warn{border-color:var(--warn);background:var(--warn-l)}
+.callout.alert{border-color:var(--alert);background:var(--alert-l)}
+.callout.good{border-color:var(--good);background:var(--good-l)}
+.callout.info{border-color:var(--info);background:var(--info-l)}
+.callout b:first-child{display:block;margin-bottom:2px}
+
+.pill{display:inline-block;font-size:9.6px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.pill.v{background:var(--good-l);color:var(--good)}.pill.t{background:var(--info-l);color:var(--info)}
+.pill.c{background:var(--alert-l);color:var(--alert)}.pill.g{background:var(--warn-l);color:var(--warn)}
+.pill.d{background:var(--grey-l);color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:10px 0 6px;font-size:12px;color:var(--muted)}
+.key{display:inline-flex;align-items:center;gap:7px}
+.key i{width:24px;height:14px;border-radius:4px;display:inline-block;border:1.5px solid var(--pd);background:#fff}
+.key i.dec{transform:rotate(45deg);width:13px;height:13px;border-radius:2px}
+.key i.term{border-radius:8px;background:#EDEBFA}
+.key i.dash{border-style:dashed}.key i.back{border-color:var(--alert);background:var(--alert-l)}
+
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:10px;margin:14px 0}
+.stg{background:#fff;border:var(--line);border-radius:14px;padding:12px 14px}
+.stg b{display:block;font-size:12.6px;color:var(--pd)}
+.stg span{font-size:11.5px;color:var(--muted);display:block;margin-top:2px}
+.stg em{font-family:'Caveat',cursive;font-size:17px;color:var(--haze);font-style:normal}
+
+.cf{border:1px solid #F0D5DD;border-left:4px solid var(--alert);border-radius:12px;background:#fff;padding:15px 17px;margin:13px 0}
+.cf .ch{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.cf .ch h4{margin:0;font-size:15px}
+.cf .id2{font-family:var(--mono);font-size:11px;color:var(--alert);font-weight:700}
+.cf .why{font-size:12.7px;color:var(--muted);margin:7px 0}
+.cf .rec{background:var(--good-l);border-radius:9px;padding:9px 12px;font-size:12.6px;margin-top:8px}
+.cf .rec b{color:var(--good)}
+.cf .confirm{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.cf .confirm input[type=text]{border:var(--line);border-radius:8px;padding:6px 9px;font:600 12px 'Manrope';min-width:190px}
+.cf .confirm label{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:var(--ink)}
+.cf.done{border-left-color:var(--good);border-color:#D8E8CB}.cf.done .id2{color:var(--good)}
+.cf.q{border-left-color:var(--warn);border-color:#EFE0C4}.cf.q .id2{color:var(--warn)}
+
+.check li{list-style:none;padding-left:26px;position:relative}
+.check li::before{content:'';position:absolute;left:2px;top:6px;width:13px;height:13px;border:1.6px solid var(--haze);border-radius:4px}
+.foot{margin-top:46px;padding-top:16px;border-top:var(--line);font-size:11.5px;color:var(--faint);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media print{.side{display:none}.shell{grid-template-columns:1fr}.main{padding:0}
+.board{break-inside:avoid;box-shadow:none}.board svg{min-width:0}section{break-inside:avoid-page}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+  <div class="brand">
+    <div class="bm"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 5a5.5 5.5 0 019.5 7c-2.5 4.5-9.5 9-9.5 9z"/></svg></div>
+    <div class="bt">HAWWA<span>Client · master doc</span></div>
+  </div>
+  <input class="find" id="find" placeholder="Filter rules, tables, decisions…" aria-label="Filter">
+  <div class="findnote" id="findnote">Try BR-CP-04, Pay Later, CF-04, birth.</div>
+  <nav class="toc" id="toc">
+    <div class="g">Orientation</div>
+    <a href="#read">0 · How to read this</a>
+    <a href="#journey">1 · The eleven stages</a>
+    <a href="#record">2 · The client record</a>
+    <div class="g">Becoming a client</div>
+    <a href="#lead">3 · Lead capture &amp; attribution</a>
+    <a href="#consult">4 · Consultation to care plan</a>
+    <a href="#plan">5 · Building the care plan</a>
+    <a href="#money">6 · What she is charged</a>
+    <a href="#activate">7 · Confirm, pay, activate</a>
+    <div class="g">Being a client</div>
+    <a href="#portal">8 · Her portal</a>
+    <a href="#manage">9 · Managing the plan</a>
+    <a href="#states">10 · The state machine</a>
+    <div class="g">Build</div>
+    <a href="#deps">11 · Interdependencies</a>
+    <a href="#decisions">12 · Decision register</a>
+    <a href="#accept">13 · Acceptance checklist</a>
+  </nav>
+</aside>
+<main class="main">
+<div class="cover">
+  <span class="kick">Everything client-side, in one place</span>
+  <h1>The client journey: from a name on a lead to a mother in care.</h1>
+  <p>How a lead is captured and credited, how a consultation becomes a care plan, what she is charged and when, what confirms and what activates, and how the plan is managed once life intervenes. Four swimlane diagrams, every governing rule named, the state machine that ties lead status to plan state to money, and the decisions still open marked as blocking.</p>
+  <div class="meta">
+    <span><b>Companion to</b> Integration &amp; Development Note v2 · Vendor Management complete</span>
+    <span><b>Scope</b> Channels · CRM &amp; BD · Consultation booking · Care plan · Master calendar · Client portal · Finance</span>
+  </div>
+  <div class="stats">
+    <div class="st"><b>4</b><span>swimlanes</span></div>
+    <div class="st"><b>11</b><span>journey stages</span></div>
+    <div class="st"><b>48</b><span>client rules</span></div>
+    <div class="st"><b>7</b><span>blocking conflicts</span></div>
+    <div class="st"><b>7</b><span>new questions</span></div>
+  </div>
+</div>
+
+<section id="read">
+  <span class="snum">Section 0</span>
+  <h2>How to read this</h2>
+  <p class="lead">Actors are columns, time runs downward. A box that changes column is a hand-off. The monospaced line inside each box is the rule that governs it, so any step traces back to the development note.</p>
+  <div class="legend">
+    <span class="key"><i></i> a step someone performs</span>
+    <span class="key"><i class="dec"></i> a decision</span>
+    <span class="key"><i class="term"></i> start or milestone</span>
+    <span class="key"><i class="dash"></i> supplies or informs</span>
+    <span class="key"><i class="back"></i> return path</span>
+  </div>
+  <div class="legend">
+    <span class="pill v">Verified</span><span>enforced in the files today</span>
+    <span class="pill t">Target</span><span>required by the design, not built</span>
+    <span class="pill c">Conflict</span><span>sources disagree — do not build</span>
+    <span class="pill g">Question</span><span>no answer exists; a decision is needed</span>
+  </div>
+  <div class="callout info"><b>One caveat about the client portal</b> Two drafts were supplied and the final file is still to come. Section 8 therefore specifies what her portal must do rather than describing what it does, and takes draft (2) — the one with the Gantt, month and week views — as the base.</div>
+</section>
+
+<section id="journey">
+  <span class="snum">Section 1</span>
+  <h2>The eleven stages, and what each one triggers</h2>
+  <p class="lead">The CRM already timestamps every stage. Each has an exit condition that must be true before she can move on, and an action the system takes when she arrives.</p>
+  <table class="rules">
+    <thead><tr><th>#</th><th>Stage</th><th>Cannot be reached until</th><th>Arriving triggers</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>Enquiry</b></td><td>A complete, active source path exists</td><td>Owner assigned, response clock starts, score computed, payout basis reserved</td></tr>
+      <tr><td>2</td><td><b>Contacted</b></td><td>A contact attempt is logged</td><td>Score recalculated; band actions fire</td></tr>
+      <tr><td>3</td><td><b>Consultation scheduled</b></td><td>A slot is held with a free consultant</td><td>Reminders at 24 hours and 1 hour; slot reserved</td></tr>
+      <tr><td>4</td><td><b>Consultation attended</b></td><td>The consultation date has passed and an outcome is recorded</td><td>Outcome from the mastered list moves the stage</td></tr>
+      <tr><td>5</td><td><b>Services selected</b></td><td>The consultation was attended</td><td>Care plan opens with the consultation as context</td></tr>
+      <tr><td>6</td><td><b>Care plan confirmed</b></td><td>At least one service is on the plan and she has confirmed</td><td>Plan value written to the lead; holds placed on the calendar</td></tr>
+      <tr><td>7</td><td><b>Booked</b></td><td>The deposit or the full amount has cleared</td><td>Attribution locks; plan becomes pre-booked; vendor advance released</td></tr>
+      <tr><td>8</td><td><b>Active</b></td><td>Birth confirmed, or the start date reached, and the balance settled</td><td>Holds become scheduled sessions; staff locks confirmed</td></tr>
+      <tr><td>9</td><td><b>In service</b></td><td>The first session is verified</td><td>Revenue recognition begins; her progress view starts</td></tr>
+      <tr><td>10</td><td><b>Feedback</b></td><td>Sessions delivered</td><td>Feedback requested per stage and per vendor; ratings recomputed</td></tr>
+      <tr><td>11</td><td><b>Repeat</b></td><td>A plan has completed</td><td>Repeat prompt; she becomes a returning customer</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><b>Three principles on this side of the platform</b>
+  <p style="margin:8px 0 0"><b>One · she is never handed to a vendor.</b> HAWWA holds the relationship from enquiry to feedback. A vendor sees a first name, an address and a service — never her plan, her budget or her health data.</p>
+  <p style="margin:6px 0 0"><b>Two · nothing moves without her.</b> A named person cannot be swapped, a session cannot be moved and a service cannot be added without her answer being recorded. Her portal raises requests; it never writes to the plan.</p>
+  <p style="margin:6px 0 0"><b>Three · her dates drive everything.</b> Eligibility, holds, scheduling and the balance trigger all compute from one anchor — the birth date if it has happened, otherwise the due date.</p></div>
+</section>
+
+<section id="record">
+  <span class="snum">Section 2</span>
+  <h2>The client record</h2>
+  <table class="rules">
+    <thead><tr><th>Block</th><th>Contents</th><th>Written by</th><th>Single source</th></tr></thead>
+    <tbody>
+      <tr><td><b>Lead</b></td><td>LD-id, name, mobile, email, attribution node (four levels), source reference, owner, status, score, value, captured date</td><td>Channel or booking, then CRM</td><td><code>hawwa.leads</code></td></tr>
+      <tr><td><b>Maternal dates</b></td><td>Due date or date of birth; gestation or postpartum stage derived, never stored twice</td><td>Booking, corrected in the care plan</td><td><code>leads.due</code> / <code>leads.birth</code></td></tr>
+      <tr><td><b>Consultations</b></td><td>HW-reference, kind, mode, language, date, consultant, hold expiry, outcome, interests</td><td>Booking and CRM</td><td><code>hawwa.consultations</code></td></tr>
+      <tr><td><b>Care plan</b></td><td>CP-reference, lines with vendor, staff, duration, mode, days, cadence, start, eligibility, rate, discount, travel, total; money block; pay way; state</td><td>Care plan</td><td><code>hawwa.carePlans</code></td></tr>
+      <tr><td><b>Questionnaire</b></td><td>Her answers per axis, and the match mode she chose</td><td>Care plan</td><td><code>carePlans.answers</code></td></tr>
+      <tr><td><b>Calendar</b></td><td>Her holds and sessions with status and assigned person</td><td>Master calendar</td><td><code>hawwa.calendar</code></td></tr>
+      <tr><td><b>Money</b></td><td>Two transactions per booking, instalments where financed, payments received, credits and refunds</td><td>Finance</td><td><code>hawwa.ledger</code></td></tr>
+      <tr><td><b>Experience</b></td><td>Complaints with a response clock, feedback per stage and vendor, wellness and assessment entries</td><td>CRM; her portal for wellness</td><td><code>hawwa.tickets</code> · <code>hawwa.feedback</code></td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>Wellness and assessment entries are health data</b> They are hers, they are sensitive, and no vendor and no dashboard should surface them. Configuration masks them behind the sensitive-health-data right; only Customer Experience and Super Admin see them, and only where care requires it.</div>
+</section>
+
+<section id="lead">
+  <span class="snum">Section 3</span>
+  <h2>Lead capture and attribution</h2>
+  <p class="lead">Every channel converges on one pipeline. The attribution path is not metadata — it decides who gets paid, so the system refuses to save a lead without one.</p>
+  <div class="board"><svg viewBox="0 0 1282 1032" width="100%" role="img" aria-label="Lead capture and attribution" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="964" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Mother</text>
+<rect x="272" y="54" width="238" height="964" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Channel &amp; marketing</text>
+<rect x="518" y="54" width="238" height="964" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">CRM &amp; consultant</text>
+<rect x="764" y="54" width="238" height="964" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Care plan &amp; calendar</text>
+<text x="883.0" y="41" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">(system)</text>
+<rect x="1010" y="54" width="238" height="964" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance</text>
+<path d="M395.0 148.0 V174.0 H149.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 264.0 V290.0 H641.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 380.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 510.0 V529.0 H395.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="505.0" y="512.0" width="26.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="518.0" y="524.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">No</text>
+<path d="M291.0 580.0 H12 V348.0 H537.0" fill="none" stroke="#C4657E" stroke-width="1.6"  marker-end="url(#ahr)"/>
+<rect x="-25.0" y="453.0" width="74.0" height="17" rx="8" fill="#fff" stroke="#C4657E" stroke-width="1"/>
+<text x="12" y="465.0" text-anchor="middle" font-size="10" font-weight="800" fill="#C4657E">fix source</text>
+<path d="M641.0 510.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="625.0" y="570.0" width="32.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="641.0" y="582.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Yes</text>
+<path d="M641.0 728.0 V696.0 H1133.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<path d="M641.0 728.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 844.0 V870.0 H149.0 V896.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="291.0" y="75.0" width="208" height="82" rx="41.0" fill="#B98A3E" opacity=".14" stroke="#B98A3E" stroke-width="1.6"/>
+<text x="395.0" y="95.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">An affiliate code, a</text>
+<text x="395.0" y="109.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">partner referral, a gift</text>
+<text x="395.0" y="123.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">link, a campaign, or the</text>
+<text x="395.0" y="137.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">website</text>
+<rect x="45.0" y="198.0" width="208" height="68" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="45.0" y="198.0" width="4" height="68" rx="2" fill="#B85E77"/>
+<text x="149.0" y="216.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Enquires, or books a</text>
+<text x="149.0" y="230.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">consultation herself</text>
+<text x="149.0" y="257.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">lead:created</text>
+<rect x="537.0" y="300.0" width="208" height="96" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="537.0" y="300.0" width="4" height="96" rx="2" fill="#565DE6"/>
+<text x="641.0" y="318.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Lead created with a</text>
+<text x="641.0" y="332.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">complete source path: type,</text>
+<text x="641.0" y="346.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">source, sub-source,</text>
+<text x="641.0" y="360.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">campaign</text>
+<text x="641.0" y="387.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">BR-01</text>
+<path d="M641.0 418.0 L745.0 464.0 L641.0 510.0 L537.0 464.0 Z" fill="#fff" stroke="#565DE6" stroke-width="1.8"/>
+<text x="641.0" y="460.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Path complete and</text>
+<text x="641.0" y="474.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">active?</text>
+<rect x="291.0" y="539.0" width="208" height="82" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="291.0" y="539.0" width="4" height="82" rx="2" fill="#B98A3E"/>
+<text x="395.0" y="557.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Source must be chosen; a</text>
+<text x="395.0" y="571.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">deactivated source is not</text>
+<text x="395.0" y="585.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">offered</text>
+<text x="395.0" y="612.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-02/07/08</text>
+<rect x="537.0" y="655.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="537.0" y="655.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="641.0" y="673.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Owner assigned, response</text>
+<text x="641.0" y="687.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">clock starts, score</text>
+<text x="641.0" y="701.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">computed</text>
+<text x="641.0" y="728.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">LSC-001..007</text>
+<rect x="1029.0" y="655.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="1029.0" y="655.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="1133.0" y="673.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Payout basis reserved for</text>
+<text x="1133.0" y="687.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">that source: tier, partner</text>
+<text x="1133.0" y="701.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">term, gift, none</text>
+<text x="1133.0" y="728.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">R7</text>
+<rect x="537.0" y="778.0" width="208" height="68" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="537.0" y="778.0" width="4" height="68" rx="2" fill="#565DE6"/>
+<text x="641.0" y="796.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Score band sets the next</text>
+<text x="641.0" y="810.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">action: hot, warm or cold</text>
+<text x="641.0" y="837.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">LSB</text>
+<rect x="45.0" y="894.0" width="208" height="68" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="45.0" y="894.0" width="4" height="68" rx="2" fill="#B85E77"/>
+<text x="149.0" y="912.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Contacted inside the agreed</text>
+<text x="149.0" y="926.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">response time</text>
+<text x="149.0" y="953.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">BR-CRM-04</text>
+</svg></div>
+  <div class="cap"><b>F1.</b> Five channels, one lead record, and a payout basis reserved the moment the lead is created.</div>
+  <table>
+    <thead><tr><th>Channel</th><th>Attribution path</th><th>Reference kept</th><th>What it earns</th></tr></thead>
+    <tbody>
+      <tr><td>Website or direct enquiry</td><td>Direct › Website › hawwawellness.com, or the campaign if a UTM is present</td><td>Consultation reference</td><td>Nothing</td></tr>
+      <tr><td>Affiliate portal</td><td>Referral › Affiliate › the affiliate</td><td>Affiliate code</td><td>Tier commission, on the terms fixed at creation</td></tr>
+      <tr><td>Partner portal</td><td>Strategic partner, corporate or marketing › source › the partner</td><td>Partner id</td><td>Commission, flat fee, rent or nothing, per the partner's term</td></tr>
+      <tr><td>Push gift</td><td>Referral › Gift › Push Gift</td><td>Voucher code</td><td>Nothing outward; the voucher is prepaid client value</td></tr>
+      <tr><td>Vendor referral</td><td>Referral › Vendor › the vendor</td><td>Vendor id</td><td>5 % on the plan's other services</td></tr>
+    </tbody>
+  </table>
+  <table class="rules">
+    <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="id">BR-CRM-01</td><td>A lead cannot be saved without a complete, active source path; every node needs a valid parent and an owner; a deactivated source stays on historical leads but is not offered for new ones.</td><td><span class="tag">LEAD_RULES</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-CRM-02</td><td>Attribution locks the moment she is won. A won lead is read-only and cannot move backwards; revenue credit follows any earlier correction.</td><td><span class="tag">BR-03</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-CRM-03</td><td>Seven lead statuses with exit rules: source recorded, contact logged before a consultation, consultation attended before selection, at least one service before a draft, plan confirmed before won.</td><td><span class="tag">LSTATUS</span></td><td><span class="pill c">CF-12</span></td></tr>
+      <tr><td class="id">BR-CRM-07</td><td>Score = source 25 · due date 20 · consultation progress 20 · selection 15 · engagement 10 · budget 10, recomputed on every event and nightly for decay; hot at 70, warm at 40. A won lead stops decaying.</td><td><span class="tag">SCORECFG</span></td><td><span class="pill c">CR-08</span></td></tr>
+      <tr><td class="id">BR-CL-07</td><td>The payout basis for the source is stored on the lead at creation, so a later change to an affiliate's tier does not retroactively change what is owed on this plan.</td><td>—</td><td><span class="pill t">Target</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>Two scoring models exist</b> Configuration adds points per event; the CRM weights six sub-scores out of 100. The CRM says it reads Configuration, but the numbers differ. Pick one and publish it before any band action is automated. <span class="tag">CR-08</span></div>
+</section>
+
+<section id="consult">
+  <span class="snum">Section 4</span>
+  <h2>Consultation to care plan</h2>
+  <p class="lead">The booking flow is public and unauthenticated; it must never show a slot that cannot be honoured, and it must never ask her anything twice.</p>
+  <div class="board"><svg viewBox="0 0 1282 1380" width="100%" role="img" aria-label="Consultation to care plan" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="1312" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Mother</text>
+<rect x="272" y="54" width="238" height="1312" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Channel &amp; marketing</text>
+<rect x="518" y="54" width="238" height="1312" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">CRM &amp; consultant</text>
+<rect x="764" y="54" width="238" height="1312" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Care plan &amp; calendar</text>
+<text x="883.0" y="41" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">(system)</text>
+<rect x="1010" y="54" width="238" height="1312" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance</text>
+<path d="M149.0 148.0 V174.0 H887.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 264.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 380.0 V406.0 H149.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 496.0 V522.0 H641.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 612.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 728.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 858.0 V877.0 H887.0 V896.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="724.0" y="860.0" width="80.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="764.0" y="872.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Progressing</text>
+<path d="M887.0 960.0 V986.0 H149.0 V1012.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 1076.0 V1102.0 H887.0 V1128.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 1192.0 V1218.0 H149.0 V1244.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="45.0" y="84.0" width="208" height="64" rx="32.0" fill="#B85E77" opacity=".14" stroke="#B85E77" stroke-width="1.6"/>
+<text x="149.0" y="104.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Chooses the consultation</text>
+<text x="149.0" y="118.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">type, mode, day and time</text>
+<rect x="783.0" y="198.0" width="208" height="68" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="783.0" y="198.0" width="4" height="68" rx="2" fill="#4E86C4"/>
+<text x="887.0" y="216.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Only times with a free</text>
+<text x="887.0" y="230.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">consultant are shown</text>
+<text x="887.0" y="257.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">freeAt()</text>
+<rect x="783.0" y="314.0" width="208" height="68" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="783.0" y="314.0" width="4" height="68" rx="2" fill="#4E86C4"/>
+<text x="887.0" y="332.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">The slot is held for 15</text>
+<text x="887.0" y="346.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">minutes while she finishes</text>
+<text x="887.0" y="373.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">hold()</text>
+<rect x="45.0" y="423.0" width="208" height="82" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="45.0" y="423.0" width="4" height="82" rx="2" fill="#B85E77"/>
+<text x="149.0" y="441.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Name, mobile, email, due</text>
+<text x="149.0" y="455.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">date or birth date,</text>
+<text x="149.0" y="469.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">interests, consent</text>
+<text x="149.0" y="496.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">BR-CB-03</text>
+<rect x="537.0" y="539.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="537.0" y="539.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="641.0" y="557.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Consultation confirmed with</text>
+<text x="641.0" y="571.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">a reference; lead linked or</text>
+<text x="641.0" y="585.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">created</text>
+<text x="641.0" y="612.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">leadFromConsult()</text>
+<rect x="537.0" y="655.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="537.0" y="655.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="641.0" y="673.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Consultation happens; the</text>
+<text x="641.0" y="687.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">outcome is recorded from</text>
+<text x="641.0" y="701.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">the mastered list</text>
+<text x="641.0" y="728.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">CN_OUTCOMES</text>
+<path d="M641.0 766.0 L745.0 812.0 L641.0 858.0 L537.0 812.0 Z" fill="#fff" stroke="#565DE6" stroke-width="1.8"/>
+<text x="641.0" y="808.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Where does the outcome</text>
+<text x="641.0" y="822.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">take her?</text>
+<rect x="783.0" y="894.0" width="208" height="68" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="783.0" y="894.0" width="4" height="68" rx="2" fill="#4E86C4"/>
+<text x="887.0" y="912.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Care plan opens with the</text>
+<text x="887.0" y="926.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">consultation as its context</text>
+<text x="887.0" y="953.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">CTX</text>
+<rect x="45.0" y="1003.0" width="208" height="82" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="45.0" y="1003.0" width="4" height="82" rx="2" fill="#B85E77"/>
+<text x="149.0" y="1021.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Answers the questionnaire;</text>
+<text x="149.0" y="1035.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">chooses to match on all</text>
+<text x="149.0" y="1049.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">answers or any</text>
+<text x="149.0" y="1076.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">matchOf()</text>
+<rect x="783.0" y="1119.0" width="208" height="82" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="783.0" y="1119.0" width="4" height="82" rx="2" fill="#4E86C4"/>
+<text x="887.0" y="1137.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Catalogue filtered to live</text>
+<text x="887.0" y="1151.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">offers that fit her</text>
+<text x="887.0" y="1165.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">answers, area and dates</text>
+<text x="887.0" y="1192.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">BR-CP-03</text>
+<rect x="45.0" y="1235.0" width="208" height="82" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="45.0" y="1235.0" width="4" height="82" rx="2" fill="#B85E77"/>
+<text x="149.0" y="1253.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Chooses services, vendor, a</text>
+<text x="149.0" y="1267.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">named person or any, and a</text>
+<text x="149.0" y="1281.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">start date</text>
+<text x="149.0" y="1308.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">BR-CP-09</text>
+</svg></div>
+  <div class="cap"><b>F2.</b> Everything she typed at booking becomes the care plan's context. Only nationality and home type are asked again.</div>
+  <table class="rules">
+    <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="id">BR-CB-01</td><td>Two kinds — an initial consultation and a care plan review — in three modes: at the office, at her home (10:00 to 16:00 only, on the hour, with a travel buffer), or virtual with the link sent at booking and an hour before.</td><td><span class="tag">KINDS</span> <span class="tag">MODES</span></td><td><span class="pill c">CR-13</span></td></tr>
+      <tr><td class="id">BR-CB-02</td><td>A time appears only when at least one consultant is genuinely free for it after working days, hours, leave, existing bookings and travel are taken out. The slot is then held for 15 minutes while she finishes.</td><td><span class="tag">freeAt()</span> <span class="tag">hold()</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-CB-03</td><td>Required: name, mobile, valid email, address for a home visit, a valid due date or birth date, and consent. Gestation or postpartum stage is computed from that one date.</td><td><span class="tag">submit()</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-CB-04</td><td>Areas of interest use the vendor registration categories word for word — a mother's interest must map to a vendor's service. "Not sure yet" is allowed.</td><td><span class="tag">INTERESTS</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-CB-05</td><td>Her details are never shared with a vendor; HAWWA holds the relationship throughout.</td><td><span class="tag">BR-DATA-01</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-CRM-05</td><td>Consultation outcomes are mastered, never free text, and each one either moves her or explains why not: no decision yet, progressing, closed won, closed lost. Six types are bookable publicly; five internal call types are never offered on the website.</td><td><span class="tag">CN_OUTCOMES</span> <span class="tag">CN_STAGE</span></td><td><span class="pill v">Verified</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout alert"><b>The booking page has no live roster</b> Consultants, their leave and their existing bookings are hard-coded in the prototype. Until it reads the CRM schedule, the flow can offer a slot nobody can attend. <span class="tag">DS-10</span></div>
+</section>
+
+<section id="plan">
+  <span class="snum">Section 5</span>
+  <h2>Building the care plan</h2>
+  <p class="lead">She chooses services; the system's job is to show her only what she can actually have, on dates that are actually possible.</p>
+  <table class="rules">
+    <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="id">BR-CP-01</td><td>Five steps open in order and stay open once reached: booking, questionnaire, services, review, done. Each has a stated reason when it is shut.</td><td><span class="tag">STEPS</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-CP-02</td><td>Context comes from the consultation as it was confirmed, and from the lead — reference, consultant, dates, area, interests, source path and owner.</td><td><span class="tag">CTX</span></td><td><span class="pill t">Wiring</span></td></tr>
+      <tr><td class="id">BR-CP-03</td><td>Every questionnaire axis holds a set of answers. Matching runs in the mode she chooses — <b>all</b> for a strict shortlist or <b>any</b> for a wider one — and only over the questions she actually answered, so an unanswered axis cannot let something irrelevant through. Soft checks such as start date show in the reasoning but never filter.</td><td><span class="tag">matchOf()</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-CP-04</td><td><b>Eligibility and start dates.</b> The anchor is the birth date if it has happened, otherwise the due date. Postpartum eligibility is the anchor plus n days, weeks or months; antenatal counts back from the due date and never lands before today. Service starts on the vendor's registered date, or later if she asks.</td><td><span class="tag">anchorDate()</span> <span class="tag">eligDays()</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-CP-05</td><td>A line is priced as rate × sessions, less the package discount, plus travel where the vendor charges by distance band. Caregiving carries a two-month minimum engagement.</td><td><span class="tag">quote()</span></td><td><span class="pill c">CF-15 · CR-16</span></td></tr>
+      <tr><td class="id">BR-CP-09</td><td>She names a person or leaves it to the vendor. A named person is locked for that line. Group series are fixed fortnightly slots rather than a roster, and her first session is computed from her own dates then nudged onto the series day.</td><td><span class="tag">SERIES_SLOTS</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-CP-10</td><td>Enrolment counts ("94 mothers have this") are placeholders and are switched off. A false volume claim is a regulated advertising problem, not a cosmetic one.</td><td><span class="tag">ENROL_LIVE</span></td><td><span class="pill g">Keep off</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout good"><b>Why the match mode matters</b> Letting her choose between "everything I said" and "any of it" is the difference between a shortlist she trusts and a list she scrolls past. It also protects against a single loose axis — area, or language — quietly widening the whole result.</div>
+</section>
+<section id="money">
+  <span class="snum">Section 6</span>
+  <h2>What she is charged</h2>
+  <p class="lead">Every figure on her final screen comes from one calculation, in this order. Nothing is added later, and nothing appears that she has not seen.</p>
+  <table class="rules">
+    <thead><tr><th>#</th><th>Step</th><th>Detail</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>Subtotal</b></td><td>Every line at the vendor's price, including travel where the vendor charges by band</td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td>2</td><td><b>Promotional discount</b></td><td>A percentage or a flat amount from a code — welcome, referral, first-plan</td><td><span class="pill c">CF-07</span></td></tr>
+      <tr><td>3</td><td><b>Net</b></td><td>Subtotal less the discount</td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td>4</td><td><b>Management fee</b></td><td>3 % of net, charged to her on top, and raised as a <b>separate</b> transaction that is never financed</td><td><span class="pill c">CF-03</span></td></tr>
+      <tr><td>5</td><td><b>Gross</b></td><td>Net plus the fee</td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td>6</td><td><b>Gift voucher</b></td><td>Applied against gross; any remainder stays on the voucher</td><td><span class="pill g">C7 — no wallet exists</span></td></tr>
+      <tr><td>7</td><td><b>Amount due</b></td><td>What she actually pays, split according to her chosen way</td><td><span class="pill v">Verified</span></td></tr>
+    </tbody>
+  </table>
+  <h3>The four ways to settle</h3>
+  <table>
+    <thead><tr><th>Way</th><th>What happens</th><th>Transaction one</th><th>Transaction two</th></tr></thead>
+    <tbody>
+      <tr><td><b>Send me the draft</b></td><td>Caregivers held 7 days, nothing charged</td><td>None</td><td>None</td></tr>
+      <tr><td><b>Pay in full</b></td><td>Whole amount at confirmation</td><td>100 % of the package</td><td>The fee, separately, same day</td></tr>
+      <tr><td><b>30 / 70</b></td><td>30 % at service selection, 70 % when the balance falls due</td><td>Deposit, then balance</td><td>The fee, with the deposit</td></tr>
+      <tr><td><b>Pay Later</b></td><td>Four instalments through the finance partner, subject to approval; offered only if every vendor on the plan opted in</td><td>Financed by the provider</td><td>The fee — <b>never</b> financed</td></tr>
+    </tbody>
+  </table>
+  <div class="callout alert"><b>CF-02 · the care plan currently charges her 3 % more on Pay Later</b> The instalment is computed as gross × 1.03 ÷ 4, while the vendor forms promise the client pays the same price either way and Configuration puts the provider fee on the vendor and HAWWA. One of these is wrong and she can see the number.</div>
+  <div class="callout alert"><b>CF-04 · "when the balance falls due" means four different things</b> Configuration says at activation with birth confirmed; the care plan says before care starts when the baby arrives; Services Management raises it on birth confirmation; the CRM raises it before the first session; her portal shows four equal instalments. Holds, vendor advances and her expectations all hang off this one moment.</div>
+</section>
+
+<section id="activate">
+  <span class="snum">Section 7</span>
+  <h2>Confirmation, payment and activation</h2>
+  <p class="lead">Confirming is not booking, and booking is not activation. Keeping the three apart is what lets a mother plan in her second trimester without anything being charged or committed too early.</p>
+  <div class="board"><svg viewBox="0 0 1282 1380" width="100%" role="img" aria-label="Confirmation, payment and activation" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="1312" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Mother</text>
+<rect x="272" y="54" width="238" height="1312" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Channel &amp; marketing</text>
+<rect x="518" y="54" width="238" height="1312" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">CRM &amp; consultant</text>
+<rect x="764" y="54" width="238" height="1312" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Care plan &amp; calendar</text>
+<text x="883.0" y="41" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">(system)</text>
+<rect x="1010" y="54" width="238" height="1312" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance</text>
+<path d="M887.0 148.0 V174.0 H149.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 264.0 V290.0 H887.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 394.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="865.0" y="396.0" width="44.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="887.0" y="408.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Draft</text>
+<path d="M991.0 464.0 H1242 V232.0 H253.0" fill="none" stroke="#C4657E" stroke-width="1.6"  marker-end="url(#ahr)"/>
+<rect x="1202.0" y="337.0" width="80.0" height="17" rx="8" fill="#fff" stroke="#C4657E" stroke-width="1"/>
+<text x="1242" y="349.0" text-anchor="middle" font-size="10" font-weight="800" fill="#C4657E">she decides</text>
+<path d="M887.0 394.0 V471.0 H1133.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="943.0" y="454.0" width="134.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="1010.0" y="466.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Full · 30/70 · later</text>
+<path d="M1133.0 612.0 V638.0 H149.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 728.0 V754.0 H1133.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M1133.0 844.0 V870.0 H887.0 V896.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 960.0 V986.0 H641.0 V1012.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 1076.0 V1102.0 H1133.0 V1128.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M1133.0 1192.0 V1218.0 H149.0 V1244.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="783.0" y="82.0" width="208" height="68" rx="34.0" fill="#4E86C4" opacity=".14" stroke="#4E86C4" stroke-width="1.6"/>
+<text x="887.0" y="102.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Plan priced: subtotal,</text>
+<text x="887.0" y="116.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">discount, 3 per cent fee,</text>
+<text x="887.0" y="130.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">gift, amount due</text>
+<rect x="45.0" y="200.0" width="208" height="64" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="45.0" y="200.0" width="4" height="64" rx="2" fill="#B85E77"/>
+<text x="149.0" y="218.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Chooses how to settle</text>
+<text x="149.0" y="255.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">PAYWAYS</text>
+<path d="M887.0 302.0 L991.0 348.0 L887.0 394.0 L783.0 348.0 Z" fill="#fff" stroke="#4E86C4" stroke-width="1.8"/>
+<text x="887.0" y="351.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Which way?</text>
+<rect x="783.0" y="430.0" width="208" height="68" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="783.0" y="430.0" width="4" height="68" rx="2" fill="#4E86C4"/>
+<text x="887.0" y="448.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Draft: caregivers held for</text>
+<text x="887.0" y="462.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">7 days, nothing charged</text>
+<text x="887.0" y="489.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">BR-CP-07</text>
+<rect x="1029.0" y="539.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="1029.0" y="539.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="1133.0" y="557.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Two requests raised: the</text>
+<text x="1133.0" y="571.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">package, and the fee</text>
+<text x="1133.0" y="585.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">separately</text>
+<text x="1133.0" y="612.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">BR-SPLIT-01</text>
+<rect x="45.0" y="664.0" width="208" height="64" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="45.0" y="664.0" width="4" height="64" rx="2" fill="#B85E77"/>
+<text x="149.0" y="684.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Pays</text>
+<rect x="1029.0" y="780.0" width="208" height="64" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="1029.0" y="780.0" width="4" height="64" rx="2" fill="#6E9A4A"/>
+<text x="1133.0" y="798.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Payment posted</text>
+<text x="1133.0" y="835.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">payment:posted</text>
+<rect x="783.0" y="887.0" width="208" height="82" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="783.0" y="887.0" width="4" height="82" rx="2" fill="#4E86C4"/>
+<text x="887.0" y="905.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Holds become scheduled</text>
+<text x="887.0" y="919.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">sessions; staff locks</text>
+<text x="887.0" y="933.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">confirmed</text>
+<text x="887.0" y="960.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">SCH-001/002</text>
+<rect x="537.0" y="1003.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="537.0" y="1003.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="641.0" y="1021.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Lead marked won;</text>
+<text x="641.0" y="1035.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">attribution locks and</text>
+<text x="641.0" y="1049.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">cannot be changed</text>
+<text x="641.0" y="1076.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">BR-03</text>
+<rect x="1029.0" y="1119.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="1029.0" y="1119.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="1133.0" y="1137.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Vendor advance released;</text>
+<text x="1133.0" y="1151.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">referral commission becomes</text>
+<text x="1133.0" y="1165.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">earned</text>
+<text x="1133.0" y="1192.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">BR-12</text>
+<rect x="45.0" y="1242.0" width="208" height="68" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="45.0" y="1242.0" width="4" height="68" rx="2" fill="#B85E77"/>
+<text x="149.0" y="1260.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">She sees her plan, her</text>
+<text x="149.0" y="1274.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">calendar and who is coming</text>
+<text x="149.0" y="1301.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">scope client:id</text>
+</svg></div>
+  <div class="cap"><b>F3.</b> The draft path loops back to her — it is a pause, not an outcome.</div>
+  <table>
+    <thead><tr><th>Moment</th><th>Plan state</th><th>Calendar</th><th>Money</th><th>Lead</th></tr></thead>
+    <tbody>
+      <tr><td>She confirms the plan</td><td>draft</td><td>Holds placed against her due date</td><td>Requests drafted, nothing charged</td><td>Care plan confirmed</td></tr>
+      <tr><td>Deposit or full payment clears</td><td>pre-booked</td><td>Holds firm; staff locks confirmed</td><td>Vendor advance released; referral commission earned</td><td><b>Won</b> — attribution locks</td></tr>
+      <tr><td>Birth confirmed, or start date reached</td><td>awaiting balance</td><td>Drift decisions raised per locked line</td><td>Balance requested</td><td>—</td></tr>
+      <tr><td>Balance clears</td><td>active</td><td>Holds become scheduled sessions</td><td>Recognition begins per verified session</td><td>Active</td></tr>
+      <tr><td>Every session verified</td><td>completed</td><td>Closed</td><td>Vendor balance settles within 10 business days</td><td>Feedback, then repeat</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>C1 · what happens when a draft expires?</b> Caregivers are held for seven days and nothing says what happens on day eight — silently released, or a call from her consultant first? Recommend: a reminder at day five, a call at day seven, release at day eight with the plan kept so she can pick it up.</div>
+</section>
+
+<section id="portal">
+  <span class="snum">Section 8</span>
+  <h2>Her portal</h2>
+  <p class="lead">The final file is still to come; this is what it must do. The organising idea in the drafts is right — progress is her goals, not a count of visits — and worth keeping.</p>
+  <table>
+    <thead><tr><th>Screen</th><th>Shows</th><th>She may</th><th>She may not</th></tr></thead>
+    <tbody>
+      <tr><td><b>Home</b></td><td>What is next, who is coming, what needs her</td><td>Confirm a session happened</td><td>—</td></tr>
+      <tr><td><b>My care plan</b></td><td>Every line with vendor, person, cadence, sessions used and remaining, and what it cost</td><td>Request a change to any line</td><td>Edit the plan directly</td></tr>
+      <tr><td><b>Schedule</b></td><td>The shared calendar scoped to her — timeline, month and week</td><td>Ask to move a session: earlier, later, another day, next week</td><td>Move or cancel it herself</td></tr>
+      <tr><td><b>My caregiver</b></td><td>Who is assigned, their languages and experience</td><td>Ask for someone else, or say she wants to keep them</td><td>See the vendor's commercial terms</td></tr>
+      <tr><td><b>Explore services</b></td><td>What she could add, at the vendor's price before the fee</td><td>Add a line — priced and confirmed like any other</td><td>Book a vendor outside the plan</td></tr>
+      <tr><td><b>Payments</b></td><td>Her two transactions, instalments where financed, what is paid and what is due</td><td>Pay, download a receipt</td><td>See the vendor's payout or HAWWA's margin</td></tr>
+      <tr><td><b>Wellness &amp; assessment</b></td><td>Her daily check-in and fortnightly assessment, and her own trend</td><td>Record, and choose to share with her care team</td><td>—</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><b>Change requests never write</b> Every "ask to move" and "request a change" becomes an action item for Operations. Nothing on her plan or her calendar changes until a person has looked at it — which is also what makes the vendor side trustworthy.</div>
+</section>
+
+<section id="manage">
+  <span class="snum">Section 9</span>
+  <h2>Managing the plan once care has started</h2>
+  <div class="board"><svg viewBox="0 0 1282 1032" width="100%" role="img" aria-label="Ongoing management" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="964" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Mother</text>
+<rect x="272" y="54" width="238" height="964" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Channel &amp; marketing</text>
+<rect x="518" y="54" width="238" height="964" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">CRM &amp; consultant</text>
+<rect x="764" y="54" width="238" height="964" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Care plan &amp; calendar</text>
+<text x="883.0" y="41" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">(system)</text>
+<rect x="1010" y="54" width="238" height="964" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance</text>
+<path d="M149.0 148.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 264.0 V290.0 H887.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 394.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="865.0" y="396.0" width="44.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="887.0" y="408.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Birth</text>
+<path d="M887.0 394.0 V413.0 H641.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="736.0" y="396.0" width="56.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="764.0" y="408.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Request</text>
+<path d="M641.0 496.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="613.0" y="505.0" width="56.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="641.0" y="517.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">concern</text>
+<path d="M641.0 496.0 V522.0 H149.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="379.0" y="505.0" width="32.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="395.0" y="517.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">add</text>
+<path d="M887.0 496.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 612.0 V696.0 H887.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 612.0 V638.0 H1133.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M1133.0 728.0 V754.0 H887.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 844.0 V870.0 H641.0 V896.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="45.0" y="82.0" width="208" height="68" rx="34.0" fill="#B85E77" opacity=".14" stroke="#B85E77" stroke-width="1.6"/>
+<text x="149.0" y="102.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Life happens: the baby</text>
+<text x="149.0" y="116.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">arrives, a clash, a</text>
+<text x="149.0" y="130.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">preference, a concern</text>
+<rect x="45.0" y="198.0" width="208" height="68" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="45.0" y="198.0" width="4" height="68" rx="2" fill="#B85E77"/>
+<text x="149.0" y="216.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Raises it in her portal, or</text>
+<text x="149.0" y="230.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">with her care team</text>
+<text x="149.0" y="257.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">BR-CL-04</text>
+<path d="M887.0 302.0 L991.0 348.0 L887.0 394.0 L783.0 348.0 Z" fill="#fff" stroke="#4E86C4" stroke-width="1.8"/>
+<text x="887.0" y="351.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Birth, or a request?</text>
+<rect x="783.0" y="423.0" width="208" height="82" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="783.0" y="423.0" width="4" height="82" rx="2" fill="#4E86C4"/>
+<text x="887.0" y="441.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Birth confirmed: every</text>
+<text x="887.0" y="455.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">locked line needs a</text>
+<text x="887.0" y="469.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">decision</text>
+<text x="887.0" y="496.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">BR-MC-04</text>
+<rect x="537.0" y="423.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="537.0" y="423.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="641.0" y="441.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Request triaged: move a</text>
+<text x="641.0" y="455.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">session, change a person,</text>
+<text x="641.0" y="469.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">add a service, a concern</text>
+<text x="641.0" y="496.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">R6</text>
+<rect x="537.0" y="539.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="537.0" y="539.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="641.0" y="557.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">A concern becomes a</text>
+<text x="641.0" y="571.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">complaint with a response</text>
+<text x="641.0" y="585.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">clock</text>
+<text x="641.0" y="612.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">TSTAT_TK</text>
+<rect x="45.0" y="539.0" width="208" height="82" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="45.0" y="539.0" width="4" height="82" rx="2" fill="#B85E77"/>
+<text x="149.0" y="557.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">An added service is priced</text>
+<text x="149.0" y="571.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">and confirmed like any</text>
+<text x="149.0" y="585.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">other line</text>
+<text x="149.0" y="612.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">BR-CP-05</text>
+<rect x="1029.0" y="655.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="1029.0" y="655.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="1133.0" y="673.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Money follows: balance,</text>
+<text x="1133.0" y="687.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">add-on request, refund or</text>
+<text x="1133.0" y="701.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">credit</text>
+<text x="1133.0" y="728.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">PAY-013/014</text>
+<rect x="783.0" y="771.0" width="208" height="82" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="783.0" y="771.0" width="4" height="82" rx="2" fill="#4E86C4"/>
+<text x="887.0" y="789.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">The calendar is rewritten</text>
+<text x="887.0" y="803.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">once; every portal reflects</text>
+<text x="887.0" y="817.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">it</text>
+<text x="887.0" y="844.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">calendar:changed</text>
+<rect x="537.0" y="887.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="537.0" y="887.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="641.0" y="905.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">After delivery: feedback</text>
+<text x="641.0" y="919.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">per stage and vendor, then</text>
+<text x="641.0" y="933.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">the repeat prompt</text>
+<text x="641.0" y="960.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">RATING_DIMS</text>
+</svg></div>
+  <div class="cap"><b>F4.</b> Birth is the one event that reshapes the whole plan; everything else is a request.</div>
+  <table>
+    <thead><tr><th>Event</th><th>What the system does</th><th>What she is asked</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td><b>Birth confirmed</b></td><td>Recomputes eligibility from the real date; every line with a locked person needs a decision — keep the lock, move to the birth date, or reassign</td><td>Which, per line, where it changes who comes</td><td><span class="tag">BR-MC-04</span></td></tr>
+      <tr><td><b>She asks to move a session</b></td><td>Action item; the calendar is not touched until it is resolved</td><td>Earlier, later, a different day, or next week</td><td><span class="tag">BR-CL-04</span></td></tr>
+      <tr><td><b>She asks for a different person</b></td><td>Eligible alternatives at the same vendor first, then other vendors</td><td>Keep them, someone else at the same vendor, a different vendor, or talk to me first</td><td><span class="tag">BR-CL-04</span></td></tr>
+      <tr><td><b>Her assigned person cannot come</b></td><td>Cover proposed before the gap; if she named that person, she is asked first</td><td>Accept the cover, or move the session</td><td><span class="tag">BR-SUB-01</span></td></tr>
+      <tr><td><b>She adds a service</b></td><td>Priced, matched and confirmed like any other line; holds placed</td><td>To confirm the added line and how she will pay for it</td><td><span class="tag">BR-CP-05</span></td></tr>
+      <tr><td><b>She raises a concern</b></td><td>Complaint with a category, a vendor, a priority and a response clock</td><td>Nothing further until it is resolved</td><td><span class="tag">TSTAT_TK</span></td></tr>
+      <tr><td><b>Sessions are delivered</b></td><td>Awaits verification, then recognises revenue and releases the vendor's share</td><td>To confirm the session happened, where that is how verification works</td><td><span class="tag">BR-ESCROW-01</span></td></tr>
+      <tr><td><b>The plan completes</b></td><td>Feedback requested per stage and vendor; ratings recomputed; repeat prompt</td><td>How it went, in five dimensions</td><td><span class="tag">RATING_DIMS</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>C2 · what if she never confirms the birth?</b> The balance, the drift decisions and the whole scheduled plan wait on an event only she can report. Recommend: from the due date, a gentle check-in at day three and day seven, then the plan proceeds on the due date as the anchor with sessions moveable afterwards. Nothing should stall indefinitely because a message went unanswered.</div>
+</section>
+
+<section id="states">
+  <span class="snum">Section 10</span>
+  <h2>The state machine — one table to build from</h2>
+  <p class="lead">Lead status, plan state, calendar and money must never disagree. This is the only combination table; if an implementation produces a row that is not here, something is wrong.</p>
+  <table class="rules">
+    <thead><tr><th>Lead status</th><th>Journey stage</th><th>Plan state</th><th>Calendar</th><th>Money position</th></tr></thead>
+    <tbody>
+      <tr><td>New lead</td><td>Enquiry, Contacted</td><td>none</td><td>nothing</td><td>Payout basis reserved only</td></tr>
+      <tr><td>Consultation</td><td>Scheduled, Attended</td><td>none</td><td>Consultant slot held</td><td>Nothing</td></tr>
+      <tr><td>Service selection</td><td>Services selected</td><td>draft, unsaved</td><td>nothing</td><td>Nothing</td></tr>
+      <tr><td>Care plan draft</td><td>Care plan confirmed</td><td>draft</td><td>Holds against the due date; caregivers held 7 days</td><td>Requests drafted, nothing charged</td></tr>
+      <tr><td><b>Won</b></td><td>Booked</td><td>pre-booked</td><td>Holds firm, staff locked</td><td>Deposit or full received; vendor advance out; referral commission earned</td></tr>
+      <tr><td>Won</td><td>Booked</td><td>awaiting balance</td><td>Drift decisions open</td><td>Balance requested</td></tr>
+      <tr><td>Won</td><td>Active, In service</td><td>active</td><td>Scheduled sessions; verification running</td><td>Recognition per verified session</td></tr>
+      <tr><td>Won</td><td>Feedback, Repeat</td><td>completed</td><td>Closed</td><td>Vendor settled within 10 business days</td></tr>
+      <tr><td>Follow-up / no response</td><td>any before Booked</td><td>draft or none</td><td>Holds released at expiry</td><td>Nothing</td></tr>
+      <tr><td>Lost</td><td>—</td><td>cancelled</td><td>Everything released</td><td>Refund or credit per the cancellation policy <span class="pill c">CF-16</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="deps">
+  <span class="snum">Section 11</span>
+  <h2>Interdependencies</h2>
+  <table>
+    <thead><tr><th>Step</th><th>Needs from</th><th>Specifically</th></tr></thead>
+    <tbody>
+      <tr><td>Capture a lead</td><td>Configuration</td><td>The four-level lead-source tree with owners and active flags; score weights and bands</td></tr>
+      <tr><td>Book a consultation</td><td>CRM</td><td>Live consultant roster, capacity, leave and existing bookings</td></tr>
+      <tr><td></td><td>Configuration</td><td>Consultation types with durations, buffers, hold minutes, reminder timings</td></tr>
+      <tr><td>Build a plan</td><td>Services Management</td><td>Live offers only, with vendor, price, eligibility, modes and areas</td></tr>
+      <tr><td></td><td>Services Management</td><td>Deployed staff with photos, languages and service map for the pick-a-person step</td></tr>
+      <tr><td>Price a plan</td><td>Configuration</td><td>Management fee, discount codes and their absorption rule, PayLater terms, minimum engagements</td></tr>
+      <tr><td>Confirm</td><td>Master calendar</td><td>Hold window and hold length per archetype; staff locks</td></tr>
+      <tr><td>Take payment</td><td>Finance</td><td>Two transactions, instalment schedule, gateway and PayLater provider — <b>no integration exists yet</b></td></tr>
+      <tr><td>Activate</td><td>Master calendar</td><td>Holds to sessions; drift decisions on birth confirmation</td></tr>
+      <tr><td>Manage changes</td><td>Operations portal</td><td>The action queue that receives her requests — <b>file not in the drop</b></td></tr>
+      <tr><td>Redeem a gift</td><td>Push gift</td><td>A voucher registry with balances; only two hard-coded codes exist today</td></tr>
+      <tr><td>Refund or credit</td><td>Configuration</td><td>The cancellation policy and the wallet — <b>neither exists</b></td></tr>
+    </tbody>
+  </table>
+  <div class="callout good"><b>Build order implied</b> Configuration (sources, scores, fees, consultation types) → CRM as the lead spine → booking on the live roster → care plan on the live catalogue → calendar holds → Finance and the gateway → her portal on top. Her portal built early would show numbers nothing yet produces.</div>
+</section>
+
+<section id="decisions">
+  <span class="snum">Section 12</span>
+  <h2>Decision register</h2>
+  <p class="lead">Seven conflicts carried from the development note and seven questions this journey raises. Tick and name; the state is kept in this browser.</p>
+
+  <div class="cf" data-id="C-CF-04"><div class="ch"><h4>What exactly is "activation", and when does the balance fall due?</h4><span class="id2">CF-04</span></div>
+    <div class="why">Five files use "booked", "activation" and "before care starts" for different moments. Holds, vendor advances, CRM stages and her expectations all hang off this.</div>
+    <div class="rec"><b>Recommend</b> selection → deposit requested → paid = <b>Booked</b> (holds firm, advance out) → birth confirmed → balance requested → paid = <b>Active</b> (sessions scheduled).</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="C-CF-02"><div class="ch"><h4>Does she pay more on Pay Later?</h4><span class="id2">CF-02</span></div>
+    <div class="why">The care plan adds 3 % to her instalments; the vendor forms promise she pays the same either way. She can see the number, and vendors have signed the other version.</div>
+    <div class="rec"><b>Recommend</b> her price is identical; the provider fee is carried by the vendor and HAWWA. Remove the uplift from the care plan.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="C-CF-03"><div class="ch"><h4>One invoice or two?</h4><span class="id2">CF-03</span></div>
+    <div class="why">Configuration insists the management fee is always a separate transaction and never financed; one of its own vendor constants says it is invoiced together with the package; every other file shows one number.</div>
+    <div class="rec"><b>Recommend</b> two transactions, two lines she can see, the fee never financed.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="C-CF-07"><div class="ch"><h4>Who absorbs a discount she was given?</h4><span class="id2">CF-07</span></div>
+    <div class="why">Configuration says a discount reduces HAWWA's margin only; the vendor forms compute commission on the discounted value, so the vendor absorbs it.</div>
+    <div class="rec"><b>Recommend</b> two kinds: vendor-declared package discounts (vendor absorbs) and HAWWA promotional codes (HAWWA absorbs, vendor paid in full).</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="C-CF-12"><div class="ch"><h4>Lead status, journey stage, and channel pipelines</h4><span class="id2">CF-12</span></div>
+    <div class="why">Seven statuses, eleven journey stages, and six-stage pipelines in the affiliate and partner portals — three vocabularies for one progression.</div>
+    <div class="rec"><b>Recommend</b> Configuration owns the eleven-stage journey; status and channel pipelines are named projections computed from it, never typed.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="C-CF-16"><div class="ch"><h4>The cancellation and refund policy</h4><span class="id2">CF-16</span></div>
+    <div class="why">Her refund window, the 24-hour cut-off, the no-show grace and the vendor's advance all point at a policy that does not exist. The "Lost" row of the state machine cannot be built.</div>
+    <div class="rec"><b>Recommend</b> write it as Configuration parameters: tiers before and after activation, no-show treatment, what returns as cash and what returns as credit.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="C-CF-17"><div class="ch"><h4>Screening scores and her portal</h4><span class="id2">CF-17</span></div>
+    <div class="why">Emotional wellbeing vendors declare recognised screening tools, some self-completed in the app, while the platform must make no clinical claim and must mask health data.</div>
+    <div class="rec"><b>Recommend</b> scores are stored against the vendor's session record, masked from every role except Customer Experience and Super Admin, and never surfaced in her wellness tracker or any dashboard.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <h3>New questions this journey raises</h3>
+
+  <div class="cf q" data-id="C-Q1"><div class="ch"><h4>What happens when a draft expires?</h4><span class="id2">C1</span></div>
+    <div class="why">Caregivers are held seven days and nothing says what happens on day eight.</div>
+    <div class="rec"><b>Recommend</b> reminder at day five, a call at day seven, release at day eight with the plan kept so she can resume it.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="C-Q2"><div class="ch"><h4>What if she never confirms the birth?</h4><span class="id2">C2</span></div>
+    <div class="why">The balance, the drift decisions and the scheduled plan all wait on an event only she can report.</div>
+    <div class="rec"><b>Recommend</b> check-ins at day three and day seven after the due date, then proceed on the due date as the anchor, with sessions moveable afterwards.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="C-Q3"><div class="ch"><h4>How is an added service paid for mid-plan?</h4><span class="id2">C3</span></div>
+    <div class="why">A line added in week three has no defined payment treatment — a new deposit, a top-up invoice, or added to the existing balance.</div>
+    <div class="rec"><b>Recommend</b> an add-on invoice payable in full, plus its own 3 % fee line, independent of the original schedule.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="C-Q4"><div class="ch"><h4>Who owns her, and what happens when that person leaves?</h4><span class="id2">C4</span></div>
+    <div class="why">A lead has an owner and a consultation has a consultant; nothing says what happens to either on reassignment, or whether she is told.</div>
+    <div class="rec"><b>Recommend</b> ownership transfers with a note on the timeline; she is told only when the person she has actually met changes.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="C-Q5"><div class="ch"><h4>Second baby — new lead, or the same customer?</h4><span class="id2">C5</span></div>
+    <div class="why">Attribution locks when she is won. A returning mother two years later has new dates and possibly a new source, but the same history.</div>
+    <div class="rec"><b>Recommend</b> one customer, a new plan and a new attribution for the new plan; the original credit is untouched.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="C-Q6"><div class="ch"><h4>Does verification need a person, or does her confirmation stand?</h4><span class="id2">C6</span></div>
+    <div class="why">Every vendor payment waits on verification. A human at HAWWA verifying every session becomes the bottleneck at around a hundred sessions a week.</div>
+    <div class="rec"><b>Recommend</b> her confirmation verifies; silence verifies after 24 hours; Operations handles non-responses and open complaints only.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="C-Q7"><div class="ch"><h4>Is there a wallet?</h4><span class="id2">C7</span></div>
+    <div class="why">Refunds default to credit, gift vouchers leave a remainder, and a client referral pays a flat credit — three features that assume a wallet that exists nowhere in the files.</div>
+    <div class="rec"><b>Recommend</b> a simple client credit balance with an expiry, redeemable against any plan, visible on her payments screen.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+</section>
+
+<section id="accept">
+  <span class="snum">Section 13</span>
+  <h2>Acceptance checklist</h2>
+  <ul class="check">
+    <li>A lead cannot be saved without a complete, active source path, whichever channel created it.</li>
+    <li>The payout basis is fixed on the lead at creation and does not change when a tier later changes.</li>
+    <li>The booking page offers only slots a real consultant can attend, and holds one for fifteen minutes.</li>
+    <li>Opening the care plan from a consultation prefills everything she already typed.</li>
+    <li>The catalogue shows only live offers that fit her answers, her area and her dates.</li>
+    <li>Eligibility and start dates compute from one anchor, and never fall before today.</li>
+    <li>Her final screen shows subtotal, discount, fee, gift and amount due, and the fee is a separate transaction.</li>
+    <li>Confirming places holds; payment books; birth confirmation and the balance activate; nothing skips a step.</li>
+    <li>Attribution locks at won, and revenue credit follows any earlier correction.</li>
+    <li>Every request from her portal becomes an action item; nothing on her plan changes without a person.</li>
+    <li>Lead status, plan state, calendar and money always match a row in section 10.</li>
+    <li>Every conflict and question in section 12 is ticked, with a name and a date.</li>
+  </ul>
+</section>
+
+<div class="foot">
+  <span>HAWWA · The client journey · companion to Integration &amp; Development Note v2 and Vendor Management complete</span>
+  <span>Lanes: Mother · Channel &amp; marketing · CRM &amp; consultant · Care plan &amp; calendar · Finance</span>
+</div>
+</main>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('find'),note=document.getElementById('findnote'),t=[];
+  document.querySelectorAll('table tbody tr, .cf').forEach(function(el){t.push(el);});
+  box.addEventListener('input',function(){
+    var q=(box.value||'').trim().toLowerCase(),n=0;
+    t.forEach(function(el){var hit=!q||el.textContent.toLowerCase().indexOf(q)>-1;
+      el.classList.toggle('hide',!hit); if(hit&&q)n++;});
+    note.textContent=q?(n+' matching row'+(n===1?'':'s')):'Try BR-CP-04, Pay Later, CF-04, birth.';
+  });
+})();
+(function(){
+  var KEY='hawwa.clientdoc.confirm',saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+  document.querySelectorAll('.cf').forEach(function(card){
+    var id=card.dataset.id,cb=card.querySelector('input[type=checkbox]'),tx=card.querySelector('input[type=text]');
+    if(saved[id]){cb.checked=!!saved[id].on;tx.value=saved[id].by||'';card.classList.toggle('done',cb.checked);}
+    function save(){saved[id]={on:cb.checked,by:tx.value};card.classList.toggle('done',cb.checked);
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}}
+    cb.addEventListener('change',save);tx.addEventListener('input',save);
+  });
+})();
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function spy(){var y=window.scrollY+130,cur=0;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i;});
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAWWA Admin — Home</title>
+<meta name="hawwa-module" content="home">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6E75FF">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<script src="assets/hawwa-core.js"></script>
+<script src="assets/hawwa-domain.js"></script>
+<script src="assets/hawwa-world.js"></script>
+<style>
+:root{--p:#6E75FF;--pd:#565DE6;--haze:#C3C6FF;--ink:#2A2A3C;--muted:#7C7B92;--faint:#A3A2B8;
+  --t-soul:#F1EFFB;--t-sky:#EAF2FC;--t-sage:#F0F6E8;--t-sand:#FAF3E6;--t-rose:#FBEDF0;
+  --good:#6E9A4A;--info:#4E86C4;--warn:#C08A2E;--alert:#C4657E;--line:#E7E5F2;--soft:#EFEDF7;
+  --shadow-sm:0 8px 30px rgba(0,0,0,.03);--shadow:0 14px 44px rgba(42,42,60,.07);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope',system-ui,-apple-system,sans-serif;font-size:14px;color:var(--ink);min-height:100vh;
+  background:radial-gradient(1100px 620px at 10% -8%,#ECEBFB 0%,rgba(236,235,251,0) 60%),radial-gradient(900px 560px at 94% 0%,#E7F0FB 0%,rgba(231,240,251,0) 56%),linear-gradient(180deg,#F8F9FE 0%,#FCFBFF 48%,#fff 100%);background-attachment:fixed}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:500;letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}button,select{font-family:inherit}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1260px;margin:0 auto;padding:0 24px}
+.hdr{position:sticky;top:0;z-index:20;padding:14px 24px 0}
+.hdr-in{max-width:1260px;margin:0 auto;height:62px;padding:0 12px 0 20px;background:rgba(255,255,255,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:999px;box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:11px}
+.mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(140deg,var(--p),var(--pd));display:grid;place-items:center}
+.mark svg{width:18px;height:18px;stroke:#fff;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bt{font-family:'Playfair Display',serif;font-size:19px;color:var(--pd);font-weight:600;line-height:1}
+.bt span{display:block;font-family:'Manrope';font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--haze);font-weight:700;margin-top:3px}
+.hr{display:flex;align-items:center;gap:10px}
+.sel{border:1px solid var(--soft);background:#fff;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--soft);background:#fff;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink);transition:.18s var(--ease)}
+.chip:hover{background:var(--t-soul);border-color:var(--haze)}
+.chip.pri{background:var(--p);color:#fff;border-color:var(--p)}
+.hero{padding:44px 0 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.eyebrow{font-family:'Caveat',cursive;font-size:22px;color:var(--p)}
+.hero h1{font-size:44px;line-height:1.08;margin-top:4px}
+.hero p{color:var(--muted);max-width:560px;margin-top:10px;line-height:1.6}
+.w{display:inline-block;opacity:0;transform:translateY(10px);animation:wi .6s var(--ease) forwards}
+@keyframes wi{to{opacity:1;transform:none}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:8px}
+.kpi{background:#fff;border:1px solid var(--soft);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow-sm)}
+.kpi small{color:var(--muted);font-size:12px;font-weight:600}
+.kpi b{display:block;font-family:'Playfair Display',serif;font-size:30px;font-weight:500;margin-top:6px}
+.kpi span{font-size:11.5px;color:var(--faint)}
+.kpi.alert b{color:var(--alert)}
+.sec{margin-top:38px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.sec-h h2{font-size:24px}.sec-h p{color:var(--muted);font-size:13px}
+.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.fs{background:#fff;border:1px solid var(--soft);border-radius:16px;padding:14px;position:relative;transition:.2s var(--ease)}
+.fs:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--haze)}
+.fs .n{width:24px;height:24px;border-radius:50%;background:var(--t-soul);color:var(--pd);font-weight:800;font-size:11.5px;display:grid;place-items:center}
+.fs b{display:block;margin-top:10px;font-size:13px}.fs small{display:block;color:var(--faint);font-size:11.5px;margin-top:3px;line-height:1.4}
+.fs .c{position:absolute;top:12px;right:12px;font-size:11px;font-weight:800;color:var(--pd)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.mod{background:#fff;border:1px solid var(--soft);border-radius:16px;padding:18px;display:flex;gap:14px;align-items:flex-start;transition:.2s var(--ease);box-shadow:var(--shadow-sm)}
+.mod:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--haze)}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mod b{font-size:14px;display:block}.mod p{color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:3px}
+.mod .tag{display:inline-block;margin-top:8px;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--t-soul);color:var(--pd)}
+.mod .tag.pub{background:var(--t-sage);color:var(--good)}.mod .tag.por{background:var(--t-sky);color:var(--info)}.mod .tag.dr{background:var(--t-sand);color:var(--warn)}
+.t-soul{background:var(--t-soul);color:var(--pd)}.t-sky{background:var(--t-sky);color:var(--info)}.t-sage{background:var(--t-sage);color:var(--good)}.t-sand{background:var(--t-sand);color:var(--warn)}.t-rose{background:var(--t-rose);color:var(--alert)}
+.forms{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.form{background:#fff;border:1px solid var(--soft);border-radius:14px;padding:12px 14px;font-weight:700;font-size:13px;transition:.2s var(--ease)}
+.form:hover{border-color:var(--haze);background:var(--t-soul)}.form small{display:block;font-weight:500;color:var(--faint);font-size:11.5px}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.card{background:#fff;border:1px solid var(--soft);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow-sm)}
+.ai{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F3F2F9}
+.ai:last-child{border:none}.ai small{display:block;color:var(--faint);font-size:11.5px;margin-top:2px}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-right:10px;background:var(--info)}.dot.warn{background:var(--warn)}.dot.alert{background:var(--alert)}
+.empty{color:var(--muted);padding:14px;border:1px dashed var(--line);border-radius:12px;font-size:13px}
+.ev{display:flex;justify-content:space-between;font-size:12.5px;padding:7px 0;border-bottom:1px solid #F3F2F9}.ev code{color:var(--pd);font-weight:700}.ev small{color:var(--faint)}
+.hidden{display:none!important}
+footer{margin:48px 0 30px;color:var(--faint);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}.flow{grid-template-columns:repeat(2,1fr)}.forms{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.hero h1{font-size:34px}}
+@media (max-width:560px){.hdr{padding:10px 12px 0}.hdr-in{height:auto;padding:10px 12px;border-radius:22px;flex-wrap:wrap}.wrap{padding:0 16px}}
+</style>
+</head>
+<body>
+<header class="hdr"><div class="hdr-in">
+  <div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 5a5.5 5.5 0 019.5 7c-2.5 4.5-9.5 9-9.5 9z"/></svg></div>
+    <div class="bt">HAWWA<span>Admin console</span></div></div>
+  <div class="hr">
+    <label>Viewing as <select class="sel" id="role" aria-label="Role"></select></label>
+    <button class="chip" id="reset" title="Clear the shared demo data in this browser">Reset demo data</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Good to see you</div>
+      <h1 id="title">One platform for every mother's recovery</h1>
+      <p>Every module reads one set of records — the same mothers, vendors, staff, plans, sessions and payments. Each record is owned by one module and shown, never copied, everywhere else.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="chip" href="HAWWA_Consultation_Booking.html">Book a consultation</a>
+      <a class="chip pri" href="HAWWA_Care_Plan.html">Build a care plan</a>
+    </div>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>How the data travels</h2><p>Live counts from the shared store — click a step to open it.</p></div>
+    <div class="flow" id="flow"></div>
+  </section>
+
+  <section class="sec two">
+    <div class="card"><div class="sec-h" style="margin-bottom:6px"><h2 style="font-size:20px">Needs HAWWA</h2><a class="chip" href="HAWWA_Operations_Portal.html?dock=open">Open the queue</a></div><div id="queue"></div></div>
+    <div class="card"><div class="sec-h" style="margin-bottom:6px"><h2 style="font-size:20px">Event bus</h2><p>latest first</p></div><div id="events"></div></div>
+  </section>
+
+  <section class="sec"><div class="sec-h"><h2>Modules</h2><p>In the order of the system map. Tiles hide for roles without access.</p></div><div class="grid" id="mods"></div></section>
+
+  <section class="sec" data-area="form"><div class="sec-h"><h2>Vendor registration — 8 service families</h2><p>Each filing goes straight to Services Management for evaluation.</p></div><div class="forms" id="forms"></div></section>
+
+  <section class="sec" data-area="doc"><div class="sec-h"><h2>Business rules &amp; development notes</h2><p>Reference documents shipped with the build.</p></div>
+    <div class="grid">
+      <a class="mod" href="HAWWA_Doc_Integration_Note.html"><div class="ic t-soul"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></div><div><b>Integration &amp; development note v2</b><p>Rules R1–R12, conflict register, build sequence.</p></div></a>
+      <a class="mod" href="HAWWA_Doc_Client_Journey.html"><div class="ic t-sky"><svg viewBox="0 0 24 24"><path d="M4 18c4-8 12-8 16 0"/><circle cx="12" cy="8" r="3"/></svg></div><div><b>The client journey</b><p>Lead to booking to management.</p></div></a>
+      <a class="mod" href="HAWWA_Doc_Vendor_Management.html"><div class="ic t-sage"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16"/></svg></div><div><b>Vendor management</b><p>The complete business document.</p></div></a>
+      <a class="mod" href="HAWWA_Doc_Internal_Operations.html"><div class="ic t-sand"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><div><b>CRM, operations &amp; finance</b><p>How HAWWA runs.</p></div></a>
+    </div>
+  </section>
+
+  <footer><span>HAWWA Wellness Technology · Admin console</span><span id="ver"></span></footer>
+</main>
+
+<script>
+(function(){
+var H=window.Hawwa,Q=H.money;
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var I={
+ book:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+ crm:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4a3 3 0 010 6M21 20c0-2.5-1.5-4.6-3.6-5.5"/>',
+ plan:'<path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 5a5.5 5.5 0 019.5 7c-2.5 4.5-9.5 9-9.5 9z"/>',
+ cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 14h2M13 14h2M9 17h2"/>',
+ ops:'<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>',
+ svc:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13v7M13 16.5h7"/>',
+ ven:'<path d="M4 9l8-5 8 5v10H4z"/><path d="M9 19v-5h6v5"/>',
+ aff:'<path d="M8 12h8M12 8v8"/><circle cx="12" cy="12" r="8.5"/>',
+ par:'<path d="M7 11l3-3 4 1 3-3 3 3-6 6-4-1-3 3-3-3z"/>',
+ gift:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>',
+ fin:'<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18M8 15h3"/>',
+ cfg:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+ exe:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ cli:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>'};
+var MODS=[
+ ['booking','HAWWA_Consultation_Booking.html','Consultation booking','Public booking flow — creates the lead and holds the consultant.','book','t-sky','pub','Public'],
+ ['crm','HAWWA_CRM.html','CRM / BD','Every lead from every channel, the 11-stage journey, partners and campaigns.','crm','t-soul'],
+ ['careplan','HAWWA_Care_Plan.html','Care plan','She selects services; the plan sets terms, holds and payments.','plan','t-rose'],
+ ['calendar','HAWWA_Master_Calendar.html','Master calendar','The one calendar authority — holds, sessions, conflicts, birth drift.','cal','t-sky'],
+ ['ops','HAWWA_Operations_Portal.html','Operations','Action queue and network delivery — anything that needs HAWWA.','ops','t-sand'],
+ ['vendor','HAWWA_Vendor_Portal.html','Vendor portal','Vendors register, see filing status and deliver sessions.','ven','t-sage','por','Vendor-facing'],
+ ['services','HAWWA_Services_Management.html','Services management','Evaluate filings, approve, price and publish the catalogue.','svc','t-soul'],
+ ['affiliate','HAWWA_Affiliate_Portal.html','Affiliate portal','Referral sales — codes, pipeline, invites, payouts.','aff','t-sky','por','Affiliate-facing'],
+ ['partner','HAWWA_Partner_Portal.html','Partner portal','Hospitals, clinics, employers and every other lead source.','par','t-sage','por','Partner-facing'],
+ ['gift','HAWWA_Push_Gift.html','Push gift','Gift her recovery — registers a voucher she redeems in her plan.','gift','t-rose','pub','Public'],
+ ['finance','HAWWA_Finance.html','Finance','Two client transactions, vendor and lead-source payouts, ledger.','fin','t-sage'],
+ ['config','HAWWA_Configuration.html','Configuration','Every list, term and access right — publishes to all modules.','cfg','t-soul'],
+ ['exec','HAWWA_Executive_Dashboard.html','Executive dashboard','Board view of the business.','exe','t-sand'],
+ ['users','HAWWA_Users.html','Users & access','Who can sign in, their role, and the change history (needs the HAWWA server).','cfg','t-soul'],
+ ['client','HAWWA_Client_Portal.html',"Client portal","The mother's portal — her plan, sessions and payments.",'cli','t-sky','dr','Draft — final pending']];
+var FLOW=[['Consultation','HAWWA_CRM.html','consults','consultations'],['CRM lead','HAWWA_CRM.html','leads','mothers'],['Care plan','HAWWA_Services_Management.html','plans','plans'],['Calendar','HAWWA_Master_Calendar.html','sessions','sessions'],['Operations','HAWWA_Operations_Portal.html?dock=open',null,'open actions'],['Vendors','HAWWA_Services_Management.html','vendors','vendors'],['Finance','HAWWA_Finance.html','payments','transactions']];
+var FORMS=[['HAWWA_Register_Caregiving.html','Caregiving','Day, night, live-in care'],['HAWWA_Register_Massage.html','Massage & Body Works','Techniques × focus × duration'],['HAWWA_Register_Lactation.html','Lactation Support','Consultants & IBCLCs'],['HAWWA_Register_Meals.html','Postpartum Meals','Meal plans & allergens'],['HAWWA_Register_Household.html','Household Assistance','Cleaning, cooking, errands'],['HAWWA_Register_Movement.html','Movement & Exercise','Postnatal fitness & rehab'],['HAWWA_Register_Emotional.html','Emotional Wellbeing','Counselling & screening'],['HAWWA_Register_Breathwork.html','Relaxation & Breathwork','Breath, meditation, sleep']];
+
+function title(){var t=document.getElementById('title'),w=t.textContent.split(' ');t.innerHTML=w.map(function(x,i){return '<span class="w" style="animation-delay:'+(i*55)+'ms">'+esc(x)+'</span>';}).join(' ');}
+function roles(){var s=document.getElementById('role');s.innerHTML=H.roles().map(function(r){return '<option'+(r.id===H.role()?' selected':'')+'>'+esc(r.id)+'</option>';}).join('');
+  s.onchange=function(){H.setRole(s.value);var r=H.roles().filter(function(x){return x.id===s.value;})[0];
+    if(r&&r.home&&r.home!=='index.html'&&!H.can('home','V')){location.href=r.home;return;}render();};}
+function render(){
+  var W=window.HW,plans=W.get('plans'),pays=W.get('payments'),acts=H.openActions();
+  var active=plans.filter(function(p){return p.state==='active';}).length;
+  var recv=pays.filter(function(x){return x.status==='Due'||x.status==='Overdue';}).reduce(function(a,x){return a+x.amount;},0);
+  var coll=pays.filter(function(x){return x.status==='Paid';}).reduce(function(a,x){return a+x.amount;},0);
+  var over=pays.filter(function(x){return x.status==='Overdue';}).length;
+  var alerts=acts.filter(function(a){return a.severity==='alert';}).length;
+  document.getElementById('kpis').innerHTML=
+   '<div class="kpi"><small>Mothers in active care</small><b>'+active+'</b><span>'+plans.length+' care plans · '+W.get('leads').length+' mothers in the CRM</span></div>'+
+   '<div class="kpi'+(acts.length?' alert':'')+'"><small>Needs HAWWA action</small><b>'+acts.length+'</b><span>'+alerts+' alert · '+(acts.length-alerts)+' warn / info</span></div>'+
+   '<div class="kpi"><small>Receivable</small><b>'+Q(recv)+'</b><span>'+over+' overdue client transactions</span></div>'+
+   '<div class="kpi"><small>Collected</small><b>'+Q(coll)+'</b><span>'+W.get('vendors').length+' vendors · '+W.get('staff').length+' staff</span></div>';
+  document.getElementById('flow').innerHTML=FLOW.map(function(f,i){var n=f[2]?W.get(f[2]).length:acts.length;
+    return '<a class="fs" href="'+f[1]+'"><div class="n">'+(i+1)+'</div><span class="c">'+n+'</span><b>'+f[0]+'</b><small>'+n+' '+f[3]+'</small></a>';}).join('');
+  document.getElementById('queue').innerHTML=acts.length?acts.slice(0,6).map(function(a){return '<div class="ai"><div style="display:flex;align-items:center"><span class="dot '+a.severity+'"></span><div><b style="font-size:13px">'+esc(a.type)+'</b><small>'+esc(a.refId||'')+' · '+esc((a.raisedAt||'').slice(0,10))+'</small></div></div>'+(a.link?'<a class="chip" href="'+esc(a.link)+'?dock=open">Open</a>':'')+'</div>';}).join(''):'<div class="empty">Nothing waiting. Book a consultation, file a vendor form or build a care plan, and the follow-up lands here.</div>';
+  var ev=(H.raw('eventLog')||[]).slice(0,8);
+  document.getElementById('events').innerHTML=ev.length?ev.map(function(e){return '<div class="ev"><span><code>'+esc(e.evt)+'</code> '+esc(e.id||'')+'</span><small>'+esc((e.at||'').slice(11,19))+'</small></div>';}).join(''):'<div class="empty">No events yet.</div>';
+  document.getElementById('mods').innerHTML=MODS.filter(function(m){return H.can(m[0],'V');}).map(function(m){
+    return '<a class="mod" href="'+m[1]+'"><div class="ic '+m[5]+'"><svg viewBox="0 0 24 24">'+I[m[4]]+'</svg></div><div><b>'+esc(m[2])+'</b><p>'+esc(m[3])+'</p>'+(m[6]?'<span class="tag '+m[6]+'">'+esc(m[7])+'</span>':'<span class="tag">Admin</span>')+'</div></a>';}).join('')||'<div class="empty">This role has no admin modules.</div>';
+  document.getElementById('forms').innerHTML=FORMS.map(function(f){return '<a class="form" href="'+f[0]+'">'+esc(f[1])+'<small>'+esc(f[2])+'</small></a>';}).join('');
+  document.querySelectorAll('[data-area]').forEach(function(s){s.classList.toggle('hidden',!H.can(s.dataset.area,'V'));});
+  document.getElementById('ver').textContent='Build '+H.version+' · data kept in this browser';
+}
+document.getElementById('reset').onclick=function(){if(confirm('Clear all shared demo data in this browser?')){H.reset();location.reload();}};
+title();roles();render();
+H.on('*',render);window.addEventListener('storage',function(e){if(e.key&&e.key.indexOf('hawwa.')===0)render();});
+})();
+</script>
+<script src="assets/hawwa-shell.js"></script>
+</body>
+</html>

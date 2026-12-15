@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAWWA — Your care</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#6E75FF; --pd:#4E52B8; --pl:#EFEFFE; --pll:#F7F7FE;
+  --ink:#2A2A3C; --navy:#302E52; --muted:#7C7B92; --faint:#A5A3B8;
+  --bg:#F6F6FB; --surface:#FFFFFF; --alt:#F4F4FA;
+  --line:#EAE9F4; --line2:#F1F0F8;
+  --sage:#8FB56B; --sage-l:#EEF4E7; --amber:#E0A94C; --amber-l:#FBF2E2;
+  --rose:#D98AA0; --rose-l:#FBEEF2; --sky:#7FB0EE; --sky-l:#EAF2FC;
+  --r:18px; --r-s:13px; --r-l:24px;
+  --sh:0 2px 10px rgba(48,46,82,.05);
+  --sh-m:0 10px 30px rgba(48,46,82,.09);
+  --sh-l:0 22px 55px rgba(48,46,82,.14);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.sf{font-family:'Playfair Display',Georgia,serif;font-weight:400;letter-spacing:-.01em}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#DEDCEC;border-radius:9px}
+
+/* ── frame ─────────────────────────────────────────────── */
+.app{display:grid;grid-template-columns:272px 1fr;min-height:100vh}
+.side{background:var(--surface);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;
+  display:flex;flex-direction:column;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:26px 24px 20px}
+.brand .mk{font-family:'Playfair Display',serif;font-size:25px;letter-spacing:.13em;color:var(--p)}
+.nav{padding:0 14px;flex:1}
+.nav-s{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--faint);padding:20px 12px 9px}
+.ni{display:flex;align-items:center;gap:13px;padding:11px 14px;border-radius:12px;
+  font-size:14.5px;font-weight:500;color:var(--muted);transition:.18s var(--ease);width:100%;text-align:left}
+.ni:hover{background:var(--pll);color:var(--ink)}
+.ni.on{background:var(--pl);color:var(--ink);font-weight:600}
+.ni .ic{width:20px;height:20px;flex:none;opacity:.85}
+.ni.on .ic{color:var(--p);opacity:1}
+.ni .pip{margin-left:auto;background:var(--p);color:#fff;border-radius:999px;min-width:19px;height:19px;
+  font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.side-f{border-top:1px solid var(--line);padding:14px}
+
+/* ── top bar ───────────────────────────────────────────── */
+.main{min-width:0}
+.top{display:flex;align-items:center;gap:18px;padding:18px 34px;background:var(--bg);
+  position:sticky;top:0;z-index:20;border-bottom:1px solid transparent}
+.top.stuck{background:rgba(246,246,251,.92);backdrop-filter:blur(9px);border-bottom-color:var(--line)}
+.srch{flex:1;max-width:620px;position:relative}
+.srch input{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:999px;
+  padding:13px 18px 13px 46px;font-size:14px;outline:none;transition:.2s}
+.srch input:focus{border-color:var(--p);box-shadow:0 0 0 4px rgba(110,117,255,.1)}
+.srch .si{position:absolute;left:17px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.tbtn{width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative;flex:none}
+.tbtn .dot{position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;
+  background:var(--p);border:2px solid #fff}
+.ava{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;
+  background:linear-gradient(135deg,#C9C4E8,#9A96DE);display:flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:700;font-size:15px}
+.wrap{padding:6px 34px 60px;max-width:1320px}
+@media(max-width:1000px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;width:272px;z-index:60;transform:translateX(-100%);transition:.3s var(--ease)}
+  .side.open{transform:none}
+  .wrap,.top{padding-left:18px;padding-right:18px}
+  .burger{display:flex!important}
+}
+.burger{display:none;width:44px;height:44px;border-radius:12px;background:var(--surface);
+  border:1px solid var(--line);align-items:center;justify-content:center;flex:none}
+
+/* ── hero ──────────────────────────────────────────────── */
+.hero{background:var(--navy);border-radius:var(--r-l);padding:42px 44px;color:#fff;position:relative;
+  overflow:hidden;margin-bottom:24px}
+.hero .sp{position:absolute;right:-40px;top:-70px;width:340px;height:340px;opacity:.13}
+.hero .sp2{position:absolute;right:170px;top:110px;width:90px;height:90px;opacity:.1}
+.hero .hi{font-family:'Playfair Display',serif;font-style:italic;font-size:19px;color:#B9BCF5;margin-bottom:2px}
+.hero h1{font-size:46px;line-height:1.05;margin-bottom:14px}
+.hero p{font-size:15px;color:#C9C8DE;max-width:60ch;line-height:1.65}
+.hero p b{color:#fff;font-weight:700}
+@media(max-width:700px){.hero{padding:30px 26px}.hero h1{font-size:34px}}
+
+/* ── cards ─────────────────────────────────────────────── */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--sh);padding:24px 26px}
+.card.pad0{padding:0}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--p);
+  margin-bottom:7px}
+.ct{font-size:26px;line-height:1.2}
+.cs{font-size:13px;color:var(--muted);line-height:1.65;margin-top:6px}
+.ch{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}
+.ch .lnk{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted);display:flex;
+  align-items:center;gap:6px;white-space:nowrap}
+.ch .lnk:hover{color:var(--p)}
+.grid{display:grid;gap:18px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g21{grid-template-columns:1.55fr 1fr}
+.g12{grid-template-columns:1fr 1.55fr}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g21,.g12,.g3{grid-template-columns:1fr}}
+@media(max-width:640px){.g4,.g2{grid-template-columns:1fr}}
+
+/* quick actions */
+.qa{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;
+  box-shadow:var(--sh);text-align:left;transition:.22s var(--ease);display:block;width:100%}
+.qa:hover{transform:translateY(-3px);box-shadow:var(--sh-m);border-color:#DCDAF0}
+.qa .ib{width:46px;height:46px;border-radius:14px;background:var(--pl);color:var(--p);
+  display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.qa b{font-size:16px;font-weight:600}
+
+/* schedule rows */
+.srow{display:flex;align-items:center;gap:16px;background:var(--pll);border-radius:14px;
+  padding:15px 18px;margin-bottom:10px;transition:.2s;width:100%;text-align:left}
+.srow:hover{background:var(--pl)}
+.srow:last-child{margin-bottom:0}
+.srow .tm{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:var(--ink);
+  min-width:96px;flex:none}
+.srow .tm .ic{color:var(--p);opacity:.75}
+.srow .bd b{display:block;font-size:14.5px;font-weight:600}
+.srow .bd span{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.tag{margin-left:auto;font-size:11.5px;font-weight:600;border-radius:999px;padding:5px 13px;
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tag::before{content:'';width:6px;height:6px;border-radius:50%}
+.t-up{background:var(--amber-l);color:#96702A}.t-up::before{background:var(--amber)}
+.t-todo{background:var(--alt);color:var(--muted)}.t-todo::before{background:var(--faint)}
+.t-done{background:var(--sage-l);color:#5C7F42}.t-done::before{background:var(--sage)}
+.t-pend{background:var(--amber-l);color:#96702A}.t-pend::before{background:var(--amber)}
+.t-sky{background:var(--sky-l);color:#3C6FA8}.t-sky::before{background:var(--sky)}
+.t-rose{background:var(--rose-l);color:#A5455A}.t-rose::before{background:var(--rose)}
+
+/* ring */
+.ring{display:flex;align-items:center;gap:22px}
+.rw{position:relative;width:104px;height:104px;flex:none}
+.rw svg{transform:rotate(-90deg)}
+.rw .rt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center}
+.rw .rt b{font-family:'Playfair Display',serif;font-size:26px;line-height:1}
+.rw .rt span{font-size:8.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--faint)}
+.goal{margin-bottom:14px}
+.goal:last-child{margin-bottom:0}
+.goal .gl{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:6px}
+.goal .gl span{color:var(--faint);font-weight:600;font-size:11.5px}
+.bar{height:6px;border-radius:99px;background:var(--alt);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--sage)}
+.bar.p i{background:var(--p)}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:12px;font-weight:600;border-radius:999px;padding:6px 13px;background:var(--alt);color:var(--muted)}
+.chip.on{background:var(--p);color:#fff}
+.chip.b{background:rgba(255,255,255,.14);color:#fff}
+.chip.sel{cursor:pointer;border:1px solid var(--line);background:var(--surface)}
+.chip.sel:hover{border-color:var(--p);color:var(--p)}
+.chip.sel.on{background:var(--p);border-color:var(--p);color:#fff}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:999px;
+  padding:12px 22px;font-size:14px;font-weight:600;border:1px solid var(--line);
+  background:var(--surface);transition:.2s var(--ease)}
+.btn:hover{border-color:#D6D3EC;box-shadow:var(--sh)}
+.btn.pri{background:var(--p);color:#fff;border-color:var(--p)}
+.btn.pri:hover{background:var(--pd);border-color:var(--pd)}
+.btn.wide{width:100%}
+.btn.sm{padding:8px 15px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* person */
+.person{display:flex;align-items:center;gap:14px}
+.pav{width:56px;height:56px;border-radius:50%;flex:none;display:flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:700;font-size:16px;overflow:hidden}
+.person b{display:block;font-size:16px;font-weight:600}
+.person span{display:block;font-size:12.5px;color:var(--muted)}
+
+/* timeline */
+.tl{position:relative;padding-left:26px}
+.tl::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tli{position:relative;padding-bottom:20px}
+.tli:last-child{padding-bottom:0}
+.tli .dot{position:absolute;left:-26px;top:2px;width:16px;height:16px;border-radius:50%;
+  background:var(--surface);border:2px solid var(--line);display:flex;align-items:center;justify-content:center}
+.tli.done .dot{border-color:var(--sage);background:var(--sage);color:#fff}
+.tli.now .dot{border-color:var(--p);box-shadow:0 0 0 4px rgba(110,117,255,.16)}
+.tli.now .dot i{width:6px;height:6px;border-radius:50%;background:var(--p);display:block}
+.tli b{font-size:14px;font-weight:600}
+.tli.next b{color:var(--faint);font-weight:500}
+.tli span{display:block;font-size:12px;color:var(--faint);margin-top:1px}
+
+/* lists */
+.lrow{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line2)}
+.lrow:first-child{border-top:none}
+.lrow .ib{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;flex:none}
+.lrow b{display:block;font-size:14px;font-weight:600}
+.lrow span{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.arr{margin-left:auto;color:var(--faint);flex:none}
+
+/* service cards */
+.sv{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;
+  box-shadow:var(--sh);transition:.22s var(--ease);display:flex;flex-direction:column}
+.sv:hover{transform:translateY(-3px);box-shadow:var(--sh-m);border-color:#DCDAF0}
+.sv .ib{width:42px;height:42px;border-radius:13px;background:var(--pl);color:var(--p);
+  display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.sv h3{font-size:18px;margin-bottom:5px}
+.sv p{font-size:12.5px;color:var(--muted);line-height:1.6}
+.sv .mt{font-size:12px;color:var(--faint);margin-top:9px;display:flex;align-items:center;gap:6px}
+.sv .ft{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;
+  padding-top:16px;border-top:1px solid var(--line2)}
+.sv .pr{font-family:'Playfair Display',serif;font-size:21px}
+.sv .go{font-size:13px;font-weight:600;color:var(--p);display:flex;align-items:center;gap:6px}
+
+/* wellness */
+.mood{display:flex;gap:10px;flex-wrap:wrap}
+.mo{flex:1;min-width:74px;border:1px solid var(--line);border-radius:15px;padding:13px 8px;
+  text-align:center;transition:.2s var(--ease);background:var(--surface)}
+.mo:hover{border-color:#D6D3EC;transform:translateY(-2px)}
+.mo.on{border-color:var(--p);background:var(--pl);box-shadow:0 0 0 3px rgba(110,117,255,.12)}
+.mo .em{font-size:26px;line-height:1;display:block;margin-bottom:6px}
+.mo small{font-size:11px;color:var(--muted);font-weight:600}
+.fl{font-size:11.5px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:7px;
+  margin:20px 0 9px;justify-content:space-between}
+.fl .v{color:var(--faint);font-weight:600}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:99px;
+  background:var(--alt);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--p);cursor:pointer;box-shadow:0 2px 8px rgba(110,117,255,.4)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:12px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:6px}
+
+/* nutrition */
+.focus{display:flex;gap:0;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);
+  background:var(--surface);box-shadow:var(--sh)}
+.focus .fb{flex:1;padding:24px 26px}
+.focus .fi{width:250px;flex:none;background:linear-gradient(135deg,#E6E1F5,#CFC8EA);
+  display:flex;align-items:center;justify-content:center;color:#7C74B8}
+@media(max-width:800px){.focus{flex-direction:column}.focus .fi{width:100%;height:120px}}
+.meal{display:flex;align-items:center;gap:16px;padding:15px 0;border-top:1px solid var(--line2)}
+.meal:first-of-type{border-top:none}
+.meal .sl{font-size:9.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--p);width:74px;flex:none}
+.meal .nm{font-size:14px;flex:1;min-width:0}
+.tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tg{font-size:10.5px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--alt);color:var(--muted)}
+
+/* assessment */
+.qz{max-width:660px;margin:0 auto}
+.prog{height:4px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:26px}
+.prog i{display:block;height:100%;background:var(--p);border-radius:99px;transition:.4s var(--ease)}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;
+  font-size:12.5px;color:var(--muted);font-weight:600}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:34px 36px;box-shadow:var(--sh)}
+.qcard h2{font-size:27px;line-height:1.25;margin:8px 0 22px}
+.opts{display:flex;flex-wrap:wrap;gap:11px}
+.opt{border:1px solid var(--line);border-radius:999px;padding:12px 22px;font-size:14px;
+  font-weight:500;background:var(--surface);transition:.2s var(--ease)}
+.opt:hover{border-color:#D6D3EC}
+.opt.on{background:var(--p);border-color:var(--p);color:#fff;font-weight:600}
+@media(max-width:700px){.qcard{padding:24px 22px}.qcard h2{font-size:22px}}
+
+/* session log */
+.log{background:var(--pll);border-radius:14px;padding:16px 18px;margin-top:14px}
+.log .lh{font-size:10.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--p);margin-bottom:9px}
+.log p{font-size:13px;color:var(--muted);line-height:1.7}
+.kv{display:flex;gap:12px;padding:7px 0;font-size:13px;border-top:1px solid var(--line2)}
+.kv:first-of-type{border-top:none}
+.kv span{color:var(--muted);min-width:150px}
+.kv b{font-weight:600;text-align:right;margin-left:auto}
+
+/* misc */
+.note{border-radius:14px;padding:14px 17px;font-size:12.5px;line-height:1.65;display:flex;gap:11px}
+.note.p{background:var(--pl);color:var(--pd)}
+.note.s{background:var(--sage-l);color:#4E7038}
+.note.a{background:var(--amber-l);color:#8A6A22}
+.note b{font-weight:700}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13.5px}
+.empty b{display:block;font-size:16px;color:var(--ink);margin-bottom:6px;font-family:'Playfair Display',serif}
+.sec-t{font-size:22px;margin:32px 0 16px}
+.pt{margin-bottom:26px}
+.pt .eyebrow{margin-bottom:6px}
+.pt h1{font-size:34px;line-height:1.15}
+.pt p{font-size:14px;color:var(--muted);margin-top:8px;max-width:70ch}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,26px);background:var(--navy);
+  color:#fff;padding:13px 24px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;
+  pointer-events:none;transition:.3s var(--ease);z-index:200;box-shadow:var(--sh-l)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.scrim{position:fixed;inset:0;background:rgba(42,42,60,.42);backdrop-filter:blur(3px);z-index:50;
+  display:none}
+.scrim.on{display:block}
+.sheet{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;
+  z-index:120;padding:28px;overflow:auto}
+.sheet.on{display:flex}
+.sheet .in{background:var(--surface);border-radius:var(--r-l);width:min(680px,100%);
+  box-shadow:var(--sh-l);overflow:hidden}
+.sheet .sh{display:flex;gap:14px;align-items:flex-start;padding:26px 28px 18px;border-bottom:1px solid var(--line)}
+.sheet .sb{padding:22px 28px 28px;max-height:70vh;overflow:auto}
+.sheet .x{margin-left:auto;width:34px;height:34px;border-radius:50%;background:var(--alt);
+  color:var(--muted);font-size:19px;flex:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#6E75FF" stroke-width="1.6" stroke-linecap="round"><path d="M12 21c-4-3.2-7-6.3-7-10a4.4 4.4 0 0 1 7-3.4A4.4 4.4 0 0 1 19 11c0 3.7-3 6.8-7 10Z"/></svg>
+      <span class="mk">HAWWA</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-f" id="sidef"></div>
+  </aside>
+  <main class="main">
+    <div class="top" id="top">
+      <button class="burger" onclick="document.getElementById('side').classList.toggle('open')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="srch"><span class="si"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg></span>
+        <input placeholder="Search services, resources, help…" oninput="doSearch(this.value)" id="q"></div>
+      <button class="tbtn" onclick="go('notifications')" title="Notifications">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span class="dot" id="nDot"></span></button>
+      <div class="ava" id="topAva">S</div>
+    </div>
+    <div class="wrap" id="view"></div>
+  </main>
+</div>
+<div class="scrim" id="scrim" onclick="document.getElementById('side').classList.remove('open');this.classList.remove('on')"></div>
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   HER RECORDS
+   The same shapes the vendor portal and services management hold: a care plan
+   made of lines, each line a registered service from one vendor, delivered by
+   one person, in sessions that get logged. Nothing here is invented for the
+   client side — it is the same data, read from where she stands.
+   ══════════════════════════════════════════════════════════════════════════ */
+var TODAY=new Date(2026,5,10);
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dP(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2]);}
+function addD(s,n){var d=dP(s);d.setDate(d.getDate()+n);return iso(d);}
+function diff(a,b){return Math.round((dP(b)-dP(a))/864e5);}
+var TD=iso(TODAY);
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var DAYN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function fD(s){if(!s)return "—";var d=dP(s);return d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear();}
+function fS(s){if(!s)return "—";var d=dP(s);return d.getDate()+" "+MON[d.getMonth()];}
+function fDay(s){var d=dP(s);return DAYN[d.getDay()]+", "+d.getDate()+" "+MON[d.getMonth()];}
+function rel(s){var n=diff(TD,s);return n===0?"Today":n===1?"Tomorrow":n===-1?"Yesterday":
+  n>0?("in "+n+" days"):(Math.abs(n)+" days ago");}
+function money(n){return "QAR "+Math.round(n).toLocaleString("en-US");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function ini(n){return n.split(" ").filter(Boolean).slice(0,2).map(function(x){return x[0];}).join("").toUpperCase();}
+
+/* she, and where she is */
+var ME={name:"Sarah Al-Mansouri",first:"Sarah",area:"West Bay, Doha",lang:"English",
+  due:"2026-05-18",birth:"2026-05-20",week:3,phase:"Early Recovery",
+  consultant:"Dr. Aisha Rahman",ref:"CP-2014"};
+
+/* the eight categories, exactly as the registration forms name them */
+var CATS=[
+ {k:"caregiving", n:"Caregiving",             s:"Newborn & mother care",        hue:"#6E75FF"},
+ {k:"household",  n:"Household Assistance",   s:"Cleaning, cooking & support",  hue:"#4F8F86"},
+ {k:"meals",      n:"Postpartum Meals",       s:"Nourishing meal plans",        hue:"#A88237"},
+ {k:"lactation",  n:"Lactation Support",      s:"Feeding guidance",             hue:"#C4657E"},
+ {k:"massage",    n:"Massage & Bodyworks",    s:"Therapeutic recovery",         hue:"#6B8F4E"},
+ {k:"movement",   n:"Movement & Exercise",    s:"Guided postpartum fitness",    hue:"#4E86C4"},
+ {k:"emotional",  n:"Emotional Wellbeing",    s:"Counselling & support",        hue:"#9C5F8E"},
+ {k:"relaxation", n:"Relaxation & Breathwork",s:"Mindfulness & stress relief",  hue:"#7A6BC4"}
+];
+function cat(k){return CATS.filter(function(c){return c.k===k;})[0]||CATS[0];}
+
+/* the people who come. assign mirrors the care plan: she named somebody,
+   or she left the choice to the vendor */
+var TEAM=[
+ {id:"ST-1",n:"Amara Diallo",role:"Certified Postpartum Doula",v:"Nour Care Services",
+  nat:"Senegalese",langs:["English","French","Arabic"],yrs:9,rating:4.9,visits:11,hue:"#6E75FF"},
+ {id:"ST-2",n:"Rekha Menon",role:"IBCLC Lactation Consultant",v:"Little Ones Lactation",
+  nat:"Indian",langs:["English","Malayalam","Hindi"],yrs:12,rating:4.8,visits:4,hue:"#C4657E"},
+ {id:"ST-3",n:"Hana Suzuki",role:"Postnatal Massage Therapist",v:"Hana Postnatal Therapies",
+  nat:"Japanese",langs:["English","Japanese"],yrs:7,rating:4.9,visits:3,hue:"#6B8F4E"},
+ {id:"ST-4",n:"Grace Wanjiru",role:"Household Support",v:"Bayti Home Services",
+  nat:"Kenyan",langs:["English","Swahili"],yrs:5,rating:4.6,visits:8,hue:"#4F8F86"},
+ {id:"ST-5",n:"Leen Haddad",role:"Perinatal Counsellor",v:"Sakina Wellbeing",
+  nat:"Jordanian",langs:["Arabic","English"],yrs:8,rating:4.7,visits:2,hue:"#9C5F8E"}
+];
+function person(id){return TEAM.filter(function(s){return s.id===id;})[0];}
+
+/* her plan, as lines. elig is the vendor's registered rule, never a date */
+var PLAN={id:"CP-2014",name:"Gentle Recovery Plan",started:"2026-05-31",
+  goals:[{l:"Restore physical strength",p:55},{l:"Establish feeding rhythm",p:80},
+         {l:"Emotional wellbeing",p:50}]};
+var LINES=[
+ {id:"L1",cat:"caregiving",svc:"Home care visit",vendor:"Nour Care Services",staff:"ST-1",
+  assign:"staff",elig:"1 week after the birth",every:2,total:16,rate:420,unit:"visit",
+  scope:["Newborn settling and routine","Mother's rest and recovery","Feeding support at the visit"]},
+ {id:"L2",cat:"lactation",svc:"Lactation support call",vendor:"Little Ones Lactation",staff:"ST-2",
+  assign:"staff",elig:"3 days after the birth",every:7,total:6,rate:390,unit:"consultation",
+  scope:["Latch assessment","Supply and expressing","Weight and output review"]},
+ {id:"L3",cat:"massage",svc:"Postpartum massage",vendor:"Hana Postnatal Therapies",staff:"ST-3",
+  assign:"staff",elig:"2 weeks after the birth",every:7,total:6,rate:340,unit:"treatment",
+  scope:["Full-body recovery massage","Abdominal and uterine recovery","Belly binding"]},
+ {id:"L4",cat:"household",svc:"Home cleaning & meal prep",vendor:"Bayti Home Services",staff:null,
+  assign:"vendor",elig:"1 day after the birth",every:3,total:20,rate:185,unit:"day",
+  scope:["Kitchen and living areas","Laundry and linen","Light meal preparation"]},
+ {id:"L5",cat:"emotional",svc:"Emotional wellbeing check",vendor:"Sakina Wellbeing",staff:"ST-5",
+  assign:"staff",elig:"1 week after the birth",every:14,total:6,rate:300,unit:"session",
+  scope:["Mood and adjustment","Sleep and coping","Partner and family support"]}
+];
+function line(id){return LINES.filter(function(l){return l.id===id;})[0];}
+
+/* sessions, and what was written up afterwards */
+var SESS=[];
+(function build(){
+  var sd=11;function r(){sd=(sd*1664525+1013904223)%4294967296;return sd/4294967296;}
+  var LOGS={
+   caregiving:["Settled well after the afternoon feed. Sarah rested for two hours while I held him.",
+     "Bath and routine practised together. She is confident with the swaddle now.",
+     "Quiet visit. Focused on her rest — she slept through most of it, which is what she needed.",
+     "Worked on a wind-down sequence for the evening. He fed twice and settled quickly both times."],
+   lactation:["Latch is deeper on the left. Supply steady, output normal. No cracking today.",
+     "Reviewed the expressing schedule and cut one night pump. She is less exhausted for it.",
+     "Weight gain on track. We simplified the routine so there is less to remember."],
+   massage:["Focused on the lower back and shoulders. Binding applied and shown to her partner.",
+     "Abdominal work gentle — the scar area is still tender, so we stayed light and slow.",
+     "Full recovery massage. She reported the neck tension had eased before we finished."],
+   household:["Kitchen, living room and laundry. Two meals prepped and labelled for the freezer.",
+     "Full clean, linen changed. Left soup and rice ready for the evening.",
+     "Light day at her request — laundry and the kitchen only."],
+   emotional:["Talked through the night waking and how it is landing. She is coping, and tired.",
+     "Discussed asking her mother for help without it feeling like failure. Good session.",
+     "Mood steadier than a fortnight ago. We agreed to keep the same rhythm."]};
+  var n=0;
+  LINES.forEach(function(L){
+    var start=addD(ME.birth,{caregiving:7,lactation:3,massage:14,household:1,emotional:7}[L.cat]);
+    for(var i=0;i<L.total;i++){
+      var d=addD(start,i*L.every);
+      var past=diff(d,TD)>0,today=d===TD;
+      var st=past?"done":(today?"today":"scheduled");
+      var who=L.staff||(i<3?"ST-4":"ST-4");
+      var s={id:"S"+(++n),lineId:L.id,cat:L.cat,n:i+1,date:d,
+        time:["09:00","10:00","11:00","14:00","16:00"][Math.floor(r()*5)],
+        staff:who,status:st,log:null,rating:null};
+      if(st==="done"&&r()>0.12){
+        var pool=LOGS[L.cat];
+        s.log={by:person(who).n,text:pool[Math.floor(r()*pool.length)],
+          minutes:[45,60,60,90,120][Math.floor(r()*5)],
+          flags:r()>0.78?["Follow-up suggested"]:[]};
+        s.rating=r()>0.3?5:4;}
+      else if(st==="done")s.status="missed";
+      SESS.push(s);}
+  });
+  SESS.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
+})();
+function sessOf(id){return SESS.filter(function(s){return s.lineId===id;});}
+function done(id){return sessOf(id).filter(function(s){return s.status==="done";}).length;}
+/* progress is her goals, not a count of visits — a plan can be two thirds of
+   the way there on three sessions, or barely started on twenty */
+function planPct(){
+  return Math.round(PLAN.goals.reduce(function(a,g){return a+g.p;},0)/PLAN.goals.length);}
+function sessPct(){
+  var d=SESS.filter(function(s){return s.status==="done";}).length;
+  return Math.round(d/SESS.length*100);}
+function upcoming(n){
+  return SESS.filter(function(s){return s.date>=TD&&s.status!=="missed";}).slice(0,n||6);}
+function todaySess(){return SESS.filter(function(s){return s.date===TD;});}
+function nextSess(){return SESS.filter(function(s){return s.date>=TD;})[0];}
+function logged(){return SESS.filter(function(s){return s.log;});}
+
+/* what she pays. the split is the one HAWWA runs everywhere */
+var FEE={mgmt:3};
+function money2(n){return "QAR "+n.toLocaleString("en-US",{minimumFractionDigits:0});}
+function totals(){
+  var sub=LINES.reduce(function(a,L){return a+L.rate*L.total;},0);
+  var mgmt=Math.round(sub*FEE.mgmt/100);
+  return {sub:sub,mgmt:mgmt,total:sub+mgmt};}
+var PAY={paid:8400,plan:[
+  {n:"Deposit",amt:4200,due:"2026-05-28",state:"paid"},
+  {n:"Instalment 2",amt:4200,due:"2026-06-08",state:"paid"},
+  {n:"Instalment 3",amt:4200,due:"2026-06-20",state:"due"},
+  {n:"Final instalment",amt:4200,due:"2026-07-05",state:"upcoming"}]};
+function outstanding(){return PAY.plan.filter(function(p){return p.state!=="paid";})
+  .reduce(function(a,p){return a+p.amt;},0);}
+function nextDue(){return PAY.plan.filter(function(p){return p.state==="due";})[0]||
+  PAY.plan.filter(function(p){return p.state==="upcoming";})[0];}
+
+/* wellness, kept simple on purpose — a daily check-in, not a chart to chase */
+var WELL={mood:3,energy:3,sleep:5.5,water:4,saved:false,
+  week:[{d:"Mon",m:2,e:2,s:4.5},{d:"Tue",m:3,e:2,s:5},{d:"Wed",m:3,e:3,s:5.5},
+        {d:"Thu",m:4,e:3,s:6},{d:"Fri",m:3,e:4,s:6.5},{d:"Sat",m:4,e:4,s:7},{d:"Sun",m:4,e:4,s:7.5}]};
+var MOODS=[["\uD83D\uDE14","Low"],["\uD83D\uDE41","Flat"],["\uD83D\uDE10","Okay"],
+           ["\uD83D\uDE42","Good"],["\uD83D\uDE04","Great"]];
+
+/* nutrition, tied to the meals line in her plan */
+var NUT={focus:"Iron-rich, warming and hydrating meals for recovery",
+  tags:["Vegetarian-friendly","No shellfish","Avoids shellfish"],
+  meals:[
+   {sl:"Breakfast",n:"Warm oat porridge with dates and almonds",t:["Iron","Warming"]},
+   {sl:"Lunch",n:"Lentil and spinach stew with brown rice",t:["Protein","Iron"]},
+   {sl:"Snack",n:"Lactation smoothie with oats and flax",t:["Hydrating"]},
+   {sl:"Dinner",n:"Ginger chicken soup with greens",t:["Warming","Recovery"]}],
+  recipes:[{n:"Nourishing lentil stew",m:35,d:"Easy"},{n:"Golden milk latte",m:10,d:"Easy"},
+   {n:"Iron-boost green bowl",m:20,d:"Easy"}]};
+
+/* what she could add. prices are the vendor's, before the management fee */
+var OFFERS=[
+ {cat:"caregiving",n:"Home care visit",d:"In-home support for you and your baby.",
+  mins:"3 hrs",when:"Today",price:420,inPlan:true},
+ {cat:"massage",n:"Postpartum massage",d:"Gentle recovery massage therapy.",
+  mins:"60 min",when:"Tomorrow",price:340,inPlan:true},
+ {cat:"relaxation",n:"Hydrotherapy",d:"Soothing water-based recovery.",
+  mins:"45 min",when:"This week",price:295,inPlan:false},
+ {cat:"relaxation",n:"Sitz bath support",d:"Healing herbal sitz bath care.",
+  mins:"30 min",when:"Today",price:160,inPlan:false},
+ {cat:"meals",n:"Nutritional support",d:"Personalised meals and guidance.",
+  mins:"Ongoing",when:"Anytime",price:210,inPlan:false},
+ {cat:"emotional",n:"Mental and emotional wellness",d:"Compassionate emotional support.",
+  mins:"50 min",when:"This week",price:300,inPlan:true},
+ {cat:"movement",n:"Mother-infant bonding",d:"Guided bonding and baby care.",
+  mins:"60 min",when:"This week",price:280,inPlan:false},
+ {cat:"lactation",n:"Lactation consultation",d:"Feeding guidance from an IBCLC.",
+  mins:"60 min",when:"Tomorrow",price:390,inPlan:true}];
+
+/* the assessment she is asked to repeat each fortnight */
+var ASK=[
+ {k:"energy",eyebrow:"How you're feeling",q:"How would you describe your energy this week?",
+  opts:["Very low","Low","Okay","Good","Great"]},
+ {k:"sleep",eyebrow:"Rest",q:"How are you sleeping between feeds?",
+  opts:["Barely at all","Broken","Some stretches","Mostly settled"]},
+ {k:"pain",eyebrow:"Recovery",q:"How is your physical recovery going?",
+  opts:["Still painful","Uncomfortable","Improving","Almost back"]},
+ {k:"feeding",eyebrow:"Feeding",q:"How is feeding going this week?",
+  opts:["Very hard","Up and down","Settling","Going well"]},
+ {k:"support",eyebrow:"Around you",q:"Do you feel supported at home right now?",
+  opts:["Not really","Sometimes","Most days","Yes"]}];
+var ANS={},QI=0,QDONE=false;
+
+/* plan updates and messages */
+var UPDATES=[
+ {t:"Amara added a gentle pelvic-floor routine to your plan.",w:"2 days ago",who:"ST-1"},
+ {t:"Nutrition plan updated for iron-rich meals.",w:"5 days ago",who:null},
+ {t:"Rekha moved your Thursday call to 11:00 at your request.",w:"6 days ago",who:"ST-2"}];
+var NOTIFS=[
+ {t:"Home care visit with Amara tomorrow at 10:00",w:"1 hour ago",unread:true,go:"schedule"},
+ {t:"Instalment 3 of QAR 4,200 is due on 20 June",w:"Yesterday",unread:true,go:"payments"},
+ {t:"Hana logged your massage session from Tuesday",w:"2 days ago",unread:false,go:"bookings"}];
+
+/* ── icons ─────────────────────────────────────────────────────────────── */
+var I={
+ home:'<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+ spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.8 2.8M14.9 14.9l2.8 2.8M17.7 6.3l-2.8 2.8M9.1 14.9l-2.8 2.8"/>',
+ clip:'<rect x="6" y="4" width="12" height="17" rx="2.4"/><path d="M9.5 4V2.8h5V4M9 10h6M9 14h4"/>',
+ heart:'<path d="M12 20c-4.2-3.2-7-6-7-9.4A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.6C19 14 16.2 16.8 12 20Z"/>',
+ bowl:'<path d="M3.5 11h17a8.5 8.5 0 0 1-17 0Z"/><path d="M12 11c-1.4-2.3.4-3.4 0-5.4"/>',
+ grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+ clock:'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 1.8"/>',
+ cal:'<rect x="3.5" y="5" width="17" height="16" rx="2.6"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ drop:'<path d="M12 3.5s5.5 6 5.5 9.6A5.5 5.5 0 0 1 6.5 13C6.5 9.5 12 3.5 12 3.5Z"/>',
+ user:'<circle cx="12" cy="8.4" r="3.9"/><path d="M4.6 20.2a7.4 7.4 0 0 1 14.8 0"/>',
+ team:'<circle cx="9" cy="8.6" r="3.4"/><path d="M2.8 19.6a6.2 6.2 0 0 1 12.4 0"/><path d="M16 5.6a3.4 3.4 0 0 1 0 6.6M17.6 14.4a6.2 6.2 0 0 1 3.6 5.2"/>',
+ out:'<path d="M14.5 16.5 19 12l-4.5-4.5M19 12H8.5M11 3.5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h5"/>',
+ chat:'<path d="M20.5 12a7.6 7.6 0 0 1-11 6.8L4 20.5l1.7-5.4A7.6 7.6 0 1 1 20.5 12Z"/>',
+ chk:'<path d="m5 12.6 4.6 4.6L19 7.8"/>',
+ arr:'<path d="M5 12h13M13 6.5 18.5 12 13 17.5"/>',
+ card:'<rect x="3" y="5.5" width="18" height="13" rx="2.6"/><path d="M3 10h18"/>',
+ pin:'<path d="M12 21s6.4-5.6 6.4-10.4a6.4 6.4 0 1 0-12.8 0C5.6 15.4 12 21 12 21Z"/><circle cx="12" cy="10.4" r="2.3"/>',
+ info:'<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2M12 7.9v.1"/>',
+ star:'<path d="m12 4.2 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 9.9l5.4-.8z"/>',
+ bell:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+ doc:'<path d="M13.4 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.1z"/><path d="M13.4 3.5V9h5.6M8.6 13h6.8M8.6 16.6h4.6"/>'
+};
+function ic(k,s){return '<svg class="ic" width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" '+
+  'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(I[k]||I.spark)+'</svg>';}
+
+/* ══════════════════════ SCREENS ══════════════════════ */
+var NAV=[
+ {s:"My journey"},
+ {k:"home",n:"Home",i:"home",top:true},
+ {k:"plan",n:"My Care Plan",i:"spark"},
+ {k:"assessment",n:"Assessment",i:"clip"},
+ {k:"wellness",n:"Wellness Tracker",i:"heart"},
+ {k:"nutrition",n:"Nutrition",i:"bowl"},
+ {s:"Services"},
+ {k:"explore",n:"Explore Services",i:"grid"},
+ {k:"bookings",n:"My Bookings",i:"clock",pip:function(){return todaySess().length+upcoming(99).filter(function(s){return diff(TD,s.date)<=7;}).length;}},
+ {k:"schedule",n:"My Schedule",i:"cal"},
+ {k:"caregiver",n:"My Caregiver",i:"team"},
+ {s:"Account"},
+ {k:"payments",n:"Payments",i:"card",pip:function(){return PAY.plan.filter(function(p){return p.state==="due";}).length;}}
+];
+var V="home";
+function ring(pct,size,stroke){
+  var r=(size-stroke)/2,c=2*Math.PI*r;
+  return '<div class="rw" style="width:'+size+'px;height:'+size+'px">'+
+    '<svg width="'+size+'" height="'+size+'"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" '+
+    'stroke="#EDECF7" stroke-width="'+stroke+'"/><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" '+
+    'stroke="#6E75FF" stroke-width="'+stroke+'" stroke-linecap="round" stroke-dasharray="'+c+'" '+
+    'stroke-dashoffset="'+(c*(1-pct/100))+'"/></svg>'+
+    '<div class="rt"><b>'+pct+'%</b><span>complete</span></div></div>';}
+function avatar(id,size){
+  var p=person(id);if(!p)return '<span class="pav" style="width:'+size+'px;height:'+size+'px;background:#B9B7EC">?</span>';
+  return '<span class="pav" style="width:'+size+'px;height:'+size+'px;background:'+p.hue+
+    ';font-size:'+Math.round(size/3.4)+'px">'+ini(p.n)+'</span>';}
+function sTag(st){
+  return {done:'<span class="tag t-done">completed</span>',
+    today:'<span class="tag t-up">today</span>',
+    scheduled:'<span class="tag t-todo">scheduled</span>',
+    missed:'<span class="tag t-rose">not held</span>'}[st]||"";}
+
+/* ── HOME ─────────────────────────────────────────────── */
+function vHome(){
+  var nx=nextSess(),L=nx?line(nx.lineId):null,pc=planPct();
+  var t=todaySess(),unread=NOTIFS.filter(function(n){return n.unread;}).length;
+  var day=new Date().getHours()<12?"Good morning":new Date().getHours()<18?"Good afternoon":"Good evening";
+  var todayRows=t.length?t:upcoming(3);
+  return '<div class="hero">'+
+    '<svg class="sp" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="1"><path d="M50 2c3 26 19 45 48 48-29 3-45 22-48 48-3-26-19-45-48-48C31 47 47 28 50 2Z"/></svg>'+
+    '<svg class="sp2" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2"><path d="M50 2c3 26 19 45 48 48-29 3-45 22-48 48-3-26-19-45-48-48C31 47 47 28 50 2Z"/></svg>'+
+    '<div class="hi">'+day+',</div><h1>'+esc(ME.first)+'</h1>'+
+    '<p>You\u2019re in <b>Week '+ME.week+'</b> of your HAWWA journey \u00b7 '+esc(ME.phase)+'.'+
+    (nx?' '+esc(person(nx.staff).n.split(" ")[0])+' visits you '+rel(nx.date).toLowerCase()+' at '+nx.time+'.':'')+
+    '</p></div>'+
+
+  '<div class="grid g4" style="margin-bottom:24px">'+
+    qa("heart","Check in","wellness")+qa("spark","View Care Plan","plan")+
+    qa("cal","Upcoming Service","bookings")+qa("chat","Message HAWWA","caregiver")+'</div>'+
+
+  '<div class="grid g21" style="margin-bottom:18px">'+
+    '<div class="card"><div class="ch"><div><div class="eyebrow">'+(t.length?"Today":"Coming up")+'</div>'+
+      '<div class="ct">Your schedule</div></div>'+
+      '<button class="lnk" onclick="go(\'schedule\')">View all '+ic("arr",15)+'</button></div>'+
+      (todayRows.length?todayRows.map(function(s){
+        var L2=line(s.lineId);
+        return '<button class="srow" onclick="openSess(\''+s.id+'\')">'+
+          '<span class="tm">'+ic("clock",16)+s.time+'</span>'+
+          '<span class="bd"><b>'+esc(L2.svc)+'</b><span>with '+esc(person(s.staff).n)+'</span></span>'+
+          sTag(s.date===TD?"today":s.status)+'</button>';}).join("")
+        :'<div class="empty">Nothing booked today. Rest is also part of the plan.</div>')+
+    '</div>'+
+    '<div class="card"><div class="eyebrow">Care plan</div>'+
+      '<div class="ct" style="margin-bottom:20px">'+esc(PLAN.name)+'</div>'+
+      '<div class="ring">'+ring(pc,104,9)+'<div style="flex:1;min-width:0">'+
+      PLAN.goals.slice(0,2).map(function(g){
+        return '<div class="goal"><div class="gl">'+esc(g.l)+'</div>'+
+          '<div class="bar"><i style="width:'+g.p+'%"></i></div></div>';}).join("")+
+      '</div></div>'+
+      '<button class="lnk" style="margin-top:20px;color:var(--p)" onclick="go(\'plan\')">View care plan '+ic("arr",15)+'</button>'+
+    '</div></div>'+
+
+  '<div class="grid g3" style="margin-bottom:18px">'+
+    '<div class="card"><div class="eyebrow">Next up</div>'+
+      (nx?'<div class="ct" style="font-size:22px;margin-bottom:16px">'+esc(L.svc)+'</div>'+
+        '<div style="font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:9px;margin-bottom:9px">'+
+        ic("cal",16)+rel(nx.date)+' \u00b7 '+nx.time+'</div>'+
+        '<div style="font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:9px">'+
+        '<span style="width:8px;height:8px;border-radius:50%;background:'+cat(L.cat).hue+'"></span>'+
+        esc(person(nx.staff).n)+' \u00b7 your home</div>'+
+        '<button class="btn wide" style="margin-top:20px" onclick="openSess(\''+nx.id+'\')">View details</button>'
+        :'<div class="empty">Nothing scheduled.</div>')+
+    '</div>'+
+    '<div class="card"><div class="eyebrow">Your caregiver</div>'+
+      '<div class="person" style="margin:14px 0 4px">'+avatar("ST-1",56)+
+      '<div><b>'+esc(person("ST-1").n)+'</b><span>'+esc(person("ST-1").role)+'</span></div></div>'+
+      '<button class="lnk" style="margin-top:16px;color:var(--p)" onclick="go(\'caregiver\')">View profile '+ic("arr",15)+'</button>'+
+    '</div>'+
+    '<div class="card"><div class="eyebrow">Payments</div>'+
+      '<div style="display:flex;align-items:flex-start;gap:12px;margin-top:12px">'+
+      '<div><div style="font-size:13px;color:var(--muted)">Outstanding balance</div>'+
+      '<div style="font-family:\'Playfair Display\',serif;font-size:34px;line-height:1.2">'+money(outstanding())+'</div></div>'+
+      '<span class="tag t-pend" style="margin-left:auto">pending</span></div>'+
+      '<div style="font-size:12.5px;color:var(--muted);margin-top:8px">Next instalment '+
+      money(nextDue().amt)+' due '+fD(nextDue().due)+'</div>'+
+      '<button class="btn pri wide" style="margin-top:18px" onclick="go(\'payments\')">Go to payments</button>'+
+    '</div></div>'+
+
+  '<button class="card" style="width:100%;text-align:left;display:flex;align-items:center;gap:16px" onclick="go(\'notifications\')">'+
+    '<span class="ib" style="width:42px;height:42px;border-radius:13px;background:var(--pl);color:var(--p);display:flex;align-items:center;justify-content:center">'+ic("bell",19)+'</span>'+
+    '<span><b style="display:block;font-size:15px">'+unread+' new notification'+(unread===1?"":"s")+'</b>'+
+    '<span style="display:block;font-size:12.5px;color:var(--muted)">'+esc(NOTIFS[0].t)+'</span></span>'+
+    '<span class="arr">'+ic("arr",18)+'</span></button>';
+}
+function qa(icon,label,to){
+  return '<button class="qa" onclick="go(\''+to+'\')"><span class="ib">'+ic(icon,21)+'</span><b>'+label+'</b></button>';}
+
+/* ── MY CARE PLAN ─────────────────────────────────────── */
+function vPlan(){
+  var pc=planPct();
+  var up=upcoming(4),dn=SESS.filter(function(s){return s.status==="done";}).slice(-3).reverse();
+  return pt("My journey","My Care Plan","Where you are, what to do next, and how you\u2019re progressing \u2014 all in one calm place.",
+      '<button class="btn" onclick="go(\'caregiver\')">'+ic("chat",16)+' Ask HAWWA</button>')+
+
+  '<div class="grid g21" style="margin-bottom:18px">'+
+    '<div class="hero" style="margin:0;padding:32px 34px">'+
+      '<svg class="sp" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="1"><path d="M50 2c3 26 19 45 48 48-29 3-45 22-48 48-3-26-19-45-48-48C31 47 47 28 50 2Z"/></svg>'+
+      '<div class="hi" style="font-size:16px">Your plan</div>'+
+      '<h1 style="font-size:32px;margin-bottom:12px">'+esc(PLAN.name)+'</h1>'+
+      '<p style="margin-bottom:16px">'+esc(ME.phase)+' \u00b7 Week '+ME.week+'</p>'+
+      '<div class="chips">'+LINES.map(function(L){
+        return '<span class="chip b">'+esc(L.svc)+' \u00b7 every '+L.every+' day'+(L.every===1?"":"s")+'</span>';}).join("")+
+      '</div></div>'+
+    '<div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">'+
+      ring(pc,130,10)+
+      '<p style="font-size:13px;color:var(--muted);margin-top:16px;max-width:26ch">'+
+      'You\u2019re making beautiful, steady progress \u2014 '+
+      SESS.filter(function(s){return s.status==="done";}).length+' of '+SESS.length+' sessions held.</p></div>'+
+  '</div>'+
+
+  '<div class="card" style="margin-bottom:18px"><div class="ch"><div><div class="ct" style="font-size:22px">Your goals</div></div></div>'+
+    '<div class="grid g3">'+PLAN.goals.map(function(g){
+      return '<div style="background:var(--pll);border-radius:15px;padding:18px 20px">'+
+        '<div style="width:34px;height:34px;border-radius:11px;background:#fff;color:var(--p);display:flex;'+
+        'align-items:center;justify-content:center;margin-bottom:12px">'+ic("spark",17)+'</div>'+
+        '<div style="font-size:14px;font-weight:600;margin-bottom:10px">'+esc(g.l)+'</div>'+
+        '<div class="bar"><i style="width:'+g.p+'%"></i></div>'+
+        '<div style="font-size:11.5px;color:var(--faint);margin-top:7px">'+g.p+'%</div></div>';}).join("")+
+    '</div></div>'+
+
+  '<div class="grid g2" style="margin-bottom:18px">'+
+    '<div class="card"><div class="ct" style="font-size:22px;margin-bottom:20px">Your timeline</div>'+
+      '<div class="tl">'+timeline().map(function(t){
+        return '<div class="tli '+t.c+'"><span class="dot">'+(t.c==="done"?ic("chk",11):(t.c==="now"?"<i></i>":""))+'</span>'+
+          '<b>'+esc(t.l)+'</b><span>'+esc(t.d)+'</span></div>';}).join("")+
+      '</div></div>'+
+    '<div><div class="card" style="margin-bottom:18px"><div class="ct" style="font-size:22px;margin-bottom:16px">Upcoming activities</div>'+
+      (up.length?up.map(function(s){var L=line(s.lineId);
+        return '<button class="srow" onclick="openSess(\''+s.id+'\')">'+
+          '<span class="ib" style="width:36px;height:36px;border-radius:11px;background:#fff;color:'+cat(L.cat).hue+
+          ';display:flex;align-items:center;justify-content:center;flex:none">'+ic("cal",17)+'</span>'+
+          '<span class="bd"><b>'+esc(L.svc)+'</b><span>'+fDay(s.date)+' \u00b7 '+s.time+'</span></span>'+
+          '<span class="arr">'+ic("arr",16)+'</span></button>';}).join("")
+        :'<div class="empty">Nothing scheduled yet.</div>')+
+      '</div>'+
+      '<div class="card"><div class="ct" style="font-size:22px;margin-bottom:16px">Completed</div>'+
+      (dn.length?dn.map(function(s){var L=line(s.lineId);
+        return '<div class="lrow"><span class="ib" style="background:var(--sage-l);color:#5C7F42">'+ic("chk",17)+'</span>'+
+          '<span><b>'+esc(L.svc)+'</b><span>'+esc(person(s.staff).n)+'</span></span>'+
+          '<span style="margin-left:auto;font-size:12px;color:var(--faint)">'+fS(s.date)+'</span></div>';}).join("")
+        :'<div class="empty">Nothing yet.</div>')+
+      '</div></div>'+
+  '</div>'+
+
+  '<div class="card" style="margin-bottom:18px"><div class="ct" style="font-size:22px;margin-bottom:16px">What\u2019s in your plan</div>'+
+    '<div class="cs" style="margin:-10px 0 18px">Each line is a service a vendor registered, delivered by a named person. '+
+    'Tap one to see every session and what was written up afterwards.</div>'+
+    LINES.map(function(L){var d=done(L.id),c=cat(L.cat);
+      return '<button class="lrow" style="width:100%;text-align:left" onclick="openLine(\''+L.id+'\')">'+
+        '<span class="ib" style="background:'+c.hue+'1a;color:'+c.hue+'">'+ic("spark",18)+'</span>'+
+        '<span style="flex:1;min-width:0"><b>'+esc(L.svc)+'</b>'+
+        '<span>'+esc(L.vendor)+' \u00b7 '+(L.staff?esc(person(L.staff).n):"vendor assigns")+
+        ' \u00b7 '+d+' of '+L.total+' held</span></span>'+
+        '<span style="width:110px;flex:none"><span class="bar"><i style="width:'+
+        Math.round(d/L.total*100)+'%;background:'+c.hue+'"></i></span></span>'+
+        '<span class="arr">'+ic("arr",17)+'</span></button>';}).join("")+
+  '</div>'+
+
+  '<div class="card"><div class="ct" style="font-size:22px;margin-bottom:16px">Recent plan updates</div>'+
+    UPDATES.map(function(u){
+      return '<div class="lrow"><span class="ib" style="background:var(--pl);color:var(--p)">'+ic("spark",17)+'</span>'+
+        '<span><b style="font-weight:500;font-size:13.5px">'+esc(u.t)+'</b>'+
+        '<span>'+esc(u.w)+'</span></span></div>';}).join("")+
+  '</div>';
+}
+function timeline(){
+  var out=[{l:"Assessment completed",d:fD("2026-05-26"),c:"done"},
+    {l:"Consultation with care team",d:fD("2026-05-30"),c:"done"},
+    {l:"Care plan created",d:fD("2026-05-31"),c:"done"},
+    {l:"Early recovery (current)",d:fD("2026-06-01")+" \u2013 "+fD("2026-06-20"),c:"now"},
+    {l:"Strength & rhythm",d:fD("2026-06-22")+" \u2013 "+fD("2026-07-12"),c:"next"},
+    {l:"Thriving together",d:fD("2026-07-15")+" onward",c:"next"}];
+  return out;}
+function pt(eyebrow,title,sub,right){
+  return '<div class="pt" style="display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap">'+
+    '<div style="flex:1;min-width:260px"><div class="eyebrow">'+esc(eyebrow)+'</div>'+
+    '<h1>'+esc(title)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':"")+'</div>'+(right||"")+'</div>';}
+
+/* ── ASSESSMENT ───────────────────────────────────────── */
+function vAssess(){
+  if(QDONE)return pt("My journey","Assessment","Thank you \u2014 your answers go to your care team.")+
+    '<div class="qz"><div class="card" style="text-align:center;padding:40px 30px">'+
+    '<div style="width:56px;height:56px;border-radius:50%;background:var(--sage-l);color:#5C7F42;'+
+    'display:flex;align-items:center;justify-content:center;margin:0 auto 18px">'+ic("chk",26)+'</div>'+
+    '<div class="ct" style="margin-bottom:10px">All done</div>'+
+    '<p style="font-size:13.5px;color:var(--muted);max-width:44ch;margin:0 auto 22px">'+
+    'Your care team reads this before your next visit. If anything you said needs attention sooner, '+
+    'somebody will call you rather than wait.</p>'+
+    '<div style="max-width:400px;margin:0 auto">'+ASK.map(function(a){
+      return '<div class="kv"><span>'+esc(a.q.replace(/\?$/,""))+'</span><b>'+esc(ANS[a.k]||"\u2014")+'</b></div>';}).join("")+
+    '</div><button class="btn" style="margin-top:22px" onclick="QDONE=false;QI=0;ANS={};render()">Take it again</button>'+
+    '</div></div>';
+  var q=ASK[QI];
+  return '<div class="qz">'+
+    '<div class="qhead"><button class="lnk" onclick="'+(QI?'QI--;render()':'go(\'home\')')+'" style="color:var(--muted)">'+
+      '\u2190 Back</button><span>Step '+(QI+1)+' of '+ASK.length+'</span></div>'+
+    '<div class="prog"><i style="width:'+Math.round((QI)/ASK.length*100)+'%"></i></div>'+
+    '<div class="qcard"><div class="eyebrow">'+esc(q.eyebrow)+'</div>'+
+      '<h2>'+esc(q.q)+'</h2>'+
+      '<div class="opts">'+q.opts.map(function(o){
+        return '<button class="opt'+(ANS[q.k]===o?" on":"")+'" onclick="pickAns(\''+q.k+'\',\''+esc(o)+'\')">'+esc(o)+'</button>';}).join("")+
+      '</div></div>'+
+    '<button class="btn pri wide" style="margin-top:20px" onclick="nextQ()"'+(ANS[q.k]?"":" disabled")+'>'+
+      (QI===ASK.length-1?"Finish":"Continue")+' '+ic("arr",16)+'</button>'+
+    (ANS[q.k]?"":'<div style="text-align:center;font-size:12.5px;color:var(--faint);margin-top:10px">Pick one to continue</div>')+
+  '</div>';}
+function pickAns(k,v){ANS[k]=v;render();}
+function nextQ(){if(QI<ASK.length-1){QI++;}else{QDONE=true;toast("Sent to your care team");}render();}
+
+/* ── WELLNESS TRACKER ─────────────────────────────────── */
+function vWell(){
+  return pt("My journey","Wellness Tracker","A gentle daily check-in. No pressure \u2014 just a moment for you.")+
+  '<div class="grid g21">'+
+    '<div class="card"><div class="ct" style="font-size:22px;margin-bottom:20px">How are you feeling today?</div>'+
+      '<div class="fl"><span>Mood</span></div>'+
+      '<div class="mood">'+MOODS.map(function(m,i){
+        return '<button class="mo'+(WELL.mood===i?" on":"")+'" onclick="WELL.mood='+i+';WELL.saved=false;render()">'+
+          '<span class="em">'+m[0]+'</span><small>'+m[1]+'</small></button>';}).join("")+'</div>'+
+      '<div class="fl"><span>'+ic("spark",15)+' Energy</span><span class="v">'+WELL.energy+'/5</span></div>'+
+      '<input type="range" min="1" max="5" value="'+WELL.energy+'" oninput="WELL.energy=+this.value;WELL.saved=false;render()">'+
+      '<div class="fl"><span>'+ic("clock",15)+' Sleep</span><span class="v">'+WELL.sleep+' hrs</span></div>'+
+      '<input type="range" min="0" max="12" step="0.5" value="'+WELL.sleep+'" oninput="WELL.sleep=+this.value;WELL.saved=false;render()">'+
+      '<div class="fl"><span>'+ic("drop",15)+' Hydration</span></div>'+
+      '<div class="chips">'+[2,4,6,8].map(function(g){
+        return '<button class="chip sel'+(WELL.water===g?" on":"")+'" onclick="WELL.water='+g+';WELL.saved=false;render()">'+
+          g+' glasses</button>';}).join("")+'</div>'+
+      '<button class="btn pri wide" style="margin-top:24px" onclick="saveWell()"'+(WELL.saved?" disabled":"")+'>'+
+        (WELL.saved?"Saved for today":"Save today\u2019s check-in")+'</button>'+
+    '</div>'+
+    '<div><div class="card" style="margin-bottom:18px"><div class="eyebrow">This week</div>'+
+      '<div class="ct" style="font-size:20px;margin-bottom:6px">Mood, energy &amp; sleep</div>'+
+      spark()+
+      '<div class="legend"><span><i style="background:#6E75FF"></i>Mood</span>'+
+      '<span><i style="background:#8FB56B"></i>Energy</span>'+
+      '<span><i style="background:#7FB0EE"></i>Sleep</span></div></div>'+
+      '<div class="note p">'+ic("spark",17)+'<div><b>Your sleep has improved this week</b> \u2014 from 4.5 hours on Monday '+
+      'to 7.5 on Sunday. That is a gentle sign of recovery, and it usually shows up before you feel it.</div></div>'+
+    '</div></div>';}
+function saveWell(){WELL.saved=true;
+  var d=WELL.week[WELL.week.length-1];d.m=WELL.mood+1;d.e=WELL.energy;d.s=WELL.sleep;
+  toast("Check-in saved \u00b7 your care team can see it");render();}
+function spark(){
+  var w=WELL.week,W=430,H=132,pad=16;
+  function pts(get,max){return w.map(function(d,i){
+    var x=pad+i*((W-pad*2)/(w.length-1)),y=H-pad-(get(d)/max)*(H-pad*2);
+    return x.toFixed(1)+","+y.toFixed(1);}).join(" ");}
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;margin:14px 0 4px" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+
+    [[function(d){return d.m;},5,"#6E75FF"],[function(d){return d.e;},5,"#8FB56B"],
+     [function(d){return d.s;},10,"#7FB0EE"]].map(function(s){
+      return '<polyline points="'+pts(s[0],s[1])+'" stroke="'+s[2]+'"/>';}).join("")+
+    w.map(function(d,i){var x=pad+i*((W-pad*2)/(w.length-1));
+      return '<text x="'+x+'" y="'+(H-2)+'" font-size="9" fill="#A5A3B8" text-anchor="middle" stroke="none" '+
+        'font-family="Manrope">'+d.d+'</text>';}).join("")+
+  '</svg>';}
+
+/* ── NUTRITION ────────────────────────────────────────── */
+function vNut(){
+  return pt("My journey","Nutrition","Nourishing meals tailored to your recovery \u2014 warm, simple, and made for you.")+
+  '<div class="focus" style="margin-bottom:18px"><div class="fb">'+
+    '<div class="eyebrow">Your focus</div>'+
+    '<div class="ct" style="font-size:22px;margin-bottom:14px">'+esc(NUT.focus)+'</div>'+
+    '<div class="chips">'+NUT.tags.map(function(t){return '<span class="chip">'+esc(t)+'</span>';}).join("")+'</div>'+
+    '</div><div class="fi">'+ic("bowl",56)+'</div></div>'+
+  '<div class="card" style="margin-bottom:18px"><div class="ct" style="font-size:22px;margin-bottom:6px">Today\u2019s meals</div>'+
+    '<div class="cs" style="margin-bottom:14px">Prepared by '+esc(line("L4").vendor)+' as part of your household line.</div>'+
+    NUT.meals.map(function(m){
+      return '<div class="meal"><span class="sl">'+esc(m.sl)+'</span>'+
+        '<span class="nm">'+esc(m.n)+'</span>'+
+        '<span class="tags">'+m.t.map(function(t){return '<span class="tg">'+esc(t)+'</span>';}).join("")+'</span></div>';}).join("")+
+  '</div>'+
+  '<div class="ct" style="font-size:22px;margin-bottom:14px">Recommended recipes</div>'+
+  '<div class="grid g3">'+NUT.recipes.map(function(r){
+    return '<div class="sv"><span class="ib">'+ic("bowl",20)+'</span>'+
+      '<h3 style="font-size:17px">'+esc(r.n)+'</h3>'+
+      '<div class="mt">'+ic("clock",14)+r.m+' min \u00b7 '+esc(r.d)+'</div></div>';}).join("")+
+  '</div>';}
+
+/* ── EXPLORE SERVICES ─────────────────────────────────── */
+var SFILT="all",SQ="";
+function vExplore(){
+  var groups=[["all","All"],["care","Care"],["recovery","Recovery"],["wellness","Wellness"]];
+  var MAP={caregiving:"care",household:"care",lactation:"care",
+    massage:"recovery",movement:"recovery",meals:"recovery",
+    emotional:"wellness",relaxation:"wellness"};
+  var list=OFFERS.filter(function(o){
+    if(SFILT!=="all"&&MAP[o.cat]!==SFILT)return false;
+    if(SQ&&(o.n+" "+o.d+" "+cat(o.cat).n).toLowerCase().indexOf(SQ.toLowerCase())<0)return false;
+    return true;});
+  return pt("Services","Explore Services","Care crafted around your recovery \u2014 book gently, whenever you\u2019re ready.")+
+  '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:20px">'+
+    '<div class="srch" style="max-width:320px;flex:none"><span class="si">'+ic("grid",17)+'</span>'+
+    '<input placeholder="Search services" value="'+esc(SQ)+'" oninput="SQ=this.value;render()"></div>'+
+    '<div class="chips" style="margin-left:auto">'+groups.map(function(g){
+      return '<button class="chip sel'+(SFILT===g[0]?" on":"")+'" onclick="SFILT=\''+g[0]+'\';render()">'+g[1]+'</button>';}).join("")+
+    '</div></div>'+
+  (list.length?'<div class="grid g3">'+list.map(function(o){var c=cat(o.cat);
+    return '<div class="sv"><span class="ib" style="background:'+c.hue+'1a;color:'+c.hue+'">'+ic("spark",20)+'</span>'+
+      (o.inPlan?'<span class="tag t-done" style="align-self:flex-start;margin-bottom:10px">in your plan</span>':"")+
+      '<h3>'+esc(o.n)+'</h3><p>'+esc(o.d)+'</p>'+
+      '<div class="mt">'+ic("clock",14)+esc(o.mins)+' \u00b7 '+esc(o.when)+'</div>'+
+      '<div class="ft"><span class="pr">'+money(o.price)+'</span>'+
+      '<button class="go" onclick="openOffer(\''+esc(o.n)+'\')">View '+ic("arr",15)+'</button></div></div>';}).join("")+'</div>'
+   :'<div class="empty"><b>Nothing matches that</b>Try a different word, or clear the filter.</div>')+
+  '<div class="note p" style="margin-top:20px">'+ic("info",17)+'<div>Prices are the vendor\u2019s own. '+
+  'HAWWA adds a '+FEE.mgmt+'% management fee on your side, shown before you confirm anything. '+
+  'Nothing is charged from this page.</div></div>';}
+function openOffer(n){
+  var o=OFFERS.filter(function(x){return x.n===n;})[0];if(!o)return;
+  var c=cat(o.cat),mgmt=Math.round(o.price*FEE.mgmt/100);
+  sheet(esc(o.n),esc(c.n)+' \u00b7 '+esc(o.mins),
+    '<p style="font-size:13.5px;color:var(--muted);line-height:1.7;margin-bottom:18px">'+esc(o.d)+'</p>'+
+    '<div class="kv"><span>Service price</span><b>'+money(o.price)+'</b></div>'+
+    '<div class="kv"><span>HAWWA management fee \u00b7 '+FEE.mgmt+'%</span><b>'+money(mgmt)+'</b></div>'+
+    '<div class="kv"><span><b>You would pay</b></span><b>'+money(o.price+mgmt)+'</b></div>'+
+    '<div class="kv"><span>Earliest</span><b>'+esc(o.when)+'</b></div>'+
+    (o.inPlan?'<div class="note s" style="margin-top:16px">'+ic("chk",17)+
+      '<div>This is already in your plan, so there is nothing to add.</div></div>'
+     :'<div class="note p" style="margin-top:16px">'+ic("info",17)+'<div>Asking for this sends it to your care '+
+      'team. They confirm a vendor and a date with you before anything is booked or charged.</div></div>'),
+    o.inPlan?'':'<button class="btn pri" onclick="closeSheet();toast(\'Sent to your care team\')">Ask about this</button>');}
+
+/* ── MY BOOKINGS ──────────────────────────────────────── */
+var BFILT="upcoming";
+function vBookings(){
+  var all=SESS.slice(),tabs=[["upcoming","Upcoming"],["past","Held"],["logs","Session logs"]];
+  var list=BFILT==="upcoming"?all.filter(function(s){return s.date>=TD&&s.status!=="missed";})
+    :BFILT==="past"?all.filter(function(s){return s.status==="done"||s.status==="missed";}).reverse()
+    :logged().reverse();
+  return pt("Services","My Bookings","Every session in your plan \u2014 what is coming, what was held, and what was written up afterwards.")+
+  '<div class="chips" style="margin-bottom:20px">'+tabs.map(function(t){
+    return '<button class="chip sel'+(BFILT===t[0]?" on":"")+'" onclick="BFILT=\''+t[0]+'\';render()">'+t[1]+'</button>';}).join("")+
+  '</div>'+
+  (list.length?list.map(function(s){var L=line(s.lineId),c=cat(L.cat),p=person(s.staff);
+    return '<div class="card" style="margin-bottom:12px;padding:20px 22px">'+
+      '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">'+
+      '<span class="ib" style="width:42px;height:42px;border-radius:13px;background:'+c.hue+'1a;color:'+c.hue+
+      ';display:flex;align-items:center;justify-content:center;flex:none">'+ic("cal",19)+'</span>'+
+      '<div style="flex:1;min-width:170px"><b style="font-size:15px">'+esc(L.svc)+'</b>'+
+      '<div style="font-size:12.5px;color:var(--muted);margin-top:2px">Session '+s.n+' of '+L.total+
+      ' \u00b7 '+esc(L.vendor)+'</div></div>'+
+      '<div style="font-size:13px;text-align:right"><b>'+fDay(s.date)+'</b>'+
+      '<div style="font-size:12px;color:var(--muted)">'+s.time+' \u00b7 '+esc(p.n)+'</div></div>'+
+      sTag(s.date===TD?"today":s.status)+'</div>'+
+      (s.log?'<div class="log"><div class="lh">Written up by '+esc(s.log.by)+'</div>'+
+        '<p>'+esc(s.log.text)+'</p>'+
+        '<div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:11px">'+
+        '<span class="tg">'+s.log.minutes+' minutes</span>'+
+        (s.rating?'<span class="tg">you rated '+s.rating+'/5</span>':"")+
+        s.log.flags.map(function(f){return '<span class="tg" style="background:var(--amber-l);color:#8A6A22">'+esc(f)+'</span>';}).join("")+
+        '</div></div>'
+       :(s.status==="done"?'<div class="note a" style="margin-top:14px">'+ic("info",16)+
+         '<div>This one has not been written up yet. Your care team chases the vendor at 48 hours.</div></div>':""))+
+      (s.status==="missed"?'<div class="note a" style="margin-top:14px">'+ic("info",16)+
+        '<div>This session was not held. It does not count towards your plan, and you have not been charged for it.</div></div>':"")+
+      (s.date>=TD?'<div style="display:flex;gap:9px;margin-top:14px;flex-wrap:wrap">'+
+        '<button class="btn sm" onclick="openSess(\''+s.id+'\')">Details</button>'+
+        '<button class="btn sm" onclick="askChange(\''+s.id+'\')">Ask to move it</button></div>':"")+
+    '</div>';}).join("")
+   :'<div class="empty"><b>Nothing here</b>'+(BFILT==="logs"?"No sessions have been written up yet.":"Nothing in this list.")+'</div>');}
+function askChange(id){
+  var s=SESS.filter(function(x){return x.id===id;})[0],L=line(s.lineId);
+  sheet("Ask to move this session",esc(L.svc)+" \u00b7 "+fDay(s.date)+" at "+s.time,
+    '<p style="font-size:13.5px;color:var(--muted);line-height:1.7">Your care team will talk to '+
+    esc(L.vendor)+' and come back to you with a time. Nothing moves until you agree to it.</p>'+
+    '<div class="fl" style="margin-top:18px"><span>What suits you better?</span></div>'+
+    '<div class="chips">'+["Earlier that day","Later that day","A different day","Same time, next week"]
+      .map(function(o){return '<span class="chip sel">'+o+'</span>';}).join("")+'</div>',
+    '<button class="btn pri" onclick="closeSheet();toast(\'Sent to your care team\')">Send the request</button>');}
+
+/* ── MY SCHEDULE ──────────────────────────────────────── */
+var WOFF=0;
+function vSched(){
+  var base=dP(TD);base.setDate(base.getDate()+WOFF*7-base.getDay());
+  var days=[];for(var i=0;i<7;i++){var d=new Date(base);d.setDate(d.getDate()+i);days.push(iso(d));}
+  return pt("Services","My Schedule","Your week, as your care team has it.")+
+  '<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap">'+
+    '<button class="btn sm" onclick="WOFF--;render()">\u2190</button>'+
+    '<button class="btn sm" onclick="WOFF=0;render()">This week</button>'+
+    '<button class="btn sm" onclick="WOFF++;render()">\u2192</button>'+
+    '<b style="font-size:15px;margin-left:6px">'+fS(days[0])+' \u2013 '+fD(days[6])+'</b>'+
+    '<span style="margin-left:auto;font-size:12.5px;color:var(--muted)">'+
+      SESS.filter(function(s){return days.indexOf(s.date)>-1;}).length+' sessions this week</span>'+
+  '</div>'+
+  '<div class="grid" style="grid-template-columns:repeat(7,1fr);gap:10px">'+days.map(function(d){
+    var ss=SESS.filter(function(s){return s.date===d;});
+    var isT=d===TD;
+    return '<div class="card" style="padding:14px 12px;min-height:170px'+(isT?';border-color:var(--p);box-shadow:0 0 0 3px rgba(110,117,255,.1)':"")+'">'+
+      '<div style="font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:'+
+      (isT?"var(--p)":"var(--faint)")+'">'+DAYN[dP(d).getDay()]+'</div>'+
+      '<div style="font-family:\'Playfair Display\',serif;font-size:23px;margin:2px 0 12px">'+dP(d).getDate()+'</div>'+
+      (ss.length?ss.map(function(s){var L=line(s.lineId),c=cat(L.cat);
+        return '<button style="display:block;width:100%;text-align:left;background:'+c.hue+'14;border-radius:10px;'+
+          'padding:8px 9px;margin-bottom:7px" onclick="openSess(\''+s.id+'\')">'+
+          '<span style="display:block;font-size:10.5px;font-weight:700;color:'+c.hue+'">'+s.time+'</span>'+
+          '<span style="display:block;font-size:11.5px;font-weight:600;line-height:1.35;margin-top:2px">'+
+          esc(L.svc)+'</span></button>';}).join("")
+        :'<div style="font-size:11.5px;color:var(--faint)">\u2014</div>')+
+    '</div>';}).join("")+'</div>'+
+  '<div class="note p" style="margin-top:20px">'+ic("info",17)+'<div>Dates come from each vendor\u2019s registered '+
+  'eligibility rule counted from your baby\u2019s date of birth \u2014 not from a date anyone typed in. '+
+  'That is why they differ line to line.</div></div>';}
+
+/* ── MY CAREGIVER ─────────────────────────────────────── */
+function vCare(){
+  return pt("Services","My Caregiver","The people who come to you, and how each of them was chosen.")+
+  LINES.map(function(L){
+    var c=cat(L.cat),p=L.staff?person(L.staff):null,d=done(L.id);
+    return '<div class="card" style="margin-bottom:14px">'+
+      '<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">'+
+      (p?avatar(L.staff,56):'<span class="pav" style="width:56px;height:56px;background:var(--alt);color:var(--faint)">'+ic("team",22)+'</span>')+
+      '<div style="flex:1;min-width:200px">'+
+      '<b style="font-size:17px;font-family:\'Playfair Display\',serif;font-weight:400">'+
+        (p?esc(p.n):"Assigned by "+esc(L.vendor))+'</b>'+
+      '<div style="font-size:12.5px;color:var(--muted);margin-top:3px">'+
+        (p?esc(p.role)+" \u00b7 "+esc(p.v):"They confirm who is coming before each visit")+'</div>'+
+      (p?'<div class="chips" style="margin-top:11px">'+
+        '<span class="chip">'+ic("star",13)+' '+p.rating+'</span>'+
+        '<span class="chip">'+p.yrs+' years</span>'+
+        '<span class="chip">'+esc(p.langs.join(", "))+'</span>'+
+        '<span class="chip">'+p.visits+' visits with you</span></div>':"")+
+      '</div>'+
+      '<span class="tag '+(L.assign==="staff"?"t-sky":"t-todo")+'" style="margin-left:auto">'+
+        (L.assign==="staff"?"you chose them":"vendor assigns")+'</span>'+
+      '</div>'+
+      '<div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line2)">'+
+      '<div style="font-size:13px;color:var(--muted);margin-bottom:12px">'+
+      esc(L.svc)+' \u00b7 '+d+' of '+L.total+' sessions held \u00b7 starts '+esc(L.elig)+'</div>'+
+      (L.assign==="staff"
+        ?'<div class="note p">'+ic("info",17)+'<div><b>'+esc(p.n.split(" ")[0])+' is held for you.</b> '+
+         'Because you asked for them by name, '+esc(L.vendor)+' cannot swap them without asking you first. '+
+         'If they propose somebody else, the request comes to you.</div></div>'
+        :'<div class="note a">'+ic("info",17)+'<div><b>'+esc(L.vendor)+' chooses who comes.</b> '+
+         'You left this one to them, so they allocate from their own team. You can name somebody instead \u2014 '+
+         'ask your care team and it becomes a locked booking.</div></div>')+
+      '<div style="display:flex;gap:9px;margin-top:14px;flex-wrap:wrap">'+
+        '<button class="btn sm" onclick="msg(\''+L.id+'\')">'+ic("chat",15)+' Message</button>'+
+        '<button class="btn sm" onclick="reqChange(\''+L.id+'\')">Request a change</button>'+
+      '</div></div></div>';}).join("");}
+function msg(id){
+  var L=line(id),p=L.staff?person(L.staff):null;
+  sheet("Message "+(p?esc(p.n):esc(L.vendor)),esc(L.svc),
+    '<p style="font-size:13.5px;color:var(--muted);line-height:1.7;margin-bottom:16px">'+
+    'Messages go through HAWWA rather than direct, so there is a record and somebody picks it up '+
+    'if '+(p?esc(p.n.split(" ")[0]):"the vendor")+' is with another family.</p>'+
+    '<textarea class="btn wide" style="border-radius:14px;min-height:110px;text-align:left;padding:14px 16px;'+
+    'font-weight:400;justify-content:flex-start" placeholder="Write your message\u2026"></textarea>',
+    '<button class="btn pri" onclick="closeSheet();toast(\'Message sent\')">Send</button>');}
+function reqChange(id){
+  var L=line(id),p=L.staff?person(L.staff):null;
+  sheet("Request a change",esc(L.svc)+" \u00b7 "+esc(L.vendor),
+    (L.assign==="staff"
+      ?'<div class="note p">'+ic("info",17)+'<div>You chose '+esc(p.n)+' by name, so nothing changes '+
+       'unless you say so. Tell us what you would like and your care team handles it with the vendor.</div></div>'
+      :'<div class="note a">'+ic("info",17)+'<div>This line is allocated by '+esc(L.vendor)+'. '+
+       'You can ask for a particular person, and from then on they cannot be swapped without asking you.</div></div>')+
+    '<div class="fl" style="margin-top:18px"><span>What would you like?</span></div>'+
+    '<div class="chips">'+(L.assign==="staff"
+      ?["Keep them, change the times","Somebody else, same vendor","Talk to me about it first"]
+      :["Name a person for this line","Different vendor","Talk to me about it first"])
+      .map(function(o){return '<span class="chip sel">'+o+'</span>';}).join("")+'</div>',
+    '<button class="btn pri" onclick="closeSheet();toast(\'Request sent to your care team\')">Send the request</button>');}
+
+/* ── PAYMENTS ─────────────────────────────────────────── */
+function vPay(){
+  var t=totals();
+  return pt("Account","Payments","What your plan costs, what has been paid, and what is coming.")+
+  '<div class="grid g21" style="margin-bottom:18px">'+
+    '<div class="card"><div class="ct" style="font-size:22px;margin-bottom:16px">Your plan</div>'+
+      LINES.map(function(L){
+        return '<div class="kv"><span>'+esc(L.svc)+' \u00b7 '+L.total+' '+esc(L.unit)+'s</span>'+
+          '<b>'+money(L.rate*L.total)+'</b></div>';}).join("")+
+      '<div class="kv" style="border-top:2px solid var(--line)"><span><b>Services subtotal</b></span><b>'+money(t.sub)+'</b></div>'+
+      '<div class="kv"><span>HAWWA management fee \u00b7 '+FEE.mgmt+'%</span><b>'+money(t.mgmt)+'</b></div>'+
+      '<div class="kv"><span><b style="font-size:15px">Total</b></span>'+
+        '<b style="font-family:\'Playfair Display\',serif;font-size:24px;font-weight:400">'+money(t.total)+'</b></div>'+
+      '<div class="note p" style="margin-top:16px">'+ic("info",17)+'<div>The management fee is HAWWA\u2019s, '+
+      'charged once on the plan. What each vendor charges is their own rate \u2014 we do not mark it up.</div></div>'+
+    '</div>'+
+    '<div class="card"><div class="eyebrow">Outstanding</div>'+
+      '<div style="font-family:\'Playfair Display\',serif;font-size:40px;line-height:1.15;margin:4px 0 4px">'+
+      money(outstanding())+'</div>'+
+      '<div style="font-size:12.5px;color:var(--muted);margin-bottom:20px">of '+money(t.total)+' total</div>'+
+      '<div class="bar p" style="height:8px"><i style="width:'+Math.round(PAY.paid/t.total*100)+'%"></i></div>'+
+      '<div style="font-size:12px;color:var(--faint);margin-top:8px">'+money(PAY.paid)+' paid so far</div>'+
+      '<button class="btn pri wide" style="margin-top:22px" onclick="toast(\'Payments are not connected in this preview\')">'+
+      'Pay '+money(nextDue().amt)+' now</button>'+
+      '<div style="font-size:12px;color:var(--faint);text-align:center;margin-top:10px">Due '+fD(nextDue().due)+'</div>'+
+    '</div></div>'+
+  '<div class="card"><div class="ct" style="font-size:22px;margin-bottom:16px">Instalments</div>'+
+    PAY.plan.map(function(p){
+      return '<div class="lrow"><span class="ib" style="background:'+
+        (p.state==="paid"?"var(--sage-l);color:#5C7F42":p.state==="due"?"var(--amber-l);color:#8A6A22":"var(--alt);color:var(--faint)")+'">'+
+        ic(p.state==="paid"?"chk":"card",17)+'</span>'+
+        '<span><b>'+esc(p.n)+'</b><span>'+(p.state==="paid"?"Paid":"Due")+' '+fD(p.due)+'</span></span>'+
+        '<span style="margin-left:auto;display:flex;align-items:center;gap:12px">'+
+        '<b style="font-size:15px">'+money(p.amt)+'</b>'+
+        '<span class="tag '+(p.state==="paid"?"t-done":p.state==="due"?"t-up":"t-todo")+'">'+p.state+'</span></span></div>';}).join("")+
+  '</div>';}
+
+/* ── NOTIFICATIONS & PROFILE ──────────────────────────── */
+function vNotif(){
+  return pt("Account","Notifications","Everything your care team has sent you.")+
+    NOTIFS.map(function(n,i){
+      return '<button class="card" style="width:100%;text-align:left;display:flex;align-items:center;gap:15px;'+
+        'margin-bottom:11px" onclick="NOTIFS['+i+'].unread=false;go(\''+n.go+'\')">'+
+        '<span class="ib" style="width:40px;height:40px;border-radius:12px;background:'+
+        (n.unread?"var(--pl);color:var(--p)":"var(--alt);color:var(--faint)")+
+        ';display:flex;align-items:center;justify-content:center;flex:none">'+ic("bell",18)+'</span>'+
+        '<span style="flex:1"><b style="display:block;font-size:14.5px;font-weight:'+(n.unread?"600":"500")+'">'+
+        esc(n.t)+'</b><span style="display:block;font-size:12px;color:var(--faint);margin-top:2px">'+esc(n.w)+'</span></span>'+
+        (n.unread?'<span style="width:8px;height:8px;border-radius:50%;background:var(--p);flex:none"></span>':"")+
+        '<span class="arr">'+ic("arr",17)+'</span></button>';}).join("");}
+function vProfile(){
+  var t=totals();
+  return pt("Account","Profile","What HAWWA holds about you, and who can see it.")+
+  '<div class="grid g2">'+
+    '<div class="card"><div class="person" style="margin-bottom:20px">'+
+      '<span class="pav" style="width:64px;height:64px;background:linear-gradient(135deg,#C9C4E8,#9A96DE);font-size:20px">'+
+      ini(ME.name)+'</span><div><b style="font-size:19px;font-family:\'Playfair Display\',serif;font-weight:400">'+
+      esc(ME.name)+'</b><span>'+esc(ME.ref)+' \u00b7 Week '+ME.week+' \u00b7 '+esc(ME.phase)+'</span></div></div>'+
+      '<div class="kv"><span>Where you are</span><b>'+esc(ME.area)+'</b></div>'+
+      '<div class="kv"><span>Language</span><b>'+esc(ME.lang)+'</b></div>'+
+      '<div class="kv"><span>Expected date</span><b>'+fD(ME.due)+'</b></div>'+
+      '<div class="kv"><span>Date of birth</span><b>'+fD(ME.birth)+'</b></div>'+
+      '<div class="kv"><span>Your consultant</span><b>'+esc(ME.consultant)+'</b></div>'+
+      '<div class="note p" style="margin-top:16px">'+ic("info",17)+'<div>Your baby arrived '+
+      Math.abs(diff(ME.due,ME.birth))+' days after your expected date. Every start date in your plan was '+
+      'recalculated from the real one.</div></div>'+
+    '</div>'+
+    '<div><div class="card" style="margin-bottom:18px"><div class="ct" style="font-size:20px;margin-bottom:14px">Your plan at a glance</div>'+
+      '<div class="kv"><span>Care plan</span><b>'+esc(PLAN.name)+'</b></div>'+
+      '<div class="kv"><span>Services</span><b>'+LINES.length+'</b></div>'+
+      '<div class="kv"><span>Sessions</span><b>'+SESS.filter(function(s){return s.status==="done";}).length+
+        ' of '+SESS.length+' held</b></div>'+
+      '<div class="kv"><span>People coming to you</span><b>'+TEAM.length+'</b></div>'+
+      '<div class="kv"><span>Total</span><b>'+money(t.total)+'</b></div></div>'+
+      '<div class="card"><div class="ct" style="font-size:20px;margin-bottom:14px">Who can see what</div>'+
+      '<div class="kv"><span>Your care team</span><b>Everything</b></div>'+
+      '<div class="kv"><span>A vendor</span><b>Only their own lines</b></div>'+
+      '<div class="kv"><span>A caregiver</span><b>Only their own sessions</b></div>'+
+      '<div class="kv"><span>Your wellness check-ins</span><b>Care team only</b></div>'+
+      '<button class="btn wide" style="margin-top:16px" onclick="toast(\'Not connected in this preview\')">Download my data</button>'+
+    '</div></div></div>';}
+
+/* ── sheets ───────────────────────────────────────────── */
+function openSess(id){
+  var s=SESS.filter(function(x){return x.id===id;})[0];if(!s)return;
+  var L=line(s.lineId),p=person(s.staff),c=cat(L.cat);
+  sheet(esc(L.svc),fDay(s.date)+" \u00b7 "+s.time+" \u00b7 session "+s.n+" of "+L.total,
+    '<div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">'+avatar(s.staff,48)+
+    '<div><b style="display:block;font-size:15px">'+esc(p.n)+'</b>'+
+    '<span style="font-size:12.5px;color:var(--muted)">'+esc(p.role)+' \u00b7 '+esc(L.vendor)+'</span></div>'+
+    sTag(s.date===TD?"today":s.status)+'</div>'+
+    '<div class="kv"><span>Where</span><b>Your home \u00b7 '+esc(ME.area)+'</b></div>'+
+    '<div class="kv"><span>Runs</span><b>every '+L.every+' day'+(L.every===1?"":"s")+'</b></div>'+
+    '<div class="kv"><span>Started</span><b>'+esc(L.elig)+'</b></div>'+
+    '<div class="kv"><span>Rate</span><b>'+money(L.rate)+' a '+esc(L.unit)+'</b></div>'+
+    '<div class="fl" style="margin-top:18px"><span>What is covered</span></div>'+
+    '<div class="chips">'+L.scope.map(function(x){return '<span class="chip">'+esc(x)+'</span>';}).join("")+'</div>'+
+    (s.log?'<div class="log" style="margin-top:18px"><div class="lh">Written up by '+esc(s.log.by)+'</div>'+
+      '<p>'+esc(s.log.text)+'</p></div>':""),
+    s.date>=TD?'<button class="btn" onclick="closeSheet();askChange(\''+s.id+'\')">Ask to move it</button>'+
+      '<button class="btn pri" onclick="closeSheet();msg(\''+L.id+'\')">Message '+esc(p.n.split(" ")[0])+'</button>':"");}
+function openLine(id){
+  var L=line(id),ss=sessOf(id),d=done(id),c=cat(L.cat);
+  sheet(esc(L.svc),esc(L.vendor)+" \u00b7 "+(L.staff?esc(person(L.staff).n):"vendor assigns"),
+    '<div class="kv"><span>Category</span><b>'+esc(c.n)+'</b></div>'+
+    '<div class="kv"><span>Sessions</span><b>'+d+' of '+L.total+' held</b></div>'+
+    '<div class="kv"><span>Runs</span><b>every '+L.every+' day'+(L.every===1?"":"s")+'</b></div>'+
+    '<div class="kv"><span>Started</span><b>'+esc(L.elig)+'</b></div>'+
+    '<div class="kv"><span>Rate</span><b>'+money(L.rate)+' a '+esc(L.unit)+' \u00b7 '+money(L.rate*L.total)+' in total</b></div>'+
+    '<div class="fl" style="margin-top:18px"><span>What is covered</span></div>'+
+    '<div class="chips">'+L.scope.map(function(x){return '<span class="chip">'+esc(x)+'</span>';}).join("")+'</div>'+
+    '<div class="fl" style="margin-top:20px"><span>Every session</span></div>'+
+    '<div style="max-height:260px;overflow:auto">'+ss.map(function(s){
+      return '<div class="kv"><span>'+fDay(s.date)+' \u00b7 '+s.time+'</span>'+
+        '<b style="font-weight:500;font-size:12.5px">'+(s.log?"written up":s.status)+'</b></div>';}).join("")+'</div>',
+    '<button class="btn pri" onclick="closeSheet();go(\'bookings\')">See the session logs</button>');}
+function sheet(title,sub,body,foot){
+  document.getElementById("sheet").innerHTML='<div class="in">'+
+    '<div class="sh"><div><div class="ct" style="font-size:22px">'+title+'</div>'+
+    '<div class="cs">'+sub+'</div></div><button class="x" onclick="closeSheet()">&times;</button></div>'+
+    '<div class="sb">'+body+
+    (foot?'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap">'+foot+'</div>':"")+
+    '</div></div>';
+  document.getElementById("sheet").classList.add("on");}
+function closeSheet(){document.getElementById("sheet").classList.remove("on");}
+
+/* ── router ───────────────────────────────────────────── */
+var SCREENS={home:vHome,plan:vPlan,assessment:vAssess,wellness:vWell,nutrition:vNut,
+  explore:vExplore,bookings:vBookings,schedule:vSched,caregiver:vCare,payments:vPay,
+  notifications:vNotif,profile:vProfile};
+function go(k){V=k;document.getElementById("side").classList.remove("open");
+  window.scrollTo({top:0,behavior:"smooth"});render();}
+function render(){
+  document.getElementById("view").innerHTML=(SCREENS[V]||vHome)();
+  buildNav();
+  document.getElementById("nDot").style.display=
+    NOTIFS.some(function(n){return n.unread;})?"block":"none";
+  document.getElementById("topAva").textContent=ini(ME.name);}
+function buildNav(){
+  document.getElementById("nav").innerHTML=NAV.map(function(x){
+    if(x.s)return '<div class="nav-s">'+x.s+'</div>';
+    var n=x.pip?x.pip():0;
+    return '<button class="ni'+(V===x.k?" on":"")+'" onclick="go(\''+x.k+'\')">'+ic(x.i,20)+
+      '<span>'+x.n+'</span>'+(n?'<span class="pip">'+n+'</span>':"")+'</button>';}).join("");
+  document.getElementById("sidef").innerHTML=
+    '<button class="ni" onclick="go(\'profile\')">'+ic("user",20)+'<span>Profile</span></button>'+
+    '<button class="ni" onclick="toast(\'Not connected in this preview\')">'+ic("out",20)+'<span>Log out</span></button>';}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("on");
+  clearTimeout(t._x);t._x=setTimeout(function(){t.classList.remove("on");},2600);}
+function doSearch(v){
+  if(!v)return;
+  var s=v.toLowerCase();
+  var hit={plan:"plan",care:"plan",session:"bookings",booking:"bookings",log:"bookings",
+    nutrition:"nutrition",meal:"nutrition",food:"nutrition",wellness:"wellness",mood:"wellness",
+    sleep:"wellness",pay:"payments",invoice:"payments",bill:"payments",service:"explore",
+    massage:"explore",caregiver:"caregiver",amara:"caregiver",schedule:"schedule"};
+  for(var k in hit)if(s.indexOf(k)===0||s===k){go(hit[k]);document.getElementById("q").value="";return;}}
+window.addEventListener("scroll",function(){
+  document.getElementById("top").classList.toggle("stuck",window.scrollY>8);});
+render();
+
+</script>
+<script>window.HAWWA_PORTAL="client";</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   HAWWA BRIDGE
+   One script, injected into every portal. It does three things:
+   carries a payload from one portal to the next, tells the portal it
+   arrived, and puts the same switcher in the corner of all of them.
+   Keep every file in the same folder — the links are relative.
+   ══════════════════════════════════════════════════════════════════════ */
+(function(){
+'use strict';
+var PORTALS=[
+ {k:'home',   f:'HAWWA_Admin_Landing.html',       n:'Home',              s:'Admin console'},
+ {k:'crm',    f:'HAWWA_CRM.html',                 n:'CRM',               s:'Leads & business development'},
+ {k:'plan',   f:'HAWWA_Care_Plan.html',           n:'Care plan',         s:'Client service selection'},
+ {k:'vendor', f:'HAWWA_Vendor_Portal.html',       n:'Vendor portal',     s:'Registration & delivery'},
+ {k:'svc',    f:'HAWWA_Services_Management.html', n:'Services',          s:'Catalogue & approvals'},
+ {k:'ops',    f:'HAWWA_Operations_Portal.html',   n:'Operations',        s:'Network & delivery'},
+ {k:'cal',    f:'HAWWA_Master_Calendar.html',     n:'Calendar',          s:'Master schedule'}
+];
+var ME=(window.HAWWA_PORTAL||'home');
+var KEY='hawwa.bus';
+
+function enc(o){try{return btoa(unescape(encodeURIComponent(JSON.stringify(o))));}catch(e){return '';}}
+function dec(s){try{return JSON.parse(decodeURIComponent(escape(atob(s))));}catch(e){return null;}}
+function store(o){try{sessionStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+function stored(){try{return JSON.parse(sessionStorage.getItem(KEY)||'null');}catch(e){return null;}}
+
+/* what arrived with this page load */
+var inbox=null;
+(function readInbox(){
+  var h=location.hash||'';
+  var m=h.match(/hawwa=([^&]+)/);
+  if(m){inbox=dec(m[1]);if(inbox)store(inbox);
+    try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+  if(!inbox)inbox=stored();
+})();
+
+function portal(k){return PORTALS.filter(function(p){return p.k===k;})[0];}
+function send(target,kind,data,label){
+  var p=portal(target);if(!p)return;
+  var payload={from:ME,fromName:(portal(ME)||{}).n||ME,kind:kind,label:label||kind,
+    at:new Date().toISOString(),data:data||{}};
+  store(payload);
+  location.href=p.f+'#hawwa='+enc(payload);
+}
+function open_(target){
+  var p=portal(target);if(!p)return;
+  location.href=p.f;
+}
+
+/* ── the switcher, identical in every portal ── */
+var css=document.createElement('style');
+css.textContent=
+'.hwbar{position:fixed;right:16px;bottom:16px;z-index:99999;display:flex;flex-direction:column;'+
+'align-items:flex-end;gap:8px;font-family:Manrope,Nunito,system-ui,sans-serif}'+
+'.hwbtn{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #E3E0F2;'+
+'border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;color:#534AB7;cursor:pointer;'+
+'box-shadow:0 10px 30px rgba(60,52,137,.18);transition:.2s}'+
+'.hwbtn:hover{transform:translateY(-1px);box-shadow:0 14px 36px rgba(60,52,137,.26)}'+
+'.hwmenu{display:none;background:#fff;border:1px solid #E3E0F2;border-radius:18px;'+
+'box-shadow:0 24px 60px rgba(60,52,137,.24);overflow:hidden;width:290px}'+
+'.hwmenu.on{display:block}'+
+'.hwmenu h6{margin:0;padding:13px 16px 9px;font:600 10px/1 Manrope,sans-serif;letter-spacing:.14em;'+
+'text-transform:uppercase;color:#9C99BE;background:#FAF9FE}'+
+'.hwitem{display:flex;gap:11px;align-items:center;padding:11px 16px;cursor:pointer;'+
+'border-top:1px solid #F2F0FA;text-decoration:none}'+
+'.hwitem:hover{background:#F7F5FD}'+
+'.hwitem.me{background:#EFEEFC;cursor:default}'+
+'.hwdot{width:8px;height:8px;border-radius:50%;background:#BEB2EA;flex:none}'+
+'.hwitem.me .hwdot{background:#534AB7}'+
+'.hwn{font:700 13px/1.3 Manrope,sans-serif;color:#2D2B55}'+
+'.hws{font:500 11.5px/1.4 Manrope,sans-serif;color:#7C79A3}'+
+'.hwin{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:99999;max-width:min(760px,92vw);'+
+'background:#fff;border:1px solid #E3E0F2;border-left:4px solid #534AB7;border-radius:16px;'+
+'box-shadow:0 20px 50px rgba(60,52,137,.22);padding:14px 18px;display:flex;gap:14px;align-items:center;'+
+'font-family:Manrope,Nunito,system-ui,sans-serif;animation:hwdrop .35s cubic-bezier(.22,1,.36,1)}'+
+'@keyframes hwdrop{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}'+
+'.hwin b{display:block;font-size:13.5px;color:#2D2B55}'+
+'.hwin span{display:block;font-size:12.5px;color:#7C79A3;margin-top:2px;line-height:1.5}'+
+'.hwin button{border:none;border-radius:999px;padding:9px 16px;font:700 12.5px Manrope,sans-serif;cursor:pointer}'+
+'.hwgo{background:#534AB7;color:#fff}.hwno{background:#F2F0FA;color:#7C79A3}'+
+'.hwwarn{border-left-color:#B58033}';
+document.head.appendChild(css);
+
+var bar=document.createElement('div');
+bar.className='hwbar';
+bar.innerHTML=
+ '<div class="hwmenu" id="hwmenu"><h6>HAWWA portals · same folder</h6>'+
+ PORTALS.map(function(p){
+   return p.k===ME
+     ? '<div class="hwitem me"><span class="hwdot"></span><div><div class="hwn">'+p.n+'</div>'+
+       '<div class="hws">you are here</div></div></div>'
+     : '<a class="hwitem" href="'+p.f+'"><span class="hwdot"></span><div><div class="hwn">'+p.n+'</div>'+
+       '<div class="hws">'+p.s+'</div></div></a>';}).join('')+
+ '<div class="hwitem" style="background:#FAF9FE" onclick="HAWWA.help()"><span class="hwdot" style="background:#B58033"></span>'+
+ '<div><div class="hwn">A link did not open?</div><div class="hws">what to check</div></div></div></div>'+
+ '<button class="hwbtn" onclick="HAWWA.toggle()">◇ '+((portal(ME)||{}).n||'HAWWA')+' · switch portal</button>';
+document.body.appendChild(bar);
+
+function toggle(){document.getElementById('hwmenu').classList.toggle('on');}
+function help(){
+  banner('warn','If a portal does not open',
+    'Every link is relative, so all seven files must sit in one folder with the names in this menu. '+
+    'If you renamed one, the link will 404 — rename it back or edit the list at the top of the bridge script.',null,null);
+  toggle();
+}
+
+/* ── the banner that says where you came from ── */
+function banner(tone,title,text,actionLabel,action){
+  var el=document.createElement('div');
+  el.className='hwin'+(tone==='warn'?' hwwarn':'');
+  el.innerHTML='<div style="flex:1;min-width:0"><b>'+title+'</b><span>'+text+'</span></div>'+
+    (actionLabel?'<button class="hwgo" id="hwact">'+actionLabel+'</button>':'')+
+    '<button class="hwno" id="hwdis">Dismiss</button>';
+  document.body.appendChild(el);
+  el.querySelector('#hwdis').onclick=function(){el.remove();};
+  if(actionLabel)el.querySelector('#hwact').onclick=function(){el.remove();if(action)action();};
+  return el;
+}
+
+window.HAWWA={portals:PORTALS,me:ME,inbox:inbox,send:send,open:open_,toggle:toggle,help:help,
+  banner:banner,clear:function(){try{sessionStorage.removeItem(KEY);}catch(e){}}};
+
+/* let the host portal handle it first; otherwise say something sensible */
+setTimeout(function(){
+  if(!inbox)return;
+  if(window.HAWWA_ON_ARRIVE){try{if(window.HAWWA_ON_ARRIVE(inbox)===true)return;}catch(e){}}
+  banner('','Arrived from '+(inbox.fromName||inbox.from),
+    inbox.label+' — this portal has not been wired to act on it yet, so nothing has changed here.',
+    null,null);
+},600);
+})();
+</script>
+
+<script>
+window.HAWWA_ON_ARRIVE=function(msg){
+  if(msg.kind!=='care-plan'&&msg.kind!=='client-context')return false;
+  var d=msg.data||{};
+  if(d.name){ME.name=d.name;ME.first=String(d.name).split(' ')[0];}
+  if(d.ref)ME.ref=d.ref;
+  render();
+  HAWWA.banner('','Your plan is ready',
+    (d.client||ME.first)+', your care team has finished your plan. Everything below is now live.',
+    'See my care plan',function(){go('plan');});
+  return true;};
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAWWA — sign in</title><meta name="robots" content="noindex"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F8F9FE;color:#2A2A3C;font:15px/1.5 Manrope,system-ui,-apple-system,sans-serif;padding:24px}
+.card{width:min(400px,100%);background:#fff;border:1px solid #E7E5F2;border-radius:20px;padding:32px 28px;box-shadow:0 20px 60px rgba(42,42,60,.08)}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(140deg,#6E75FF,#565DE6);display:grid;place-items:center;color:#fff;font:500 22px "Playfair Display",Georgia,serif;margin-bottom:16px}
+h1{font:500 26px "Playfair Display",Georgia,serif;margin:0 0 4px}p{margin:0 0 22px;color:#7C7B92;font-size:14px}
+label{display:block;font-weight:700;font-size:12.5px;margin:0 0 6px}input{width:100%;border:1px solid #E1DEEF;border-radius:12px;padding:11px 13px;font:inherit;margin-bottom:16px;background:#FCFBFF}
+input:focus{outline:2px solid #6E75FF;outline-offset:1px;border-color:transparent}
+button{width:100%;border:none;border-radius:999px;padding:12px;background:#6E75FF;color:#fff;font:700 15px inherit;font-family:inherit;cursor:pointer}button:disabled{opacity:.6}
+.err{display:none;background:#FBEDEE;color:#9B2C2C;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:14px}.err.on{display:block}
+small{display:block;margin-top:18px;color:#A3A2B8;font-size:12px;text-align:center}
+</style></head><body>
+<form class="card" id="f" autocomplete="on">
+  <div class="logo">H</div><h1>Sign in to HAWWA</h1><p>Staff, vendors, mothers and partners use the same sign-in. You'll land on your own page.</p>
+  <div class="err" id="err" role="alert"></div>
+  <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required>
+  <label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" required>
+  <button id="go">Sign in</button>
+  <small>Forgot your password? Ask your HAWWA administrator to reset it.</small>
+</form>
+<script>
+(function () {
+  var f = document.getElementById('f'), err = document.getElementById('err'), go = document.getElementById('go');
+  if (location.protocol === 'file:' || !window.fetch) { err.textContent = 'Sign-in needs the HAWWA server. This copy is running without it.'; err.className = 'err on'; }
+  f.onsubmit = function (e) {
+    e.preventDefault(); go.disabled = true; err.className = 'err';
+    fetch('/api/auth/login', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: f.email.value.trim(), password: f.password.value }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(r.status === 429 ? 'Too many attempts — wait 15 minutes and try again.' : (j.error || 'Sign-in failed')); return j; }); })
+      .then(function (j) {
+        var next = new URLSearchParams(location.search).get('next') || '';
+        location.href = /^\/[A-Za-z0-9_.\-]*(\?[^\/]*)?$/.test(next) && next !== '/login.html' ? next : '/' + j.home;   /* only same-site pages */
+      })
+      .catch(function (x) { err.textContent = x.message; err.className = 'err on'; go.disabled = false; f.password.select(); });
+  };
+})();
+</script></body></html>

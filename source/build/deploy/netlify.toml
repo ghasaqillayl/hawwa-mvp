@@ -1,0 +1,45 @@
+# Netlify: drag the whole folder onto app.netlify.com/drop, or connect the repo.
+[build]
+  publish = "public"
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(self)"
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+
+[[redirects]]
+  from = "/admin"
+  to = "/index.html"
+  status = 301
+[[redirects]]
+  from = "/book"
+  to = "/HAWWA_Consultation_Booking.html"
+  status = 301
+[[redirects]]
+  from = "/gift"
+  to = "/HAWWA_Push_Gift.html"
+  status = 301
+[[redirects]]
+  from = "/register"
+  to = "/HAWWA_Vendor_Portal.html"
+  status = 301

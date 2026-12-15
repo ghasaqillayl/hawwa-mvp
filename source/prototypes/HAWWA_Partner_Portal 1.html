@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAWWA — Partner Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@300;400;500;600;700;800&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#534AB7;--pd:#3C3489;--soul:#7C7ADB;--haze:#BEB2EA;
+  --ink:#2D2B55;--muted:#7C79A3;--faint:#9C99BE;
+  --bg:#F8F9FE;--surface:#FFFFFF;--surface-alt:#F1EFFB;--wash-2:#F7F4FD;
+  --border:#E7E5F2;--line-s:#F1F0F7;
+  --t-soul:#EFEEFC;--t-sky:#EAF3FE;--t-sage:#F0F6E8;--t-amber:#FBF3E3;--t-rose:#FAECEF;
+  --good:#5C8C46;--good-l:#EEF5E4;--info:#4A79AE;--info-l:#E7F1FD;
+  --warn:#B58033;--warn-l:#FAF2E4;--alert:#B5546C;--alert-l:#FAEBEF;
+  --c1:#7B7DE0;--c2:#8AAE72;
+  --r:16px;--rail:252px;
+  --shadow-sm:0 8px 30px rgba(45,43,85,.05);--shadow:0 20px 50px rgba(45,43,85,.09);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Manrope',system-ui,sans-serif;font-size:14px;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:600;letter-spacing:-.01em;color:var(--pd);}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit;}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:8px;}
+::-webkit-scrollbar{width:10px;height:10px;}::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#D8D5EC;border-radius:999px;border:2px solid var(--bg);}
+svg{stroke-linecap:round;stroke-linejoin:round;}b,strong{font-weight:600;}
+.script{font-family:'Caveat',cursive;}
+
+.side{position:fixed;top:0;left:0;bottom:0;width:var(--rail);border-right:1px solid var(--border);background:#fff;display:flex;flex-direction:column;z-index:300;transition:transform .34s var(--ease);}
+.side-brand{display:flex;align-items:center;gap:10px;padding:22px 20px 6px;}
+.brand-t{font-family:'Playfair Display',Georgia,serif;font-size:25px;font-weight:600;color:var(--p);letter-spacing:.06em;line-height:1;}
+.brand-pill{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--p);background:var(--surface-alt);border-radius:999px;padding:5px 11px;}
+.side-hi{padding:2px 20px 10px;}.side-hi .script{font-size:19px;color:var(--soul);line-height:1.2;}
+.side-nav{flex:1;overflow-y:auto;padding:4px 14px 22px;}
+.nav-sec{font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--ink);opacity:.85;padding:18px 10px 8px;}.nav-sec:first-child{padding-top:8px;}
+.nitem{display:flex;align-items:center;gap:13px;width:100%;padding:11px 14px;margin-bottom:3px;border-radius:999px;border:none;background:none;font-size:14px;font-weight:400;color:var(--muted);cursor:pointer;text-align:left;transition:.18s;}
+.nitem .nic{display:flex;align-items:center;justify-content:center;width:20px;height:20px;flex-shrink:0;color:var(--faint);transition:.18s;}
+.nitem:hover{background:var(--surface-alt);color:var(--ink);}.nitem:hover .nic{color:var(--p);}
+.nitem.on{background:var(--surface-alt);color:var(--ink);font-weight:500;}.nitem.on .nic{color:var(--p);}
+.side-foot{border-top:1px solid var(--border);padding:14px 18px;}
+.pmodel{border:1px solid var(--haze);background:var(--t-soul);border-radius:12px;padding:11px 13px;}
+.pmodel .k{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);}
+.pmodel .v{font-family:'Playfair Display',serif;font-size:17px;font-weight:600;color:var(--pd);margin-top:3px;line-height:1.15;}
+.pmodel .s{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.45;}
+.scrim{position:fixed;inset:0;background:rgba(45,43,85,.32);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:.3s;z-index:290;}
+body.side-off .side{transform:translateX(-100%);}
+
+.shell{margin-left:var(--rail);transition:margin-left .34s var(--ease);min-height:100vh;}
+body.side-off .shell{margin-left:0;}
+.hdr{position:sticky;top:0;z-index:250;background:rgba(248,249,254,.7);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid rgba(231,229,242,.75);}
+.hdr-in{height:70px;padding:0 26px;display:flex;align-items:center;gap:16px;}
+.burger{width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.2s;}
+.burger:hover{color:var(--p);border-color:var(--haze);background:var(--surface-alt);}
+.hdr-t{font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:600;color:var(--pd);letter-spacing:-.01em;}
+.quick{display:flex;gap:8px;align-items:center;margin-left:auto;}
+.qbtn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer;font-size:12.5px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow-sm);transition:.2s;}
+.qbtn:hover{color:var(--p);border-color:var(--haze);background:var(--surface-alt);transform:translateY(-1px);}
+.qbtn svg{color:var(--faint);}.qbtn:hover svg{color:var(--p);}
+.qbtn.pri{background:var(--p);border-color:var(--p);color:#fff;font-weight:600;box-shadow:0 8px 20px rgba(83,74,183,.24);}
+.qbtn.pri svg{color:#fff;}.qbtn.pri:hover{background:var(--pd);border-color:var(--pd);}
+.me{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--border);border-radius:999px;padding:7px 8px 7px 7px;box-shadow:var(--shadow-sm);}
+.me-av{width:34px;height:34px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;}
+.me-n{font-size:13px;font-weight:600;line-height:1.25;}.me-r{font-size:11.5px;color:var(--muted);}
+.me-role{font-size:10.5px;font-weight:600;color:var(--p);background:var(--surface-alt);border-radius:999px;padding:4px 11px;white-space:nowrap;}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 26px 70px;}
+@media(max-width:1100px){.shell{margin-left:0;}.side{box-shadow:var(--shadow);}body:not(.side-off) .scrim{opacity:1;pointer-events:auto;}}
+@media(max-width:900px){.side{width:min(84vw,var(--rail));}.wrap{padding:18px 14px 90px;}.hdr-in{padding:0 14px;gap:10px;}.me-role,.me-r{display:none;}.qbtn span{display:none;}.qbtn{padding:9px 11px;}.hdr-t{display:none;}}
+
+.ph{margin-bottom:24px;}
+.ph-e{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);font-weight:700;}
+.ph-t{font-family:'Playfair Display',Georgia,serif;font-size:34px;font-weight:500;color:var(--pd);margin-top:9px;line-height:1.14;letter-spacing:-.015em;}
+.ph-t em{font-style:italic;font-weight:500;color:var(--p);}
+.ph-s{font-size:14px;color:var(--muted);line-height:1.7;margin-top:11px;max-width:78ch;}
+@media(max-width:640px){.ph-t{font-size:27px;}}
+
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-sm);padding:22px 24px;margin-bottom:16px;}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap;}
+.card-t{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:600;line-height:1.25;color:var(--pd);letter-spacing:-.01em;}
+.card-s{font-size:12px;color:var(--faint);}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;}
+@media(max-width:1100px){.g5,.g4{grid-template-columns:repeat(2,1fr);}.g2,.g3{grid-template-columns:1fr;}}
+@media(max-width:560px){.g5,.g4,.g3{grid-template-columns:1fr;}}
+.stat{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-sm);padding:18px 18px 16px;background:#fff;transition:transform .22s var(--ease),box-shadow .22s,border-color .22s;}
+.stat.clk{cursor:pointer;font-family:inherit;text-align:left;width:100%;}
+.stat.clk:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--haze);}
+.stat .ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+.stat .v{font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:400;line-height:1;color:var(--pd);}
+.stat .v small{font-family:'Manrope',sans-serif;font-size:15px;font-weight:400;color:var(--pd);}
+.stat .l{font-size:12.5px;font-weight:400;color:var(--muted);margin-top:9px;line-height:1.4;}
+.stat .m{font-size:12px;font-weight:500;margin-top:7px;color:var(--p);}
+.stat .m.good{color:var(--good);}.stat .m.warn{color:var(--warn);}.stat .m.flat{color:var(--faint);}
+.ic-soul{background:var(--t-soul);color:var(--p);}.ic-sage{background:var(--t-sage);color:#5C8C46;}
+.ic-sky{background:var(--t-sky);color:var(--info);}.ic-amber{background:var(--t-amber);color:#A88237;}.ic-rose{background:var(--t-rose);color:var(--alert);}
+
+.tw{overflow-x:auto;margin:0 -24px;padding:0 24px;}
+table{width:100%;border-collapse:collapse;min-width:600px;}
+th{font-size:9.5px;text-transform:uppercase;letter-spacing:.11em;color:#A9A6C4;font-weight:600;text-align:left;padding:0 12px 11px;border-bottom:1px solid var(--line-s);white-space:nowrap;}
+td{padding:13px 12px;border-bottom:1px solid var(--line-s);font-size:13px;vertical-align:middle;}
+tbody tr{transition:.14s;}tbody tr:hover{background:#FAF9FD;}
+tr.tfoot{background:#FAF9FD;font-weight:700;}tr.tfoot td{border-bottom:none;}
+.pname{font-weight:500;font-size:13.5px;}.pdesc{font-size:11.5px;color:var(--faint);margin-top:3px;}
+.num{font-variant-numeric:tabular-nums;text-align:right;}
+.avt{width:32px;height:32px;border-radius:50%;background:var(--surface-alt);color:var(--p);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;}
+.pill.soul{background:var(--t-soul);color:var(--p);}.pill.good{background:var(--good-l);color:var(--good);}
+.pill.info{background:var(--info-l);color:var(--info);}.pill.warn{background:var(--warn-l);color:var(--warn);}
+.pill.alert{background:var(--alert-l);color:var(--alert);}.pill.grey{background:#F1F0F7;color:var(--muted);}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:600;color:var(--p);background:var(--surface-alt);padding:3px 8px;border-radius:7px;}
+.faint{color:var(--faint);}.muted{color:var(--muted);}
+
+.note{background:var(--info-l);border:1px solid rgba(74,121,174,.2);border-radius:12px;padding:14px 16px;font-size:12.5px;color:#3C6FA8;line-height:1.7;display:flex;gap:11px;margin-bottom:16px;}
+.note.sage{background:var(--good-l);border-color:rgba(92,140,70,.3);color:#4E7038;}
+.note.warn{background:var(--warn-l);border-color:rgba(181,128,51,.28);color:#8A6A22;}
+.note svg{flex-shrink:0;margin-top:1px;}
+
+.paycard{position:relative;overflow:hidden;border-radius:20px;color:#fff;padding:24px 26px;background:linear-gradient(135deg,#322B78,#4A42A8 55%,#6E6AC8);box-shadow:0 20px 50px rgba(50,43,120,.32);}
+.paycard .veil{position:absolute;inset:0;background:radial-gradient(130% 120% at 90% -10%,rgba(190,178,234,.34),transparent 46%);}
+.paycard .motif{position:absolute;right:-10px;bottom:-16px;width:150px;opacity:.2;}
+.paycard .k{position:relative;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#C9C6EA;}
+.paycard .big{position:relative;font-family:'Playfair Display',serif;font-size:32px;font-weight:600;margin-top:8px;line-height:1.1;}
+.paycard .sub{position:relative;font-size:13px;color:#D9D6F2;margin-top:8px;line-height:1.6;max-width:560px;}
+.paycard .terms{position:relative;display:flex;gap:26px;margin-top:16px;flex-wrap:wrap;}
+.paycard .terms .tk{font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:#C9C6EA;}
+.paycard .terms b{display:block;color:#fff;font-family:'Playfair Display',serif;font-size:16px;font-weight:500;margin-top:3px;}
+
+.barrow{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.barrow .bl{font-size:13.5px;color:var(--ink);width:200px;flex-shrink:0;}
+.barrow .bv{font-size:13px;font-weight:600;color:var(--pd);width:120px;text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums;}
+.bar{flex:1;height:8px;background:#EEECF6;border-radius:999px;overflow:hidden;}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--p);}
+.bar i.good{background:var(--good);}.bar i.warn{background:var(--warn);}
+
+.chart{width:100%;height:auto;display:block;overflow:visible;}
+.chwrap{position:relative;}
+.chcross{opacity:0;transition:opacity .14s ease;pointer-events:none;}
+.chtip{position:absolute;top:8px;left:0;opacity:0;pointer-events:none;transition:opacity .14s ease,left .1s ease;background:rgba(255,255,255,.97);border:1px solid var(--border);border-radius:12px;padding:11px 13px;box-shadow:var(--shadow);min-width:150px;z-index:5;}
+.chtip-h{font-family:'Playfair Display',Georgia,serif;font-size:16px;font-weight:600;color:var(--pd);margin-bottom:7px;}
+.chtip-r{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-weight:400;padding:2.5px 0;}
+.chtip-r i{width:9px;height:9px;border-radius:3px;flex-shrink:0;}.chtip-r span{flex:1;}.chtip-r b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;}
+.lgd{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted);font-weight:500;}
+.lgd span{display:inline-flex;align-items:center;gap:7px;}.lgd i{width:10px;height:10px;border-radius:3px;}
+.perseg{display:inline-flex;background:var(--surface-alt);border-radius:999px;padding:4px;gap:3px;}
+.perseg button{border:none;background:none;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;transition:.18s;}
+.perseg button.on{background:#fff;color:var(--p);box-shadow:var(--shadow-sm);}
+
+.field{display:flex;flex-direction:column;gap:7px;}
+.fl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);}
+.fi{padding:11px 14px;border:1px solid var(--border);border-radius:12px;background:#fff;outline:none;width:100%;transition:.18s;font-size:14px;}
+.fi:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(83,74,183,.1);}
+.btn{padding:11px 20px;border-radius:12px;border:1px solid var(--border);background:#fff;color:var(--muted);font-weight:500;cursor:pointer;transition:.22s;box-shadow:var(--shadow-sm);font-size:13px;display:inline-flex;gap:8px;align-items:center;}
+.btn:hover{border-color:var(--haze);color:var(--p);background:var(--surface-alt);}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff;font-weight:600;box-shadow:0 8px 20px rgba(83,74,183,.24);}
+.btn.pri:hover{background:var(--pd);border-color:var(--pd);color:#fff;}
+.btn.sm{padding:8px 14px;font-size:12.5px;}
+.empty{padding:34px 20px;text-align:center;color:var(--faint);font-size:13px;line-height:1.7;}
+
+.botnav{display:none;}
+@media(max-width:1100px){
+  .botnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:280;background:rgba(255,255,255,.94);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);border-top:1px solid var(--border);padding:7px 6px calc(7px + env(safe-area-inset-bottom,0px));justify-content:space-around;box-shadow:0 -8px 30px rgba(45,43,85,.06);}
+  .botnav button{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 8px;border-radius:14px;cursor:pointer;color:var(--faint);font-family:inherit;font-size:10px;font-weight:600;flex:1;min-width:0;}
+  .botnav button .bic{width:22px;height:22px;display:flex;align-items:center;justify-content:center;}
+  .botnav button.on{color:var(--p);}
+}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--pd);color:#fff;padding:12px 22px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 12px 34px rgba(60,52,137,.34);z-index:500;opacity:0;transition:.22s;pointer-events:none;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+.hide{display:none!important;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+#main>*{animation:fadeUp .5s ease-out both;}
+#main>*:nth-child(2){animation-delay:.05s;}#main>*:nth-child(3){animation-delay:.1s;}#main>*:nth-child(4){animation-delay:.15s;}#main>*:nth-child(n+5){animation-delay:.2s;}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+<aside class="side" id="side">
+  <div class="side-brand">
+    <svg width="30" height="30" viewBox="0 0 260 260" aria-hidden="true"><circle cx="178" cy="42" r="20" fill="#6A6EDC"/><path d="M172 74C132 106 130 144 156 178c22 28 18 54-14 72 56-12 78-60 52-102-24-38-34-52-22-74Z" fill="#6A6EDC"/><circle cx="98" cy="106" r="13" fill="#C3C7F5"/><path d="M96 126c-26 20-30 50-8 74 14 16 12 34-8 46 38-10 52-44 34-70-14-20-22-34-18-50Z" fill="#C3C7F5"/></svg>
+    <div class="brand-t">HAWWA</div><span class="brand-pill">Partner</span>
+  </div>
+  <div class="side-hi"><div class="script" id="sideHi">Welcome</div></div>
+  <nav class="side-nav" id="sidenav"></nav>
+  <div class="side-foot"><div class="pmodel" id="pmodelFoot"></div></div>
+</aside>
+<div class="scrim" id="scrim" onclick="toggleSide()"></div>
+
+<div class="shell">
+  <header class="hdr"><div class="hdr-in">
+    <button class="burger" onclick="toggleSide()" aria-label="Menu"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="hdr-t" id="hdrTitle">Dashboard</div>
+    <div class="quick">
+      <select class="qbtn" id="partnerSwitch" style="padding-right:30px" onchange="switchPartner(this.value)"></select>
+      <button class="qbtn pri" data-act="statement"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3.6v11M7.6 10.4 12 14.8l4.4-4.4M4.4 20.4h15.2"/></svg><span>Statement</span></button>
+    </div>
+    <div class="me"><div class="me-av" id="meAv">EM</div>
+      <div><div class="me-n" id="meName">Partner</div><div class="me-r" id="meCat">—</div></div>
+      <span class="me-role" id="meStatus">Active</span></div>
+  </div></header>
+  <div class="wrap"><main id="main"></main></div>
+</div>
+<nav class="botnav" id="botnav"></nav>
+<div class="toast" id="toast"></div>
+
+<script>const BRAND={"ginkgo": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><path d='M60 12C40 30 30 54 40 78c4 10 3 20-6 28 34-8 52-40 34-70-10-16-14-30-8-24Z' fill='%23FFFFFF' opacity='0.9'/></svg>", "sprig": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><path d='M60 12C40 30 30 54 40 78c4 10 3 20-6 28 34-8 52-40 34-70-10-16-14-30-8-24Z' fill='%23FFFFFF' opacity='0.9'/></svg>", "swirl": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><path d='M60 12C40 30 30 54 40 78c4 10 3 20-6 28 34-8 52-40 34-70-10-16-14-30-8-24Z' fill='%23FFFFFF' opacity='0.9'/></svg>", "leaf": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><path d='M60 12C40 30 30 54 40 78c4 10 3 20-6 28 34-8 52-40 34-70-10-16-14-30-8-24Z' fill='%23FFFFFF' opacity='0.9'/></svg>", "butterfly": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><path d='M60 12C40 30 30 54 40 78c4 10 3 20-6 28 34-8 52-40 34-70-10-16-14-30-8-24Z' fill='%23FFFFFF' opacity='0.9'/></svg>"};</script>
+<script>
+const IC={spark:'<path d="M12 3.4l1.9 4.9 4.9 1.9-4.9 1.9L12 17l-1.9-4.9L5.2 10.2l4.9-1.9Z"/>',
+ pct:'<circle cx="8" cy="8" r="2.4"/><circle cx="16" cy="16" r="2.4"/><path d="M6 18 18 6"/>',
+ coins:'<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
+ layers:'<path d="M12 3.6 21 8l-9 4.4L3 8Z"/><path d="M3 12l9 4.4L21 12"/><path d="M3 16l9 4.4L21 16"/>',
+ tag:'<path d="M20.4 12.6 12.6 20.4a2 2 0 0 1-2.8 0l-6.2-6.2a2 2 0 0 1-.6-1.4V4.8A1.8 1.8 0 0 1 4.8 3h7.9a2 2 0 0 1 1.4.6l6.3 6.2a2 2 0 0 1 0 2.8Z"/><circle cx="8.2" cy="8.2" r="1.4"/>',
+ network:'<circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M12 7.4v4M10 13l-3.4 3M14 13l3.4 3"/>',
+ send:'<path d="M21 3 11 13"/><path d="M21 3 14.6 21l-3.6-8-8-3.6Z"/>',
+ heartHands:'<path d="M12 20.4c-4-2.6-6.8-5.4-6.8-8.6a3.4 3.4 0 0 1 6.8-1.3 3.4 3.4 0 0 1 6.8 1.3c0 3.2-2.8 6-6.8 8.6Z"/>',
+ book:'<path d="M12 6.4c-1.8-1.4-4-1.8-6.4-1.4v11.6c2.4-.4 4.6 0 6.4 1.4 1.8-1.4 4-1.8 6.4-1.4V5c-2.4-.4-4.6 0-6.4 1.4Z"/><path d="M12 6.4v11.6"/>',
+ badge:'<circle cx="12" cy="10" r="6"/><path d="m8.4 15-1.4 5 5-2.6 5 2.6-1.4-5"/><path d="m9.6 10 1.6 1.6 3.2-3.4"/>',
+ copy:'<rect x="8.6" y="8.6" width="11" height="11" rx="2.4"/><path d="M15.4 8.6V6a2.4 2.4 0 0 0-2.4-2.4H6.6A2.4 2.4 0 0 0 4.2 6v6.4a2.4 2.4 0 0 0 2.4 2.4h2"/>',
+ chat:'<path d="M20.4 12.4a7.6 7.6 0 0 1-11.2 6.7L4 20.4l1.3-5.2A7.6 7.6 0 1 1 20.4 12.4Z"/>',
+ check:'<path d="m5 12.6 4.4 4.4L19 7.4"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>',
+ user:'<circle cx="12" cy="8" r="3.4"/><path d="M5.6 20.4a6.4 6.4 0 0 1 12.8 0"/>',
+ wallet:'<rect x="3.4" y="6" width="17.2" height="13" rx="3"/><path d="M15 12.5h2.6"/><path d="M3.4 10h17.2"/>',
+ gift:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M4 13h16M12 9v11"/><path d="M12 9C10.5 5.5 6.5 6 6.5 8.4S10 9 12 9ZM12 9c1.5-3.5 5.5-3 5.5-.6S14 9 12 9Z"/>',
+ grid:'<rect x="3.6" y="3.6" width="7" height="7" rx="2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2"/>',
+ users:'<circle cx="9" cy="8" r="3.1"/><path d="M3.4 19c.5-3 2.8-4.6 5.6-4.6S14.1 16 14.6 19"/><path d="M16.2 6.2a3 3 0 0 1 0 5.6"/><path d="M17.6 14.6c2 .6 3.2 2.1 3.5 4.4"/>',
+ funnel:'<path d="M3.4 5.4h17.2l-6.6 7.8v5.2l-4 2v-7.2Z"/>',
+ trend:'<path d="M3.4 16.8 9 11.2l3.6 3.6 7.4-7.4"/><path d="M15.4 7.4H20v4.6"/>',
+ clock:'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 1.8"/>',
+ doc:'<path d="M6.4 3.6h7l4.2 4.2v12.6a1.6 1.6 0 0 1-1.6 1.6H6.4a1.6 1.6 0 0 1-1.6-1.6V5.2a1.6 1.6 0 0 1 1.6-1.6Z"/><path d="M13 3.6v4.4h4.4M8.4 13h7.2M8.4 16.6h7.2"/>',
+ building:'<rect x="4.4" y="3.6" width="15.2" height="16.8" rx="2"/><path d="M8 7h3M13 7h3M8 11h3M13 11h3M8 15h3M13 15h3M4.4 20.4h15.2"/>',
+ receipt:'<path d="M6 3.6h12v16.8l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4Z"/><path d="M9 8h6M9 11.4h6"/>',
+ target:'<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r=".8" fill="currentColor" stroke="none"/>',
+ shield:'<path d="M12 3.4 19 6v5.4c0 4.6-3 7.8-7 9.2-4-1.4-7-4.6-7-9.2V6Z"/><path d="m9 12 2 2 4-4"/>',
+ download:'<path d="M12 3.6v11M7.6 10.4 12 14.8l4.4-4.4M4.4 20.4h15.2"/>'}
+const ico=(p,s)=>`<svg width="${s||18}" height="${s||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC[p]||''}</svg>`;
+
+/* ═══════ partner directory (mirrors the CRM affiliate/partner records) ═══════
+   Four distinct payment models are represented:
+   - Commission %        (Elite Medical 8%, Doha Doula 10%)
+   - Flat per conversion  (client-referral wallet credit QAR 200)
+   - Rent / retainer      (Sidra — QAR 6,000/month space rental)
+   - Non-monetary         (Al Ahli — print-only card)  */
+const MONTHS=['Mar','Apr','May','Jun','Jul','Aug'];
+const PARTNERS={
+ 'EM':{name:'Elite Medical Clinic',cat:'OB-GYN clinic',contact:'Dr. Reem Al-Ansari',status:'Active',since:'2026-06-01',
+   pay:{kind:'Commission',amount:8,unit:'%',per:'sale',billing:'Net 30 from verified plan value',tier:'Preferred'},
+   iban:'QA58 DOHB 0000 1234 5678',tgtLeads:48,tgtRev:320000,
+   trend:{leads:[0,3,5,7,8,6],revenue:[0,26000,41000,58000,66000,49000]},
+   referrals:[
+     {name:'Noor Al-Emadi',date:'2026-07-30',value:16400,stage:5,verified:1,paid:'PO-1'},
+     {name:'Sara Hameed',date:'2026-06-22',value:12800,stage:5,verified:1,paid:'PO-1'},
+     {name:'Noof Al-Hajri',date:'2026-07-11',value:14200,stage:5,verified:1,paid:'PO-1'},
+     {name:'Wadha Al-Sulaiti',date:'2026-08-04',value:9600,stage:4,verified:1,paid:''},
+     {name:'Fatma Al-Kubaisi',date:'2026-08-09',value:8000,stage:3,verified:0,paid:''},
+     {name:'Maryam Saleh',date:'2026-08-06',value:13600,stage:2,verified:0,paid:''}],
+   payouts:[{id:'PO-1',period:'July 2026',amount:3472,status:'Paid',paid:'2026-08-05',ref:'TRF-88421'}]},
+ 'DD':{name:'Doha Doula Collective',cat:'Birth support',contact:'Amal Kassem',status:'Active',since:'2026-07-12',
+   pay:{kind:'Commission',amount:10,unit:'%',per:'sale',billing:'Net 30 from verified plan value',tier:'Preferred'},
+   iban:'QA33 QNBA 0000 9988 7766',tgtLeads:24,tgtRev:160000,
+   trend:{leads:[0,0,2,3,4,3],revenue:[0,0,11400,10600,24600,13200]},
+   referrals:[
+     {name:'Hessa Al-Marri',date:'2026-07-19',value:11400,stage:5,verified:1,paid:''},
+     {name:'Rana Al-Sada',date:'2026-08-02',value:10600,stage:4,verified:1,paid:''},
+     {name:'Latifa Noor',date:'2026-08-14',value:13200,stage:3,verified:0,paid:''}],
+   payouts:[]},
+ 'SN':{name:'Sidra Medicine',cat:'Tertiary maternity',contact:'Partnerships Office',status:'Active',since:'2026-04-01',
+   pay:{kind:'Rent',amount:6000,unit:'QAR',per:'month',billing:'Monthly invoice, Net 15 — space rental',tier:'Strategic'},
+   iban:'QA11 SIDR 0000 5566 7788',tgtLeads:120,tgtRev:900000,
+   trend:{leads:[14,18,22,26,29,24],revenue:[92000,118000,146000,178000,201000,164000]},
+   referrals:[],
+   rent:[{id:'RN-01',month:'May 2026',amount:6000,status:'Paid',paid:'2026-05-16',ref:'INV-5012'},
+         {id:'RN-02',month:'June 2026',amount:6000,status:'Paid',paid:'2026-06-15',ref:'INV-5089'},
+         {id:'RN-03',month:'July 2026',amount:6000,status:'Paid',paid:'2026-07-16',ref:'INV-5140'},
+         {id:'RN-04',month:'Aug 2026',amount:6000,status:'Invoiced',paid:'',ref:'INV-5201'}]},
+ 'CR':{name:'Mariam Al-Kuwari',cat:'Client referrer',contact:'Existing client',status:'Active',since:'2026-06-28',
+   pay:{kind:'Flat',amount:200,unit:'QAR',per:'conversion',billing:'Wallet credit on verified conversion',tier:'Client referral'},
+   iban:'Wallet credit',tgtLeads:0,tgtRev:0,
+   trend:{leads:[0,0,1,1,2,1],revenue:[0,0,12200,10600,22800,11400]},
+   referrals:[
+     {name:'Amna Yousef',date:'2026-06-30',value:10600,stage:5,verified:1,paid:'PO-2'},
+     {name:'Latifa Al-Kaabi',date:'2026-06-11',value:12200,stage:5,verified:1,paid:'PO-2'},
+     {name:'Shaikha Al-Naimi',date:'2026-08-02',value:11400,stage:4,verified:1,paid:''},
+     {name:'Dana Al-Thani',date:'2026-08-11',value:9800,stage:3,verified:0,paid:''}],
+   payouts:[{id:'PO-2',period:'July 2026',amount:400,status:'Paid',paid:'2026-08-03',ref:'WAL-2210'}]},
+ 'AA':{name:'Al Ahli Hospital',cat:'Private maternity',contact:'Marketing Office',status:'Active',since:'2026-05-01',
+   pay:{kind:'Nonmonetary',amount:0,unit:'',per:'',billing:'Print-only referral card — no monetary term',tier:'Standard'},
+   iban:'—',tgtLeads:60,tgtRev:420000,
+   trend:{leads:[3,6,8,9,11,9],revenue:[18000,42000,66000,78000,96000,74000]},
+   referrals:[],payouts:[]}
+};
+const STAGES=['Referred','Consultation','Attended','Plan proposed','Plan booked','Delivered & verified'];
+
+let PK='EM';
+const P=()=>PARTNERS[PK];
+const RATE_HINT={Commission:'of verified plan value',Flat:'per verified conversion',Rent:'monthly retainer',Nonmonetary:'non-monetary partnership'};
+
+const $=id=>document.getElementById(id);
+const qar=n=>'QAR '+Math.round(n).toLocaleString('en-US');
+const qark=n=>Math.abs(n)>=1000?'QAR '+(n/1000).toFixed(Math.abs(n)>=10000?0:1)+'k':qar(n);
+const fmt=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'—';
+const fmtS=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short'}):'—';
+const initials=s=>s.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+function toast(m){const t=$('toast');t.innerHTML=m;t.classList.add('on');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('on'),2200);}
+function copy(txt,msg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>toast(msg),()=>toast(txt));}else toast(txt);}
+
+function earnOf(p,r){const k=p.pay.kind;if(k==='Commission')return r.value*p.pay.amount/100;if(k==='Flat')return p.pay.amount;return 0;}
+function payLabel(p){const k=p.pay.kind;if(k==='Commission')return p.pay.amount+'% '+RATE_HINT.Commission;if(k==='Flat')return qar(p.pay.amount)+' '+RATE_HINT.Flat;if(k==='Rent')return qar(p.pay.amount)+' / month';return 'Non-monetary';}
+function payShort(p){const k=p.pay.kind;if(k==='Commission')return p.pay.amount+'% commission';if(k==='Flat')return qar(p.pay.amount)+' flat';if(k==='Rent')return qar(p.pay.amount)+'/mo rent';return 'Print / benefit';}
+function stats(p){
+  const refs=p.referrals||[];const booked=refs.filter(r=>r.stage>=4);
+  const leads=refs.length, revenue=booked.reduce((s,r)=>s+r.value,0);
+  const verified=refs.filter(r=>r.verified);
+  let earned=0,paid=0,pending=0,held=0;
+  if(p.pay.kind==='Commission'||p.pay.kind==='Flat'){
+    earned=verified.reduce((s,r)=>s+earnOf(p,r),0);
+    paid=verified.filter(r=>r.paid).reduce((s,r)=>s+earnOf(p,r),0);
+    pending=verified.filter(r=>!r.paid).reduce((s,r)=>s+earnOf(p,r),0);
+    held=refs.filter(r=>r.stage>=4&&!r.verified).reduce((s,r)=>s+earnOf(p,r),0);
+  } else if(p.pay.kind==='Rent'){
+    const rp=p.rent||[];earned=rp.reduce((s,x)=>s+x.amount,0);
+    paid=rp.filter(x=>x.status==='Paid').reduce((s,x)=>s+x.amount,0);
+    pending=rp.filter(x=>x.status!=='Paid').reduce((s,x)=>s+x.amount,0);
+  }
+  const totalTrendRev=(p.trend.revenue||[]).reduce((a,b)=>a+b,0);
+  const totalTrendLeads=(p.trend.leads||[]).reduce((a,b)=>a+b,0);
+  return {leads,booked:booked.length,revenue:revenue||totalTrendRev,trendLeads:totalTrendLeads,
+    verified:verified.length,earned,paid,pending,held,
+    conv:leads?Math.round(booked.length/leads*100):0};
+}
+
+const CHART={};const CH_COL=['#534AB7','#8AAE72'];
+const cesc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let TREND_PERIOD='6m';
+function periodData(p){const t=p.trend;
+  if(TREND_PERIOD==='3m')return {labels:MONTHS.slice(-3),leads:t.leads.slice(-3),revenue:t.revenue.slice(-3)};
+  return {labels:MONTHS,leads:t.leads,revenue:t.revenue};}
+function lineChart(id,series,labels,names,money){
+  const W=560,H=210,pl=38,pr=14,pt=16,pb=30;const all=series.flatMap(s=>s.data);const mx=Math.max(...all,4);
+  const n=labels.length,step=(W-pl-pr)/Math.max(n-1,1);const X=i=>pl+i*step,Y=v=>H-pb-(v/mx)*(H-pb-pt);
+  CHART[id]={s:series,l:labels,col:CH_COL,names,W,pl,pr,Y,money};
+  const grid=[0,.5,1].map(f=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(mx*f).toFixed(1)}" y2="${Y(mx*f).toFixed(1)}" stroke="#E7E5F2" stroke-width="1" stroke-dasharray="${f?'3 4':'0'}"/><text x="${pl-8}" y="${(Y(mx*f)+3.5).toFixed(1)}" font-size="9" fill="#9C9AB4" text-anchor="end" font-family="Manrope">${money?(mx*f>=1000?Math.round(mx*f/1000)+'k':Math.round(mx*f)):Math.round(mx*f)}</text>`).join('');
+  const path=d=>{const p=d.map((v,i)=>[X(i),Y(v)]);let t='M'+p[0][0].toFixed(1)+','+p[0][1].toFixed(1);for(let i=0;i<p.length-1;i++){const b=p[i],q=p[i+1];t+=' C'+((b[0]+q[0])/2).toFixed(1)+','+b[1].toFixed(1)+' '+((b[0]+q[0])/2).toFixed(1)+','+q[1].toFixed(1)+' '+q[0].toFixed(1)+','+q[1].toFixed(1);}return t;};
+  const svg=`<svg viewBox="0 0 ${W} ${H}" class="chart" preserveAspectRatio="none" onmousemove="chMove('${id}',event)" onmouseleave="chOut('${id}')" ontouchmove="chTouch('${id}',event)" ontouchend="chOut('${id}')">${grid}
+    <g id="c${id}" class="chcross"><line x1="${pl}" x2="${pl}" y1="${pt-4}" y2="${H-pb}" stroke="#BEB2EA" stroke-width="1.4" stroke-dasharray="3 3"/>${series.map((s,si)=>`<circle r="4.4" fill="#fff" stroke="${CH_COL[si]}" stroke-width="2"/>`).join('')}</g>
+    ${series.map((s,si)=>`<path d="${path(s.data)}" fill="none" stroke="${CH_COL[si]}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('')}
+    ${series.map((s,si)=>s.data.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="2.6" fill="#fff" stroke="${CH_COL[si]}" stroke-width="1.6"/>`).join('')).join('')}
+    ${labels.map((l,i)=>`<text x="${X(i).toFixed(1)}" y="${H-9}" font-size="10" fill="#9C9AB4" text-anchor="middle" font-family="Manrope">${l}</text>`).join('')}</svg>`;
+  const lgd=`<div class="lgd">${series.map((s,i)=>`<span><i style="background:${CH_COL[i]}"></i>${names[i]}</span>`).join('')}</div>`;
+  return `<div class="chwrap">${svg}<div class="chtip" id="t${id}"></div></div>${lgd}`;
+}
+function chShow(id,i){const c=CHART[id];if(!c)return;const step=(c.W-c.pl-c.pr)/Math.max(c.l.length-1,1),X=c.pl+i*step;
+  const g=$('c'+id),tip=$('t'+id);if(!g||!tip)return;g.style.opacity='1';
+  const ln=g.querySelector('line');if(ln){ln.setAttribute('x1',X);ln.setAttribute('x2',X);}
+  g.querySelectorAll('circle').forEach((el,k)=>{el.setAttribute('cx',X);el.setAttribute('cy',c.Y(c.s[k].data[i]));});
+  tip.innerHTML='<div class="chtip-h">'+cesc(c.l[i])+'</div>'+c.s.map((se,k)=>'<div class="chtip-r"><i style="background:'+c.col[k]+'"></i><span>'+cesc(c.names[k])+'</span><b>'+(c.money&&k===1?qar(se.data[i]):se.data[i])+'</b></div>').join('');
+  tip.style.opacity='1';const ww=tip.parentNode.getBoundingClientRect().width||560,tw=tip.offsetWidth||150;let left=(X/c.W)*ww+14;if(left+tw>ww)left=(X/c.W)*ww-tw-14;tip.style.left=Math.max(4,left)+'px';}
+function chIdx(c,cx,r){const vx=(cx-r.left)/r.width*c.W;const step=(c.W-c.pl-c.pr)/Math.max(c.l.length-1,1);return Math.max(0,Math.min(c.l.length-1,Math.round((vx-c.pl)/step)));}
+function chMove(id,e){const c=CHART[id];if(!c)return;const r=e.currentTarget.getBoundingClientRect();if(r.width)chShow(id,chIdx(c,e.clientX,r));}
+function chTouch(id,e){const c=CHART[id];if(!c||!e.touches[0])return;chShow(id,chIdx(c,e.touches[0].clientX,e.currentTarget.getBoundingClientRect()));}
+function chOut(id){const g=$('c'+id),tip=$('t'+id);if(g)g.style.opacity='0';if(tip)tip.style.opacity='0';}
+function trendChart(){const p=P(),d=periodData(p);
+  return `<div class="card"><div class="card-h"><div class="card-t">Leads &amp; revenue through you</div>
+    <div class="perseg" id="perseg">${[['3m','3M'],['6m','6M']].map(([k,l])=>`<button class="${k===TREND_PERIOD?'on':''}" onclick="setPeriod('${k}')">${l}</button>`).join('')}</div></div>
+    <div id="trendHost">${lineChart('trend',[{data:d.leads},{data:d.revenue}],d.labels,['Leads referred','Revenue generated'],true)}</div></div>`;}
+function setPeriod(k){TREND_PERIOD=k;const host=$('trendHost');if(host){const d=periodData(P());host.innerHTML=lineChart('trend',[{data:d.leads},{data:d.revenue}],d.labels,['Leads referred','Revenue generated'],true);}document.querySelectorAll('#perseg button').forEach(b=>b.classList.toggle('on',b.textContent==={'3m':'3M','6m':'6M'}[k]));}
+
+function navFor(p){
+  const money=(p.pay.kind==='Commission'||p.pay.kind==='Flat');
+  const earnLabel=money?'Earnings':(p.pay.kind==='Rent'?'Rent & invoices':'Partnership value');
+  const items=[['home','Overview','grid'],['leads','Leads through me','users'],['revenue','Revenue & bookings','trend']];
+  if(money){items.push(['earnings','Earnings','coins']);items.push(['payouts','Payouts','wallet']);}
+  else if(p.pay.kind==='Rent'){items.push(['rent',earnLabel,'building']);}
+  else {items.push(['value',earnLabel,'shield']);}
+  return [['Overview',items.slice(0,3)],['Money',items.slice(3)],['Account',[['agreement','Agreement & terms','doc'],['profile','My profile','user']]]];
+}
+let NAV=[];let CUR='home';
+function buildNav(){NAV=navFor(P());
+  $('sidenav').innerHTML=NAV.map(g=>g[1].length?`<div class="nav-sec">${g[0]}</div>`+g[1].map(([k,l,ic])=>`<button class="nitem${k===CUR?' on':''}" data-k="${k}" onclick="nav('${k}')"><span class="nic">${ico(ic,19)}</span><span>${l}</span></button>`).join(''):'').join('');
+  buildBotNav();}
+const BOT_KEYS={Commission:['home','leads','revenue','earnings'],Flat:['home','leads','revenue','earnings'],Rent:['home','leads','revenue','rent'],Nonmonetary:['home','leads','revenue','value']};
+function buildBotNav(){const keys=BOT_KEYS[P().pay.kind]||['home','leads','revenue'];const all=NAV.flatMap(g=>g[1]);
+  $('botnav').innerHTML=keys.map(k=>{const it=all.find(x=>x[0]===k);if(!it)return '';return `<button class="${k===CUR?'on':''}" data-bk="${k}" onclick="nav('${k}')"><span class="bic">${ico(it[2],21)}</span><span>${it[1].split(' ')[0]}</span></button>`;}).join('')+`<button data-bk="more" onclick="document.body.classList.remove('side-off')"><span class="bic">${ico('grid',21)}</span><span>More</span></button>`;}
+const TITLES={home:'Overview',leads:'Leads through me',revenue:'Revenue & bookings',earnings:'Earnings',payouts:'Payouts',rent:'Rent & invoices',value:'Partnership value',agreement:'Agreement & terms',profile:'My profile'};
+function nav(k){CUR=k;document.querySelectorAll('.nitem').forEach(x=>x.classList.toggle('on',x.dataset.k===k));document.querySelectorAll('.botnav button').forEach(x=>x.classList.toggle('on',x.dataset.bk===k));
+  $('hdrTitle').textContent=TITLES[k]||'';$('main').innerHTML=(SCREENS[k]||SCREENS.home)();window.scrollTo({top:0,behavior:'instant'});countUp();if(window.innerWidth<1100)document.body.classList.add('side-off');}
+function ph(e,t,em,s){return `<div class="ph"><div class="ph-e">${e}</div><div class="ph-t">${t} <em>${em}</em></div><div class="ph-s">${s}</div></div>`;}
+
+function payBanner(){const p=P(),k=p.pay.kind;
+  const big=k==='Commission'?p.pay.amount+'%':k==='Flat'?qar(p.pay.amount):k==='Rent'?qar(p.pay.amount)+' / mo':'Partnership';
+  const sub=k==='Commission'?'You earn '+p.pay.amount+'% of every verified plan value a mother books through you.'
+    :k==='Flat'?'You earn a flat '+qar(p.pay.amount)+' for every verified conversion you refer.'
+    :k==='Rent'?'HAWWA pays you a fixed monthly retainer for the on-site space, regardless of volume.'
+    :'A non-monetary partnership — you help mothers find HAWWA through your referral materials.';
+  return `<div class="paycard"><div class="veil"></div><img class="motif" src="${BRAND.ginkgo}" alt="">
+    <div class="k">Your payment model &middot; ${p.pay.tier}</div>
+    <div class="big">${big}</div>
+    <div class="sub">${sub}</div>
+    <div class="terms">
+      <div><div class="tk">Basis</div><b>${p.pay.kind==='Nonmonetary'?'Non-monetary':p.pay.kind}${p.pay.per?' / '+p.pay.per:''}</b></div>
+      <div><div class="tk">Billing</div><b>${p.pay.billing}</b></div>
+      <div><div class="tk">Partner since</div><b>${fmt(p.since)}</b></div>
+    </div></div>`;}
+
+const SCREENS={};
+SCREENS.home=()=>{const p=P(),s=stats(p);const money=(p.pay.kind==='Commission'||p.pay.kind==='Flat');
+  const earnStat=money?`<button class="stat clk" onclick="nav('earnings')"><div class="ico ic-amber">${ico('coins',19)}</div><div class="v">${qark(s.earned)}</div><div class="l">You&rsquo;ve earned</div><div class="m flat">${payShort(p)} →</div></button>`
+    :p.pay.kind==='Rent'?`<button class="stat clk" onclick="nav('rent')"><div class="ico ic-amber">${ico('building',19)}</div><div class="v">${qark(s.earned)}</div><div class="l">Retainer to date</div><div class="m flat">${qar(p.pay.amount)}/mo →</div></button>`
+    :`<button class="stat clk" onclick="nav('value')"><div class="ico ic-sage">${ico('shield',19)}</div><div class="v">${qark(s.revenue)}</div><div class="l">Revenue you influenced</div><div class="m flat">non-monetary →</div></button>`;
+  return ph('Welcome back',p.name.split(' ')[0]||'Partner','&mdash; your impact',`Everything mothers have found through ${p.name}, the revenue it created for HAWWA, and how your partnership is rewarded.`)
+  +payBanner()
+  +`<div class="g4" style="margin-top:16px">
+    <button class="stat clk" onclick="nav('leads')"><div class="ico ic-soul">${ico('users',19)}</div><div class="v">${s.trendLeads}</div><div class="l">Leads through you</div><div class="m flat">all time →</div></button>
+    <button class="stat clk" onclick="nav('revenue')"><div class="ico ic-sage">${ico('gift',19)}</div><div class="v">${s.booked||p.referrals.filter(r=>r.stage>=4).length}</div><div class="l">Plans booked</div><div class="m good">${s.conv}% conversion →</div></button>
+    <button class="stat clk" onclick="nav('revenue')"><div class="ico ic-sky">${ico('trend',19)}</div><div class="v">${qark(s.revenue)}</div><div class="l">Revenue generated</div><div class="m flat">for HAWWA →</div></button>
+    ${earnStat}
+  </div>
+  <div class="g2" style="margin-top:16px">${trendChart()}
+    <div class="card"><div class="card-h"><div class="card-t">Progress to your targets</div><div class="card-s">This partnership period</div></div>
+      ${p.tgtLeads?`<div class="barrow"><div class="bl">Leads · ${s.trendLeads} of ${p.tgtLeads}</div><div class="bar"><i style="width:${Math.min(100,s.trendLeads/p.tgtLeads*100)}%"></i></div><div class="bv">${Math.round(s.trendLeads/p.tgtLeads*100)}%</div></div>`:''}
+      ${p.tgtRev?`<div class="barrow"><div class="bl">Revenue · ${qark(s.revenue)}</div><div class="bar"><i class="good" style="width:${Math.min(100,s.revenue/p.tgtRev*100)}%"></i></div><div class="bv">${Math.round(s.revenue/p.tgtRev*100)}%</div></div>`:''}
+      ${!p.tgtLeads&&!p.tgtRev?`<div class="empty">No volume targets on this agreement — your reward is a fixed ${payShort(p)}.</div>`:''}
+      <div class="note" style="margin:16px 0 0">${ico('info',16)}<div>${money?'Commission is <b>earned</b> when a plan is booked and <b>verified</b>, and <b>paid</b> after the mother&rsquo;s service is delivered.':p.pay.kind==='Rent'?'Your retainer is invoiced monthly and settled Net 15, independent of referral volume.':'This is a non-monetary partnership; the figures show the value you help create.'}</div></div>
+    </div></div>`;
+};
+
+SCREENS.leads=()=>{const p=P();const refs=p.referrals||[];
+  return ph('Leads through me','Every mother','you introduced',`Mothers who came to HAWWA through ${p.name}. Each moves from a first enquiry to a booked, delivered plan.`)
+  +`<div class="g3" style="margin-bottom:16px">
+    <div class="stat"><div class="ico ic-soul">${ico('users',19)}</div><div class="v">${stats(p).trendLeads}</div><div class="l">Total leads</div></div>
+    <div class="stat"><div class="ico ic-sage">${ico('gift',19)}</div><div class="v">${refs.filter(r=>r.stage>=4).length}</div><div class="l">Booked a plan</div></div>
+    <div class="stat"><div class="ico ic-amber">${ico('trend',19)}</div><div class="v">${stats(p).conv}<small>%</small></div><div class="l">Conversion</div></div></div>`
+  +(refs.length?`<div class="card"><div class="card-h"><div class="card-t">Your referred mothers</div><div class="card-s">${refs.length} named leads</div></div>
+    <div class="tw"><table><thead><tr><th>Mother</th><th>Stage</th><th class="num">Plan value</th><th>Referred</th><th>Verification</th></tr></thead>
+    <tbody>${refs.slice().sort((a,b)=>b.stage-a.stage).map(r=>`<tr><td><div style="display:flex;align-items:center;gap:11px"><div class="avt">${initials(r.name)}</div><div class="pname">${r.name}</div></div></td><td><span class="pill soul">${STAGES[r.stage]}</span></td><td class="num">${r.value?qar(r.value):'—'}</td><td class="faint">${fmtS(r.date)}</td><td>${r.stage>=4?(r.verified?'<span class="pill good">Verified</span>':'<span class="pill warn">Pending BR-12</span>'):'<span class="pill grey">—</span>'}</td></tr>`).join('')}</tbody></table></div></div>`
+    :`<div class="card"><div class="empty"><b>Aggregate reporting</b>For this partnership, individual mothers aren&rsquo;t itemised — the trend above shows total leads and revenue you generate each month.</div></div>`)
+  +`<div class="note">${ico('shield',16)}<div>To protect each mother&rsquo;s privacy, only leads who came through your code or agreement are shown, and only the details you need to see.</div></div>`;
+};
+
+SCREENS.revenue=()=>{const p=P(),s=stats(p),d=periodData(p);
+  const booked=(p.referrals||[]).filter(r=>r.stage>=4);
+  return ph('Revenue & bookings','What your referrals','are worth',`The plans mothers booked through ${p.name}, and the revenue they generate for HAWWA.`)
+  +`<div class="g3" style="margin-bottom:16px">
+    <div class="stat"><div class="ico ic-sky">${ico('trend',19)}</div><div class="v">${qark(s.revenue)}</div><div class="l">Revenue generated</div></div>
+    <div class="stat"><div class="ico ic-sage">${ico('gift',19)}</div><div class="v">${s.booked||booked.length}</div><div class="l">Plans booked</div></div>
+    <div class="stat"><div class="ico ic-amber">${ico('receipt',19)}</div><div class="v">${qark(booked.length?s.revenue/Math.max(booked.length,1):(d.revenue[d.revenue.length-1]||0))}</div><div class="l">Avg. plan value</div></div></div>`
+  +trendChart()
+  +(booked.length?`<div class="card"><div class="card-h"><div class="card-t">Booked plans</div><div class="card-s">${booked.length} plans</div></div>
+    <div class="tw"><table><thead><tr><th>Mother</th><th>Booked</th><th class="num">Plan value</th>${(p.pay.kind==='Commission'||p.pay.kind==='Flat')?'<th class="num">Your reward</th>':''}<th>Status</th></tr></thead>
+    <tbody>${booked.map(r=>`<tr><td class="pname">${r.name}</td><td class="faint">${fmtS(r.date)}</td><td class="num">${qar(r.value)}</td>${(p.pay.kind==='Commission'||p.pay.kind==='Flat')?`<td class="num"><b>${qar(earnOf(p,r))}</b></td>`:''}<td>${r.verified?'<span class="pill good">Verified</span>':'<span class="pill warn">Pending</span>'}</td></tr>`).join('')}
+    <tr class="tfoot"><td>Total</td><td></td><td class="num">${qar(s.revenue)}</td>${(p.pay.kind==='Commission'||p.pay.kind==='Flat')?`<td class="num">${qar(s.earned)}</td>`:''}<td></td></tr></tbody></table></div></div>`:'');
+};
+
+SCREENS.earnings=()=>{const p=P(),s=stats(p);const verified=(p.referrals||[]).filter(r=>r.verified&&r.stage>=4);
+  return ph('Earnings','What you&rsquo;ve','earned',`Your reward is ${payLabel(p)}. Here is every earning, and where it is in the payout cycle.`)
+  +`<div class="g4" style="margin-bottom:16px">
+    <div class="stat"><div class="ico ic-amber">${ico('coins',19)}</div><div class="v">${qark(s.earned)}</div><div class="l">Total earned</div><div class="m flat">${payShort(p)}</div></div>
+    <div class="stat"><div class="ico ic-sage">${ico('check',19)}</div><div class="v">${qark(s.paid)}</div><div class="l">Paid to you</div></div>
+    <div class="stat"><div class="ico ic-sky">${ico('clock',19)}</div><div class="v">${qark(s.pending)}</div><div class="l">Verified, awaiting payout</div></div>
+    <div class="stat"><div class="ico ic-rose">${ico('shield',19)}</div><div class="v">${qark(s.held)}</div><div class="l">Held pending verification</div><div class="m ${s.held?'warn':'flat'}">${s.held?'BR-12 gate':'nothing held'}</div></div></div>
+  <div class="note">${ico('info',16)}<div><b>How your ${p.pay.kind==='Flat'?'flat fee':'commission'} works.</b> ${p.pay.kind==='Commission'?'You earn <b>'+p.pay.amount+'%</b> of each verified plan value.':'You earn a flat <b>'+qar(p.pay.amount)+'</b> per verified conversion.'} It&rsquo;s <b>earned</b> on booking, <b>held</b> until the referral is verified (BR-12), and <b>paid</b> ${p.pay.billing.toLowerCase()}.</div></div>
+  <div class="card"><div class="card-h"><div class="card-t">Earnings ledger</div><div class="card-s">${verified.length} verified conversions</div></div>
+    <div class="tw"><table><thead><tr><th>Mother</th><th class="num">Plan value</th><th class="num">Your reward</th><th>Booked</th><th>Status</th></tr></thead>
+    <tbody>${verified.map(r=>`<tr><td class="pname">${r.name}</td><td class="num">${qar(r.value)}</td><td class="num"><b>${qar(earnOf(p,r))}</b></td><td class="faint">${fmtS(r.date)}</td><td>${r.paid?'<span class="pill good">Paid · '+r.paid+'</span>':'<span class="pill warn">Awaiting payout</span>'}</td></tr>`).join('')
+      +`<tr class="tfoot"><td>Total earned</td><td></td><td class="num">${qar(s.earned)}</td><td colspan="2"><span class="pill good">${qar(s.paid)} paid · ${qar(s.pending)} pending</span></td></tr>`}</tbody></table></div></div>`;
+};
+
+SCREENS.payouts=()=>{const p=P(),s=stats(p);
+  return ph('Payouts','Money settled','to you',`Each payout batches your verified ${p.pay.kind==='Flat'?'flat fees':'commission'} for the period.`)
+  +`<div class="g3" style="margin-bottom:16px">
+    <div class="stat"><div class="ico ic-sage">${ico('wallet',19)}</div><div class="v">${qark(s.paid)}</div><div class="l">Total paid</div></div>
+    <div class="stat"><div class="ico ic-rose">${ico('clock',19)}</div><div class="v">${qark(s.pending)}</div><div class="l">Next payout</div><div class="m ${s.pending?'warn':'flat'}">${s.pending?'ready after delivery':'nothing due'}</div></div>
+    <div class="stat"><div class="ico ic-soul">${ico('coins',19)}</div><div class="v">${qark(s.earned)}</div><div class="l">Lifetime earnings</div></div></div>
+  <div class="card"><div class="card-h"><div class="card-t">Payout history</div><div class="card-s">Settled to ${p.iban}</div></div>
+    ${(p.payouts&&p.payouts.length)?`<div class="tw"><table><thead><tr><th>Payout</th><th>Period</th><th class="num">Amount</th><th>Method</th><th>Paid</th><th>Status</th></tr></thead>
+    <tbody>${p.payouts.map(po=>`<tr><td><span class="code">${po.id}</span></td><td class="faint">${po.period}</td><td class="num"><b>${qar(po.amount)}</b></td><td class="faint">${po.ref.indexOf('WAL')===0?'Wallet credit':'Bank transfer'}</td><td class="faint">${fmtS(po.paid)} · ${po.ref}</td><td><span class="pill good">${po.status}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No payouts yet — your first settlement appears here once a verified conversion is delivered.</div>'}
+    <div class="note" style="margin:16px 0 0">${ico('info',16)}<div>Payouts are raised monthly for all earnings that have become payable. ${p.pay.billing}.</div></div></div>`;
+};
+
+SCREENS.rent=()=>{const p=P(),s=stats(p);const rp=p.rent||[];
+  return ph('Rent & invoices','Your monthly','retainer',`HAWWA pays ${p.name} a fixed ${qar(p.pay.amount)} per month for the on-site space — independent of referral volume.`)
+  +`<div class="g3" style="margin-bottom:16px">
+    <div class="stat"><div class="ico ic-amber">${ico('building',19)}</div><div class="v">${qar(p.pay.amount)}</div><div class="l">Monthly retainer</div></div>
+    <div class="stat"><div class="ico ic-sage">${ico('check',19)}</div><div class="v">${qark(s.paid)}</div><div class="l">Paid to date</div></div>
+    <div class="stat"><div class="ico ic-sky">${ico('receipt',19)}</div><div class="v">${qark(s.pending)}</div><div class="l">Invoiced, awaiting</div></div></div>
+  <div class="note">${ico('info',16)}<div>Although your reward is a fixed retainer, you also generate real reach — <b>${stats(p).trendLeads} leads</b> and <b>${qark(stats(p).revenue)}</b> of revenue this period. See <b>Leads</b> and <b>Revenue</b>.</div></div>
+  <div class="card"><div class="card-h"><div class="card-t">Invoice history</div><div class="card-s">Monthly · Net 15 · to ${p.iban}</div></div>
+    <div class="tw"><table><thead><tr><th>Invoice</th><th>Month</th><th class="num">Amount</th><th>Paid</th><th>Status</th></tr></thead>
+    <tbody>${rp.map(x=>`<tr><td><span class="code">${x.ref}</span></td><td class="pname">${x.month}</td><td class="num"><b>${qar(x.amount)}</b></td><td class="faint">${x.paid?fmtS(x.paid):'—'}</td><td><span class="pill ${x.status==='Paid'?'good':'warn'}">${x.status}</span></td></tr>`).join('')
+      +`<tr class="tfoot"><td>Total</td><td></td><td class="num">${qar(rp.reduce((a,x)=>a+x.amount,0))}</td><td colspan="2"><span class="pill good">${qar(s.paid)} paid</span></td></tr>`}</tbody></table></div></div>`;
+};
+
+SCREENS.value=()=>{const p=P(),s=stats(p);
+  return ph('Partnership value','The difference','you make',`${p.name} is a non-monetary partner — you help mothers find HAWWA through your referral materials. Here&rsquo;s the value you create.`)
+  +`<div class="g3" style="margin-bottom:16px">
+    <div class="stat"><div class="ico ic-soul">${ico('users',19)}</div><div class="v">${stats(p).trendLeads}</div><div class="l">Leads you referred</div></div>
+    <div class="stat"><div class="ico ic-sky">${ico('trend',19)}</div><div class="v">${qark(s.revenue)}</div><div class="l">Revenue you influenced</div></div>
+    <div class="stat"><div class="ico ic-sage">${ico('gift',19)}</div><div class="v">${p.referrals.filter(r=>r.stage>=4).length||Math.round(stats(p).trendLeads*0.4)}</div><div class="l">Mothers helped</div></div></div>
+  ${trendChart()}
+  <div class="note sage">${ico('shield',16)}<div>${p.pay.billing}. There&rsquo;s no monetary commission on this agreement — the value here reflects the mothers you connect to HAWWA&rsquo;s care.</div></div>`;
+};
+
+SCREENS.agreement=()=>{const p=P();
+  return ph('Agreement & terms','Your partnership','at a glance',`The commercial terms of your agreement with HAWWA.`)
+  +`<div class="g2">
+    <div class="card"><div class="card-t" style="margin-bottom:16px">Commercial terms</div>
+      <div style="display:flex;flex-direction:column;gap:0">
+        ${[['Payment basis',p.pay.kind==='Nonmonetary'?'Non-monetary partnership':p.pay.kind],
+           ['Rate',p.pay.kind==='Commission'?p.pay.amount+'% of verified plan value':p.pay.kind==='Flat'?qar(p.pay.amount)+' per verified conversion':p.pay.kind==='Rent'?qar(p.pay.amount)+' per month':'—'],
+           ['Charged per',p.pay.per||'—'],
+           ['Billing',p.pay.billing],
+           ['Tier',p.pay.tier],
+           ['Settlement account',p.iban]].map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line-s)"><div class="fl" style="margin:0">${k}</div><div class="pname" style="text-align:right">${v}</div></div>`).join('')}
+      </div></div>
+    <div>
+      <div class="card"><div class="card-t" style="margin-bottom:14px">Partnership</div>
+        <div class="g2" style="gap:12px">
+          <div><div class="fl">Partner</div><div class="pname">${p.name}</div></div>
+          <div><div class="fl">Category</div><div class="pname">${p.cat}</div></div>
+          <div><div class="fl">Contact</div><div class="pname">${p.contact}</div></div>
+          <div><div class="fl">Status</div><div class="pname"><span class="pill good">${p.status}</span></div></div>
+          <div><div class="fl">Since</div><div class="pname">${fmt(p.since)}</div></div>
+        </div></div>
+      <div class="card"><div class="card-t" style="margin-bottom:12px">Verification (BR-12)</div>
+        <p class="muted" style="font-size:12.5px;line-height:1.7;margin:0">${p.pay.kind==='Rent'||p.pay.kind==='Nonmonetary'?'Your reward isn&rsquo;t tied to conversion, so BR-12 verification doesn&rsquo;t affect it — the figures shown are for transparency.':'Commission is <b>held</b> until each referral is verified as a genuine, delivered booking under HAWWA&rsquo;s BR-12 policy, then released for payout. This protects both sides against refunds.'}</p>
+        <button class="btn sm" style="margin-top:14px" data-act="downloadAgreement">${ico('download',14)} Download agreement</button></div>
+    </div>
+  </div>`;
+};
+
+SCREENS.profile=()=>{const p=P();
+  return ph('My profile','Your contact','& payout',`How HAWWA reaches you and settles your ${p.pay.kind==='Rent'?'retainer':p.pay.kind==='Nonmonetary'?'partnership':'earnings'}.`)
+  +`<div class="g2">
+    <div class="card"><div class="card-t" style="margin-bottom:16px">Contact details</div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="field"><label class="fl">Organisation</label><input class="fi" id="pf_name" value="${p.name}"></div>
+        <div class="field"><label class="fl">Primary contact</label><input class="fi" id="pf_contact" value="${p.contact}"></div>
+        <div class="field"><label class="fl">Email</label><input class="fi" id="pf_email" value="partners@${p.name.toLowerCase().replace(/[^a-z]+/g,'')}.qa"></div>
+        <div class="field"><label class="fl">Phone</label><input class="fi" id="pf_phone" value="+974 4000 0000"></div>
+      </div><button class="btn pri" style="margin-top:16px" data-act="saveProfile">${ico('check',15)} Save details</button></div>
+    <div class="card"><div class="card-t" style="margin-bottom:16px">Settlement</div>
+      <div class="field"><label class="fl">${p.iban==='Wallet credit'?'Payout method':'Bank / IBAN'}</label><input class="fi" id="pf_iban" value="${p.iban}"></div>
+      <div class="pmodel" style="margin-top:14px"><div class="k">Your payment model</div><div class="v">${payLabel(p)}</div><div class="s">${p.pay.billing}</div></div>
+      <button class="btn pri" style="margin-top:14px" data-act="saveProfile">${ico('check',15)} Update settlement</button></div>
+  </div>`;
+};
+
+function doAct(a){
+  if(a==='statement')toast('Statement downloaded');
+  else if(a==='downloadAgreement')toast('Agreement downloaded');
+  else if(a==='saveProfile'){P().contact=($('pf_contact')&&$('pf_contact').value)||P().contact;toast('Saved');refreshChrome();}
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;doAct(t.dataset.act);});
+
+function switchPartner(k){PK=k;CUR='home';refreshChrome();buildNav();nav('home');}
+function refreshChrome(){const p=P();
+  $('meName').textContent=p.name;$('meAv').textContent=initials(p.name);$('meCat').textContent=p.cat;$('meStatus').textContent=p.status;
+  $('sideHi').innerHTML='Hi '+(p.name.split(' ')[0])+' &#128075;';
+  $('pmodelFoot').innerHTML='<div class="k">Payment model</div><div class="v">'+payLabel(p)+'</div><div class="s">'+p.pay.tier+' tier</div>';
+  const sw=$('partnerSwitch');sw.innerHTML=Object.keys(PARTNERS).map(k=>`<option value="${k}" ${k===PK?'selected':''}>${PARTNERS[k].name}</option>`).join('');
+}
+function toggleSide(){document.body.classList.toggle('side-off');}
+function countUp(){if(!window.requestAnimationFrame)return;document.querySelectorAll('#main .stat .v').forEach(el=>{const node=[].slice.call(el.childNodes).find(n=>n.nodeType===3&&/\d/.test(n.nodeValue));if(!node)return;const m=String(node.nodeValue).match(/^(\D*?)([\d,]+(?:\.\d+)?)(.*)$/);if(!m)return;const target=parseFloat(m[2].replace(/,/g,''));if(!isFinite(target)||target===0)return;const grp=m[2].indexOf(',')>=0;const fmtv=v=>grp?Math.round(v).toLocaleString('en-US'):String(Math.round(v));const t0=performance.now(),dur=760;const tick=now=>{const pr=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-pr,3);node.nodeValue=m[1]+fmtv(target*e)+m[3];if(pr<1)requestAnimationFrame(tick);else node.nodeValue=m[1]+fmtv(target)+m[3];};node.nodeValue=m[1]+fmtv(0)+m[3];requestAnimationFrame(tick);});}
+
+if(window.innerWidth<1100)document.body.classList.add('side-off');
+refreshChrome();buildNav();nav('home');
+</script>
+</body>
+</html>

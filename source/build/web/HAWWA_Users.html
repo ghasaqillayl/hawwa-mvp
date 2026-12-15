@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAWWA — users &amp; access</title><meta name="robots" content="noindex"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F8F9FE;color:#2A2A3C;font:14px/1.5 Manrope,system-ui,-apple-system,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;border-bottom:1px solid #E7E5F2;background:#fff}
+h1{font:500 24px "Playfair Display",Georgia,serif;margin:0}main{max-width:1100px;margin:0 auto;padding:24px 28px 60px}
+a{color:#565DE6;font-weight:700;text-decoration:none}h2{font:600 15px inherit;font-family:inherit;margin:26px 0 10px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #EFEDF7;border-radius:14px;overflow:hidden}th{text-align:left;color:#A3A2B8;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:10px 12px;border-bottom:1px solid #EFEDF7}
+td{padding:10px 12px;border-bottom:1px solid #F4F2FA;vertical-align:middle}tr:last-child td{border-bottom:none}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:#F1EFFB;color:#565DE6;font-size:12px;font-weight:700}.off{background:#FBEDEE;color:#9B2C2C}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;background:#fff;border:1px solid #EFEDF7;border-radius:14px;padding:16px}
+label{font-size:12px;font-weight:700;display:block}input,select{width:100%;border:1px solid #E1DEEF;border-radius:10px;padding:8px 10px;font:inherit;margin-top:4px}
+button{border:1px solid #E7E5F2;background:#fff;border-radius:999px;padding:7px 14px;font:700 12.5px inherit;font-family:inherit;cursor:pointer;margin:2px}button.pri{background:#6E75FF;border-color:#6E75FF;color:#fff}
+.note{color:#7C7B92;font-size:13px}.msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2A2A3C;color:#fff;padding:10px 16px;border-radius:12px;display:none}.msg.err{background:#9B2C2C}
+code{font-size:12px;background:#F1EFFB;padding:1px 6px;border-radius:6px}
+</style></head><body>
+<header><div><h1>Users &amp; access</h1><span class="note">Who can sign in, and what they see</span></div><a href="index.html">Admin home</a></header>
+<main>
+  <div id="need" class="note" hidden>This page needs the HAWWA server (it manages real sign-ins).</div>
+  <section id="app" hidden>
+  <h2>Add a person</h2>
+  <form class="form" id="add">
+    <div><label>Name<input name="name" required maxlength="120"></label></div>
+    <div><label>Email<input name="email" type="email" required></label></div>
+    <div><label>Role<select name="role" id="role"></select></label></div>
+    <div id="linkbox"><label><span id="linklabel">Linked record</span><select name="link" id="link"></select></label></div>
+    <div><label>First password (10+ characters)<input name="password" type="password" minlength="10" required autocomplete="new-password"></label></div>
+    <div style="align-self:end"><button class="pri">Create account</button></div>
+  </form>
+  <p class="note">Vendors are linked to their vendor, mothers to their CRM record, affiliates and partners to their affiliate record — they only ever see their own records.</p>
+  <h2>Accounts</h2>
+  <table><thead><tr><th>Person</th><th>Role</th><th>Linked to</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  <h2>Recent changes <span class="note">(last 200 — every change to a record is kept with who, when and what)</span></h2>
+  <table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Record</th></tr></thead><tbody id="audit"></tbody></table>
+  </section>
+</main><div class="msg" id="msg"></div>
+<script>
+(function () {
+  var B = window.__HAWWA__, HW = window.HW;
+  if (!B || B.mode !== 'server') { document.getElementById('need').hidden = false; return; }
+  document.getElementById('app').hidden = false;
+  var ROLES = ['Super Admin', 'Operations', 'Sales & CRM', 'Finance', 'Vendor', 'Client', 'Affiliate', 'Partner'];
+  var LINK = { Vendor: ['vendorId', 'vendors', 'Vendor'], Client: ['leadId', 'leads', 'Mother (CRM)'], Affiliate: ['affiliateId', 'affiliates', 'Affiliate'], Partner: ['affiliateId', 'affiliates', 'Partner'] };
+  var data = B.data || {};
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function msg(t, bad) { var m = document.getElementById('msg'); m.textContent = t; m.className = 'msg' + (bad ? ' err' : ''); m.style.display = 'block'; clearTimeout(m._t); m._t = setTimeout(function () { m.style.display = 'none'; }, 3500); }
+  function call(method, url, body) {
+    return fetch(url, { method: method, credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Request failed'); return j; }); });
+  }
+  var role = document.getElementById('role'), link = document.getElementById('link');
+  role.innerHTML = ROLES.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('');
+  function nameOf(k, id) { var x = (data[k] || []).filter(function (r) { return r.id === id; })[0]; return x ? x.name : id; }
+  function fillLink() {
+    var L = LINK[role.value]; document.getElementById('linkbox').style.visibility = L ? 'visible' : 'hidden'; if (!L) return;
+    document.getElementById('linklabel').textContent = L[2];
+    link.innerHTML = (data[L[1]] || []).map(function (r) { return '<option value="' + esc(r.id) + '">' + esc(r.name) + ' · ' + esc(r.id) + '</option>'; }).join('');
+  }
+  role.onchange = fillLink; fillLink();
+  function load() {
+    call('GET', '/api/users').then(function (us) {
+      document.getElementById('rows').innerHTML = us.map(function (u) {
+        var L = u.links || {}, lk = L.vendorId ? nameOf('vendors', L.vendorId) : L.leadId ? nameOf('leads', L.leadId) : L.affiliateId ? nameOf('affiliates', L.affiliateId) : '—';
+        return '<tr><td><b>' + esc(u.name) + '</b><br><span class="note">' + esc(u.email) + '</span></td><td>' + esc(u.role) + '</td><td>' + esc(lk) + '</td><td>' + esc((u.last_login_at || '—').slice(0, 16).replace('T', ' ')) +
+          '</td><td><span class="pill ' + (u.active ? '' : 'off') + '">' + (u.active ? 'Active' : 'Disabled') + '</span></td><td>' +
+          '<button data-pw="' + u.id + '">Reset password</button><button data-on="' + u.id + '" data-v="' + (u.active ? 0 : 1) + '">' + (u.active ? 'Disable' : 'Enable') + '</button></td></tr>';
+      }).join('');
+    }).catch(function (e) { msg(e.message, true); });
+    call('GET', '/api/audit').then(function (rows) {
+      document.getElementById('audit').innerHTML = rows.map(function (a) { return '<tr><td>' + esc(String(a.at).slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(a.user_name) + '</td><td><code>' + esc(a.action) + '</code></td><td>' + esc((a.collection || '') + ' ' + (a.record_id || '')) + '</td></tr>'; }).join('');
+    }).catch(function () {});
+  }
+  document.getElementById('add').onsubmit = function (e) {
+    e.preventDefault(); var f = e.target, L = LINK[role.value], links = {};
+    if (L) links[L[0]] = link.value;
+    call('POST', '/api/users', { name: f.name.value.trim(), email: f.email.value.trim(), role: role.value, password: f.password.value, links: links })
+      .then(function () { msg('Account created — share the first password privately'); f.reset(); fillLink(); load(); }).catch(function (x) { msg(x.message, true); });
+  };
+  document.getElementById('rows').onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.pw) { var pw = prompt('New password (10+ characters):'); if (!pw) return; call('PATCH', '/api/users/' + b.dataset.pw, { password: pw }).then(function () { msg('Password changed — they are signed out everywhere'); }).catch(function (x) { msg(x.message, true); }); }
+    if (b.dataset.on) call('PATCH', '/api/users/' + b.dataset.on, { active: b.dataset.v === '1' }).then(function () { load(); }).catch(function (x) { msg(x.message, true); });
+  };
+  load();
+})();
+</script></body></html>

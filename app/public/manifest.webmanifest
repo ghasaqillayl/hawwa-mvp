@@ -1,0 +1,20 @@
+{
+  "name": "HAWWA Platform",
+  "short_name": "HAWWA",
+  "description": "HAWWA Wellness — postpartum care platform: booking, CRM, care plans, calendar, operations, vendors and finance.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8F9FE",
+  "theme_color": "#6E75FF",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Book a consultation", "url": "HAWWA_Consultation_Booking.html" },
+    { "name": "Care plan", "url": "HAWWA_Care_Plan.html" },
+    { "name": "Operations queue", "url": "HAWWA_Operations_Portal.html?dock=open" }
+  ]
+}

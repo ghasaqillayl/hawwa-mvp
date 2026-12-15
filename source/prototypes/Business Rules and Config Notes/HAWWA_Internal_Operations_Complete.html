@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAWWA · CRM &amp; BD, Operations and Finance — how HAWWA runs</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--p:#6E75FF;--pd:#565DE6;--haze:#C3C6FF;--ink:#2A2A3C;--muted:#7C7B92;--faint:#A3A2B8;
+--surface:#fff;--alt:#F1EFFB;--line-c:#E7E5F2;--line:1px solid #E7E5F2;--line-soft:1px solid #EFEDF7;
+--good:#6E9A4A;--good-l:#F0F6E8;--info:#4E86C4;--info-l:#EAF2FC;--warn:#C08A2E;--warn-l:#FAF3E6;
+--alert:#C4657E;--alert-l:#FBEDF0;--grey-l:#F1F1F5;--mono:'JetBrains Mono',ui-monospace,monospace;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Manrope',system-ui,sans-serif;font-size:14px;line-height:1.65;color:var(--ink);
+background:linear-gradient(180deg,#F6F7FE,#FCFBFF 40%,#fff)}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:500;letter-spacing:-.01em;color:var(--pd)}
+a{color:var(--p);text-decoration:none}a:hover{text-decoration:underline}
+
+.shell{display:grid;grid-template-columns:264px 1fr;max-width:1560px;margin:0 auto}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:24px 16px 40px;
+border-right:var(--line);background:rgba(255,255,255,.62);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:0 6px}
+.bm{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,var(--p),var(--pd));display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bm svg{width:18px;height:18px;stroke:#fff;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bt{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;color:var(--pd);line-height:1.1}
+.bt span{display:block;font-size:8.4px;letter-spacing:.2em;text-transform:uppercase;color:var(--haze);font-weight:700;font-family:'Manrope';margin-top:3px}
+.toc a{display:block;padding:6px 11px;border-radius:9px;font-size:12.1px;color:var(--muted);font-weight:600;margin-bottom:1px;transition:.15s}
+.toc a:hover,.toc a.on{background:var(--alt);color:var(--p);text-decoration:none}
+.toc .g{font-size:9.6px;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);font-weight:800;margin:14px 11px 5px}
+.find{width:100%;border:var(--line);border-radius:10px;padding:8px 11px;font:600 12.5px 'Manrope';color:var(--ink);background:#fff;margin-bottom:6px;outline:none}
+.find:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(110,117,255,.14)}
+.findnote{font-size:11px;color:var(--faint);padding:0 11px 4px}
+
+.main{padding:38px 40px 100px;min-width:0}
+@media(max-width:1000px){.shell{grid-template-columns:1fr}.side{display:none}.main{padding:24px 16px 70px}}
+
+.cover{background:linear-gradient(150deg,#ECEAFB,#EEF4FC 60%,#F2F7ED);border-radius:22px;padding:34px 36px;margin-bottom:30px;box-shadow:0 8px 30px rgba(0,0,0,.03)}
+.kick{font-family:'Caveat',cursive;font-size:23px;color:var(--p)}
+.cover h1{font-size:34px;line-height:1.18;margin:4px 0 12px;max-width:25ch}
+.cover p{color:var(--muted);max-width:76ch}
+.meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--muted)}
+.meta b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-top:20px}
+.st{background:rgba(255,255,255,.72);border-radius:12px;padding:11px 13px}
+.st b{font-family:'Playfair Display',serif;font-size:22px;color:var(--pd);display:block;line-height:1.1}
+.st span{font-size:10.4px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+
+section{margin-bottom:42px;scroll-margin-top:16px}
+.snum{font-family:'Caveat',cursive;font-size:21px;color:var(--p);display:block}
+h2{font-size:25px;margin-bottom:6px}h3{font-size:17.5px;margin:24px 0 8px}
+h4{font-family:'Manrope';font-size:14.5px;font-weight:700;margin:16px 0 6px;color:var(--ink)}
+p{margin-bottom:11px;max-width:82ch}ul,ol{margin:0 0 12px 20px}li{margin-bottom:6px;max-width:80ch}
+.lead{color:var(--muted);margin-bottom:16px;max-width:80ch}
+
+.board{background:#fff;border:var(--line);border-radius:18px;padding:16px 16px 10px;margin:14px 0 6px;
+box-shadow:0 14px 44px rgba(42,42,60,.06);overflow-x:auto}
+.board svg{min-width:1060px;display:block}
+.cap{font-size:12px;color:var(--muted);margin:2px 0 20px;display:flex;gap:8px;align-items:baseline}
+.cap b{color:var(--pd);font-family:'Playfair Display',serif;font-size:14px;font-weight:600}
+
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12.4px;background:#fff;border:var(--line);border-radius:14px;overflow:hidden}
+th{background:var(--alt);text-align:left;padding:9px 12px;font-size:11.2px;font-weight:700;color:var(--pd);border-bottom:var(--line)}
+td{padding:9px 12px;border-bottom:var(--line-soft);vertical-align:top}tr:last-child td{border-bottom:none}
+tr.hide{display:none}
+code,.tag{font-family:var(--mono);font-size:11.2px;background:var(--alt);color:var(--pd);padding:2px 6px;border-radius:5px}
+.tag{display:inline-block;margin:1px 2px 1px 0}
+td .id{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--pd);white-space:nowrap}
+.mod td:first-child,table.rules td:first-child{white-space:nowrap;width:86px}
+
+.callout{border-left:3px solid var(--p);background:var(--alt);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0;font-size:13px}
+.callout.warn{border-color:var(--warn);background:var(--warn-l)}
+.callout.alert{border-color:var(--alert);background:var(--alert-l)}
+.callout.good{border-color:var(--good);background:var(--good-l)}
+.callout.info{border-color:var(--info);background:var(--info-l)}
+.callout b:first-child{display:block;margin-bottom:2px}
+
+.pill{display:inline-block;font-size:9.6px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.pill.v{background:var(--good-l);color:var(--good)}.pill.t{background:var(--info-l);color:var(--info)}
+.pill.c{background:var(--alert-l);color:var(--alert)}.pill.g{background:var(--warn-l);color:var(--warn)}
+.pill.d{background:var(--grey-l);color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:10px 0 6px;font-size:12px;color:var(--muted)}
+.key{display:inline-flex;align-items:center;gap:7px}
+.key i{width:24px;height:14px;border-radius:4px;display:inline-block;border:1.5px solid var(--pd);background:#fff}
+.key i.dec{transform:rotate(45deg);width:13px;height:13px;border-radius:2px}
+.key i.term{border-radius:8px;background:#EDEBFA}
+.key i.dash{border-style:dashed}.key i.back{border-color:var(--alert);background:var(--alert-l)}
+
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:10px;margin:14px 0}
+.stg{background:#fff;border:var(--line);border-radius:14px;padding:12px 14px}
+.stg b{display:block;font-size:12.6px;color:var(--pd)}
+.stg span{font-size:11.5px;color:var(--muted);display:block;margin-top:2px}
+.stg em{font-family:'Caveat',cursive;font-size:17px;color:var(--haze);font-style:normal}
+
+.cf{border:1px solid #F0D5DD;border-left:4px solid var(--alert);border-radius:12px;background:#fff;padding:15px 17px;margin:13px 0}
+.cf .ch{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.cf .ch h4{margin:0;font-size:15px}
+.cf .id2{font-family:var(--mono);font-size:11px;color:var(--alert);font-weight:700}
+.cf .why{font-size:12.7px;color:var(--muted);margin:7px 0}
+.cf .rec{background:var(--good-l);border-radius:9px;padding:9px 12px;font-size:12.6px;margin-top:8px}
+.cf .rec b{color:var(--good)}
+.cf .confirm{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.cf .confirm input[type=text]{border:var(--line);border-radius:8px;padding:6px 9px;font:600 12px 'Manrope';min-width:190px}
+.cf .confirm label{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:var(--ink)}
+.cf.done{border-left-color:var(--good);border-color:#D8E8CB}.cf.done .id2{color:var(--good)}
+.cf.q{border-left-color:var(--warn);border-color:#EFE0C4}.cf.q .id2{color:var(--warn)}
+
+.check li{list-style:none;padding-left:26px;position:relative}
+.check li::before{content:'';position:absolute;left:2px;top:6px;width:13px;height:13px;border:1.6px solid var(--haze);border-radius:4px}
+.foot{margin-top:46px;padding-top:16px;border-top:var(--line);font-size:11.5px;color:var(--faint);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media print{.side{display:none}.shell{grid-template-columns:1fr}.main{padding:0}
+.board{break-inside:avoid;box-shadow:none}.board svg{min-width:0}section{break-inside:avoid-page}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+  <div class="brand">
+    <div class="bm"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 5a5.5 5.5 0 019.5 7c-2.5 4.5-9.5 9-9.5 9z"/></svg></div>
+    <div class="bt">HAWWA<span>Internal · master doc</span></div>
+  </div>
+  <input class="find" id="find" placeholder="Filter rules, tables, decisions…" aria-label="Filter">
+  <div class="findnote" id="findnote">Try queue, settlement, CF-19, escalation.</div>
+  <nav class="toc" id="toc">
+    <div class="g">Orientation</div>
+    <a href="#read">0 · How to read this</a>
+    <a href="#teams">1 · Five teams</a>
+    <a href="#rhythm">2 · The daily rhythm</a>
+    <div class="g">Running the day</div>
+    <a href="#queue">3 · The action queue</a>
+    <a href="#bd">4 · CRM &amp; business development</a>
+    <a href="#cx">5 · Customer experience</a>
+    <a href="#ops">6 · Operations</a>
+    <div class="g">The money</div>
+    <a href="#in">7 · Money in</a>
+    <a href="#out">8 · Money out</a>
+    <a href="#close">9 · The close &amp; reporting</a>
+    <a href="#controls">10 · Controls &amp; governance</a>
+    <div class="g">Build</div>
+    <a href="#deps">11 · Dependencies</a>
+    <a href="#decisions">12 · Decision register</a>
+    <a href="#accept">13 · Acceptance checklist</a>
+  </nav>
+</aside>
+<main class="main">
+<div class="cover">
+  <span class="kick">The house itself</span>
+  <h1>How HAWWA runs: CRM and business development, operations, and the money.</h1>
+  <p>The other documents describe what happens to a vendor and to a mother. This one describes what your own team does all day — the queue that tells them what needs a decision, how business development creates and pays for demand, how money comes in and goes out, and how a period closes. Five swimlanes, the daily rhythm, the controls, and the decisions nobody has made yet.</p>
+  <div class="meta">
+    <span><b>Companion to</b> Integration &amp; Development Note v2 · Vendor Management · The Client Journey</span>
+    <span><b>Scope</b> CRM &amp; BD · Operations · Finance · Configuration governance · Executive reporting</span>
+  </div>
+  <div class="stats">
+    <div class="st"><b>5</b><span>swimlanes</span></div>
+    <div class="st"><b>5</b><span>internal teams</span></div>
+    <div class="st"><b>9</b><span>action producers</span></div>
+    <div class="st"><b>6</b><span>blocking conflicts</span></div>
+    <div class="st"><b>8</b><span>new questions</span></div>
+  </div>
+</div>
+
+<section id="read">
+  <span class="snum">Section 0</span>
+  <h2>How to read this</h2>
+  <p class="lead">Actors are columns, time runs downward. The monospaced line in each box is the governing rule. Where a box carries a question tag rather than a rule tag, nothing in the files answers it yet.</p>
+  <div class="legend">
+    <span class="key"><i></i> a step someone performs</span>
+    <span class="key"><i class="dec"></i> a decision</span>
+    <span class="key"><i class="term"></i> start or milestone</span>
+    <span class="key"><i class="dash"></i> supplies or informs</span>
+    <span class="key"><i class="back"></i> return path</span>
+  </div>
+  <div class="legend">
+    <span class="pill v">Verified</span><span>enforced in the files today</span>
+    <span class="pill t">Target</span><span>required, not built</span>
+    <span class="pill c">Conflict</span><span>sources disagree</span>
+    <span class="pill g">Question</span><span>no answer exists</span>
+  </div>
+  <div class="callout alert"><b>The Operations portal is not in the drop</b> It is linked from the Admin Landing and the calendar bridge, but the file was never supplied. Everything in sections 3 and 6 is therefore a specification for it, assembled from what the other modules produce — not a description of something that exists.</div>
+</section>
+
+<section id="teams">
+  <span class="snum">Section 1</span>
+  <h2>Five teams, and what each one owns</h2>
+  <p class="lead">Configuration already defines eight staff roles across sixteen areas. In practice they cluster into five working teams, and every action item in the platform belongs to exactly one of them.</p>
+  <table class="rules">
+    <thead><tr><th>Team</th><th>Owns</th><th>Decides</th><th>Never touches</th></tr></thead>
+    <tbody>
+      <tr><td><b>Sales &amp; CRM</b></td><td>Leads, pipeline, consultations, campaigns, partners, affiliates, attribution</td><td>Whether a lead is worked, lost, or re-attributed before it is won</td><td>Vendor pricing; the calendar; anything after Won</td></tr>
+      <tr><td><b>Customer Experience</b></td><td>The mother after Won — complaints, change requests, feedback, retention</td><td>What she is offered when something goes wrong</td><td>Vendor terms; payouts</td></tr>
+      <tr><td><b>Operations</b></td><td>Allocation, the calendar, verification, vendor filings, training and deployment, the action queue itself</td><td>Who goes where; what is verified; what escalates</td><td>Commission rates; her price</td></tr>
+      <tr><td><b>Finance</b></td><td>Invoicing, collection, vendor settlement, commission payouts, expenses, payroll, the ledger and the close</td><td>What is paid, when, and against which account</td><td>Who is allocated; what a vendor is worth clinically</td></tr>
+      <tr><td><b>Management</b></td><td>Rates and rate variations, budgets, approvals above threshold, the open decisions, the executive view</td><td>Anything with a commercial or policy consequence</td><td>Day-to-day queue items</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>Two roles are missing from the permissions matrix</b> The eight roles cover HAWWA staff only. A vendor login and a client login have no rights row, so the same permission check cannot answer "may this vendor see this price" or "may this mother edit this session". <span class="tag">CR-09</span></div>
+</section>
+
+<section id="rhythm">
+  <span class="snum">Section 2</span>
+  <h2>The daily rhythm</h2>
+  <p class="lead">What the platform should surface, when. This is a proposal — no operating cadence exists in any file — but it is the shape the action queue and the alerts already imply.</p>
+  <table>
+    <thead><tr><th>When</th><th>Who</th><th>What the system puts in front of them</th></tr></thead>
+    <tbody>
+      <tr><td><b>Start of day</b></td><td>Operations</td><td>Today's sessions with no person assigned · yesterday's deliveries awaiting verification · conflicts and drift decisions · vendor filings waiting</td></tr>
+      <tr><td></td><td>Sales &amp; CRM</td><td>New leads unowned · hot-band leads not yet contacted · consultations today · leads past their response time</td></tr>
+      <tr><td></td><td>Customer Experience</td><td>Open complaints against their clock · change requests raised overnight · mothers whose birth is due this week</td></tr>
+      <tr><td><b>Through the day</b></td><td>Operations</td><td>Substitution requests as they arrive — these have hours, not days</td></tr>
+      <tr><td></td><td>Finance</td><td>Payments received and matched · expenses awaiting approval</td></tr>
+      <tr><td><b>End of day</b></td><td>Operations</td><td>Anything unverified from today · tomorrow's unassigned sessions · anything escalating overnight</td></tr>
+      <tr><td><b>Weekly</b></td><td>Sales &amp; CRM</td><td>Pipeline by stage and source · campaign spend against budget · partner renewals inside 90 days</td></tr>
+      <tr><td></td><td>Operations</td><td>Capacity against next fortnight's demand · vendors near their caps · substitution rates</td></tr>
+      <tr><td></td><td>Finance</td><td>Collections due · vendor settlements falling due · margin variance</td></tr>
+      <tr><td><b>Monthly</b></td><td>Finance</td><td>The close: accruals, reconciliation, trial balance, profit and loss, cash flow</td></tr>
+      <tr><td></td><td>Management</td><td>Scorecard, source performance, vendor quality, open decisions still open</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>O1 · care happens seven days a week; the office does not</b> The working week is Sunday to Thursday, but a mother has a caregiver on Friday and a substitution request at 6am on a Saturday. Recommend defining an on-call owner for the alert-severity queue outside working hours, and letting everything else wait for the next working day. Nothing in the files addresses this.</div>
+</section>
+
+<section id="queue">
+  <span class="snum">Section 3</span>
+  <h2>The action queue — the single thing Operations looks at</h2>
+  <p class="lead">Nine modules produce work that needs a human decision. Today each keeps its own list, so nobody can see the whole. One queue, one severity scale, one place to resolve.</p>
+  <div class="board"><svg viewBox="0 0 1282 916" width="100%" role="img" aria-label="The action queue" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="848" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Sales &amp; CRM</text>
+<rect x="272" y="54" width="238" height="848" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Customer Experience</text>
+<rect x="518" y="54" width="238" height="848" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Operations</text>
+<rect x="764" y="54" width="238" height="848" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance</text>
+<rect x="1010" y="54" width="238" height="848" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Management</text>
+<path d="M641.0 148.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 264.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 394.0 V413.0 H149.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="373.0" y="396.0" width="44.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="395.0" y="408.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Sales</text>
+<path d="M641.0 394.0 V413.0 H395.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="505.0" y="396.0" width="26.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="518.0" y="408.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">CX</text>
+<path d="M641.0 394.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="625.0" y="396.0" width="32.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="641.0" y="408.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Ops</text>
+<path d="M641.0 394.0 V413.0 H887.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="736.0" y="396.0" width="56.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="764.0" y="408.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Finance</text>
+<path d="M149.0 496.0 V522.0 H641.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 496.0 V522.0 H641.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 496.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 496.0 V522.0 H641.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 626.0 V645.0 H1133.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="874.0" y="628.0" width="26.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="887.0" y="640.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">No</text>
+<path d="M641.0 626.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="625.0" y="686.0" width="32.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="641.0" y="698.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Yes</text>
+<path d="M1133.0 728.0 V754.0 H641.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="537.0" y="82.0" width="208" height="68" rx="34.0" fill="#565DE6" opacity=".14" stroke="#565DE6" stroke-width="1.6"/>
+<text x="641.0" y="102.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Any module raises an item:</text>
+<text x="641.0" y="116.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">type, severity, entity, due</text>
+<text x="641.0" y="130.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">date</text>
+<rect x="537.0" y="191.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="537.0" y="191.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="641.0" y="209.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">One queue, sorted alert</text>
+<text x="641.0" y="223.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">then warn then info, then</text>
+<text x="641.0" y="237.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">by due date</text>
+<text x="641.0" y="264.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">R6</text>
+<path d="M641.0 302.0 L745.0 348.0 L641.0 394.0 L537.0 348.0 Z" fill="#fff" stroke="#565DE6" stroke-width="1.8"/>
+<text x="641.0" y="351.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Who owns it?</text>
+<rect x="45.0" y="430.0" width="208" height="68" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="430.0" width="4" height="68" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="448.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Lead, campaign, partner,</text>
+<text x="149.0" y="462.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">affiliate payout</text>
+<text x="149.0" y="489.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">CRM</text>
+<rect x="291.0" y="430.0" width="208" height="68" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="291.0" y="430.0" width="4" height="68" rx="2" fill="#B85E77"/>
+<text x="395.0" y="448.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Complaint, change request,</text>
+<text x="395.0" y="462.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">feedback</text>
+<text x="395.0" y="489.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">TSTAT_TK</text>
+<rect x="537.0" y="430.0" width="208" height="68" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="537.0" y="430.0" width="4" height="68" rx="2" fill="#565DE6"/>
+<text x="641.0" y="448.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Allocation, verification,</text>
+<text x="641.0" y="462.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">drift, vendor filing</text>
+<text x="641.0" y="489.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">calendar</text>
+<rect x="783.0" y="430.0" width="208" height="68" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="430.0" width="4" height="68" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="448.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Collection, settlement,</text>
+<text x="887.0" y="462.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">approval, margin</text>
+<text x="887.0" y="489.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">actionsQueue()</text>
+<path d="M641.0 534.0 L745.0 580.0 L641.0 626.0 L537.0 580.0 Z" fill="#fff" stroke="#565DE6" stroke-width="1.8"/>
+<text x="641.0" y="576.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Resolved inside the</text>
+<text x="641.0" y="590.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">target time?</text>
+<rect x="1029.0" y="662.0" width="208" height="68" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="1029.0" y="662.0" width="4" height="68" rx="2" fill="#4E86C4"/>
+<text x="1133.0" y="680.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Escalated with the reason</text>
+<text x="1133.0" y="694.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">and the age of the item</text>
+<text x="1133.0" y="721.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">O3</text>
+<rect x="537.0" y="778.0" width="208" height="68" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="537.0" y="778.0" width="4" height="68" rx="2" fill="#565DE6"/>
+<text x="641.0" y="796.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Resolved at source; the</text>
+<text x="641.0" y="810.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">badge clears everywhere</text>
+<text x="641.0" y="837.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">action:resolved</text>
+</svg></div>
+  <div class="cap"><b>G1.</b> Items route to a team, but they all live in one queue with one sort order.</div>
+  <table class="rules">
+    <thead><tr><th>Producer</th><th>Item</th><th>Severity</th><th>Owner</th><th>Suggested target</th></tr></thead>
+    <tbody>
+      <tr><td>Vendor forms</td><td>Filing to evaluate · documents to verify</td><td>info</td><td>Operations</td><td>3 working days</td></tr>
+      <tr><td>Services Management</td><td>Offer to approve · document expiring · conditional vendor to re-score · rate variation pending</td><td>warn / alert</td><td>Operations, Management for rates</td><td>2 working days</td></tr>
+      <tr><td>Master calendar</td><td>Session with nobody assigned · staff conflict · birth drift decision · cover ceiling reached</td><td>alert</td><td>Operations</td><td>same day</td></tr>
+      <tr><td>Vendor portal</td><td>Delivered, awaiting verification · reschedule request · assignment declined</td><td>warn</td><td>Operations</td><td>24 hours</td></tr>
+      <tr><td>Client portal</td><td>Move a session · change a person · a concern</td><td>warn / alert</td><td>Customer Experience</td><td>24 hours</td></tr>
+      <tr><td>Care plan</td><td>Draft hold expiring · plan awaiting payment past grace · pre-birth check-in due</td><td>warn</td><td>Sales &amp; CRM</td><td>same day</td></tr>
+      <tr><td>Finance</td><td>Delivered but uncollected · settlement due · expense awaiting approval · margin below threshold</td><td>alert / warn</td><td>Finance</td><td>2 working days</td></tr>
+      <tr><td>CRM</td><td>Complaint clock breaching · lead past its response time · partner renewal at 90/60/30 · payout to raise</td><td>per rule</td><td>Sales &amp; CRM or CX</td><td>per rule</td></tr>
+      <tr><td>Configuration</td><td>Open decision past its date · unresolved conflict · a platform invariant violated</td><td>alert</td><td>Management</td><td>weekly review</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><b>Two properties make this queue work</b> First, an item must carry a deep link to the record that raised it — a queue you cannot act from is a report. Second, resolving must clear the badge at the source, so the count in Operations and the count in Finance never drift apart.</div>
+  <div class="callout warn"><b>O2 · none of those target times exist anywhere</b> They are proposals to react to. Once agreed they belong in Configuration as service levels, so an item can age, colour and escalate on its own. <span class="tag">SLA-*</span></div>
+</section>
+
+<section id="bd">
+  <span class="snum">Section 4</span>
+  <h2>CRM and business development</h2>
+  <p class="lead">Sales manages leads; business development manages the machinery that produces them. Both write to the same attribution hierarchy, which is what makes source performance measurable at all.</p>
+  <div class="board"><svg viewBox="0 0 1282 1264" width="100%" role="img" aria-label="Business development" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="1196" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Partner or affiliate</text>
+<rect x="272" y="54" width="238" height="1196" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Sales &amp; CRM</text>
+<rect x="518" y="54" width="238" height="1196" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Operations</text>
+<rect x="764" y="54" width="238" height="1196" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance</text>
+<rect x="1010" y="54" width="238" height="1196" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Management</text>
+<path d="M149.0 148.0 V174.0 H395.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 264.0 V290.0 H1133.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M1133.0 380.0 V406.0 H395.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 496.0 V522.0 H149.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 612.0 V638.0 H395.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 728.0 V754.0 H887.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 844.0 V896.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 960.0 V986.0 H395.0 V1012.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 1076.0 V1102.0 H1133.0 V1128.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="45.0" y="82.0" width="208" height="68" rx="34.0" fill="#B98A3E" opacity=".14" stroke="#B98A3E" stroke-width="1.6"/>
+<text x="149.0" y="102.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">A hospital, employer,</text>
+<text x="149.0" y="116.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">influencer or affiliate</text>
+<text x="149.0" y="130.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">applies or is approached</text>
+<rect x="291.0" y="191.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="191.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="395.0" y="209.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Qualified; terms agreed:</text>
+<text x="395.0" y="223.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">commission, flat fee, rent,</text>
+<text x="395.0" y="237.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">or non-monetary</text>
+<text x="395.0" y="264.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">PARTNERCOMM</text>
+<rect x="1029.0" y="307.0" width="208" height="82" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="1029.0" y="307.0" width="4" height="82" rx="2" fill="#B85E77"/>
+<text x="1133.0" y="325.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Owner, budget, targets and</text>
+<text x="1133.0" y="339.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">dates approved before it</text>
+<text x="1133.0" y="353.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">goes live</text>
+<text x="1133.0" y="380.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">BR-06</text>
+<rect x="291.0" y="423.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="423.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="395.0" y="441.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Agreement signed; a source</text>
+<text x="395.0" y="455.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">node is created in the</text>
+<text x="395.0" y="469.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">hierarchy</text>
+<text x="395.0" y="496.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">BR-07</text>
+<rect x="45.0" y="546.0" width="208" height="68" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="546.0" width="4" height="68" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="564.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Referrals arrive carrying</text>
+<text x="149.0" y="578.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">the code or the partner id</text>
+<text x="149.0" y="605.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">lead:created</text>
+<rect x="291.0" y="662.0" width="208" height="68" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="662.0" width="4" height="68" rx="2" fill="#565DE6"/>
+<text x="395.0" y="680.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Leads scored, owned and</text>
+<text x="395.0" y="694.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">worked like any other</text>
+<text x="395.0" y="721.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">SCORECFG</text>
+<rect x="783.0" y="771.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="771.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="789.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Commission earned only when</text>
+<text x="887.0" y="803.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">the plan is verified won</text>
+<text x="887.0" y="817.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">and paid</text>
+<text x="887.0" y="844.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">BR-12</text>
+<rect x="783.0" y="894.0" width="208" height="68" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="894.0" width="4" height="68" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="912.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Payout raised per period</text>
+<text x="887.0" y="926.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">with a settlement reference</text>
+<text x="887.0" y="953.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">raisePayout()</text>
+<rect x="291.0" y="1010.0" width="208" height="68" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="1010.0" width="4" height="68" rx="2" fill="#565DE6"/>
+<text x="395.0" y="1028.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Renewal alerts at 90, 60</text>
+<text x="395.0" y="1042.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">and 30 days</text>
+<text x="395.0" y="1069.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">BR-05</text>
+<rect x="1029.0" y="1119.0" width="208" height="82" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="1029.0" y="1119.0" width="4" height="82" rx="2" fill="#B85E77"/>
+<text x="1133.0" y="1137.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Reviewed on cost per lead,</text>
+<text x="1133.0" y="1151.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">conversion and revenue by</text>
+<text x="1133.0" y="1165.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">source</text>
+<text x="1133.0" y="1192.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">ROI</text>
+</svg></div>
+  <div class="cap"><b>G2.</b> A source is not live until someone owns it, it has a budget and targets, and it exists as a node in the hierarchy.</div>
+  <table class="rules">
+    <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="id">BD-01</td><td>Four commercial models, all structured rather than described: commission on verified plan value, flat fee per conversion, rent or retainer, and non-monetary. Each carries a unit, a basis and payment terms.</td><td><span class="tag">PARTNERCOMM</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BD-02</td><td>A campaign cannot be approved without an owner, a budget, targets and dates; spend beyond the approved budget needs approval; a category's children may not exceed it.</td><td><span class="tag">BR-04</span> <span class="tag">BR-06</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BD-03</td><td>Affiliate tiers by volume, with a flat amount for client referrals; commission is earned only once the plan is verified won <i>and paid</i>, and settles net 30 from verified activation.</td><td><span class="tag">AFFTIERS</span> <span class="tag">BR-12</span></td><td><span class="pill c">CF-10 · CF-11</span></td></tr>
+      <tr><td class="id">BD-04</td><td>Partner agreements are alerted for renewal at 90, 60 and 30 days.</td><td><span class="tag">BR-05</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BD-05</td><td>Source performance is measured on cost per lead, conversion to won, and revenue by source — which is only possible because attribution is mandatory and locks at Won.</td><td><span class="tag">ROI screens</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BD-06</td><td>Open attribution questions are held as a register, and screens that depend on them show the caveat until they are resolved: the attribution model itself, influencer credit, and return on non-lead events.</td><td><span class="tag">DECISIONS</span></td><td><span class="pill c">DC-01..03</span></td></tr>
+    </tbody>
+  </table>
+  <h4>What sales actually does with the score</h4>
+  <p>The score is not a report — each band fires an action. Hot leads are contacted within the response time and offered a consultation slot; warm leads are nurtured on a cadence; cold leads decay five points a week until they either warm up or are closed. A won lead stops decaying. The value of this is entirely dependent on the weights being agreed once and published from Configuration, which has not happened: the CRM and Configuration currently use two different arithmetics for the same score.</p>
+</section>
+<section id="cx">
+  <span class="snum">Section 5</span>
+  <h2>Customer experience — the mother after Won</h2>
+  <p class="lead">Sales hands over at Won; from there someone must own her experience, because the thing being sold is a relationship in a vulnerable period, not a series of bookings.</p>
+  <table class="rules">
+    <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="id">CX-01</td><td>A complaint carries a category, the vendor, a priority and a response clock, and moves through investigating, action required, assigned, resolved, closed.</td><td><span class="tag">TSTAT_TK</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">CX-02</td><td>Feedback is scored on service quality, caregiver, communication, punctuality and professionalism, and is tied to a journey stage and the delivering vendor — which is what makes vendor ratings earned rather than entered.</td><td><span class="tag">RATING_DIMS</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">CX-03</td><td>Every change request from her portal becomes an action item; nothing on her plan or calendar changes until a person has handled it.</td><td><span class="tag">BR-CL-04</span></td><td><span class="pill t">Target</span></td></tr>
+      <tr><td class="id">CX-04</td><td>A complaint that is open blocks verification of the disputed session, and therefore blocks that session's vendor payment.</td><td><span class="tag">BR-ESCROW-01</span></td><td><span class="pill t">Target</span></td></tr>
+      <tr><td class="id">CX-05</td><td>Her wellness and assessment entries are sensitive health data, masked from every role except Customer Experience and Super Admin, and never visible to a vendor or on a dashboard.</td><td><span class="tag">GLB-011</span></td><td><span class="pill c">CF-17</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>O3 · what does she get when something goes wrong?</b> There is a complaint process but no remedy policy — a free session, a partial credit, a change of vendor at no cost. Without one, every complaint becomes an individual negotiation and outcomes vary by whoever picks it up. Recommend a small remedy ladder in Configuration with an approval threshold above it.</div>
+</section>
+
+<section id="ops">
+  <span class="snum">Section 6</span>
+  <h2>Operations — allocation, verification, capacity</h2>
+  <p class="lead">Operations is where the platform's promises are actually kept. Three jobs: put the right person in front of the right mother, confirm what was delivered, and see the crunch coming before it arrives.</p>
+  <table class="rules">
+    <thead><tr><th>Job</th><th>What it means daily</th><th>Reads</th><th>Writes</th></tr></thead>
+    <tbody>
+      <tr><td><b>Allocation</b></td><td>Attach a person to every held line; resolve conflicts; approve vendor proposals; handle birth drift per line</td><td>Care plans, staff, capacity caps, availability precedence</td><td>Calendar sessions and staff locks</td></tr>
+      <tr><td><b>Verification</b></td><td>Confirm yesterday's delivered sessions; investigate anything disputed</td><td>Vendor marks, client confirmations, complaints</td><td>Session status — which releases money</td></tr>
+      <tr><td><b>Substitution</b></td><td>Approve cover before the gap; ask her first where she named the person; watch the cover ceiling</td><td>Bench availability, her preferences</td><td>Reassignments, action items</td></tr>
+      <tr><td><b>Vendor onboarding</b></td><td>Evaluate filings, chase documents, run training, mark staff deployed</td><td>Filings, compliance states</td><td>Vendor status, staff deployment</td></tr>
+      <tr><td><b>Capacity planning</b></td><td>Compare the next fortnight's demand against deployed people per category and area</td><td>Plans, holds, caps</td><td>Recruitment and vendor-scaling requests</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><b>Verification is the load-bearing task</b> It gates revenue recognition, vendor payment and her progress view at once. At roughly a hundred sessions a week it stops being a background task and becomes a person's job — which is why whether her confirmation can stand in for it is the most consequential unanswered question on this side of the platform.</div>
+  <div class="callout warn"><b>O4 · capacity planning has no forward view anywhere</b> Every capacity figure in the files is a cap on an individual, not a forecast against demand. Recommend a simple weekly view — held and scheduled sessions per category and area against deployed people — as the first Operations screen after the queue.</div>
+</section>
+
+<section id="in">
+  <span class="snum">Section 7</span>
+  <h2>Money in</h2>
+  <div class="board"><svg viewBox="0 0 1282 1032" width="100%" role="img" aria-label="Money in" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="964" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Client</text>
+<rect x="272" y="54" width="238" height="964" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Sales &amp; CRM</text>
+<rect x="518" y="54" width="238" height="964" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Operations</text>
+<rect x="764" y="54" width="238" height="964" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance</text>
+<rect x="1010" y="54" width="238" height="964" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Management</text>
+<path d="M887.0 148.0 V174.0 H149.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 264.0 V290.0 H887.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 394.0 V413.0 H395.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="628.0" y="396.0" width="26.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="641.0" y="408.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">No</text>
+<path d="M395.0 496.0 V522.0 H641.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<path d="M745.0 580.0 H1242 V348.0 H991.0" fill="none" stroke="#C4657E" stroke-width="1.6"  marker-end="url(#ahr)"/>
+<rect x="1220.0" y="453.0" width="44.0" height="17" rx="8" fill="#fff" stroke="#C4657E" stroke-width="1"/>
+<text x="1242" y="465.0" text-anchor="middle" font-size="10" font-weight="800" fill="#C4657E">chase</text>
+<path d="M887.0 394.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="871.0" y="512.0" width="32.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="887.0" y="524.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Yes</text>
+<path d="M887.0 728.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 844.0 V870.0 H1133.0 V896.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="783.0" y="82.0" width="208" height="68" rx="34.0" fill="#6E9A4A" opacity=".14" stroke="#6E9A4A" stroke-width="1.6"/>
+<text x="887.0" y="102.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Plan confirmed: the package</text>
+<text x="887.0" y="116.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">request and the fee request</text>
+<text x="887.0" y="130.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">are raised</text>
+<rect x="45.0" y="200.0" width="208" height="64" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="45.0" y="200.0" width="4" height="64" rx="2" fill="#B85E77"/>
+<text x="149.0" y="220.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Pays, or does not</text>
+<path d="M887.0 302.0 L991.0 348.0 L887.0 394.0 L783.0 348.0 Z" fill="#fff" stroke="#6E9A4A" stroke-width="1.8"/>
+<text x="887.0" y="344.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Received by the due</text>
+<text x="887.0" y="358.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">date?</text>
+<rect x="291.0" y="430.0" width="208" height="68" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="291.0" y="430.0" width="4" height="68" rx="2" fill="#B98A3E"/>
+<text x="395.0" y="448.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Reminder, then a call from</text>
+<text x="395.0" y="462.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">her owner</text>
+<text x="395.0" y="489.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">PAY-008</text>
+<rect x="537.0" y="539.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="537.0" y="539.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="641.0" y="557.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Overdue past the grace</text>
+<text x="641.0" y="571.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">period: activation held,</text>
+<text x="641.0" y="585.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">action raised</text>
+<text x="641.0" y="612.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">PAY-009</text>
+<rect x="783.0" y="662.0" width="208" height="68" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="662.0" width="4" height="68" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="680.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Received: cash up,</text>
+<text x="887.0" y="694.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">receivable cleared</text>
+<text x="887.0" y="721.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">collectFor()</text>
+<rect x="783.0" y="771.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="771.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="789.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Recognised per verified</text>
+<text x="887.0" y="803.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">session; the rest carried</text>
+<text x="887.0" y="817.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">as deferred</text>
+<text x="887.0" y="844.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">BR-ESCROW-01</text>
+<rect x="1029.0" y="894.0" width="208" height="68" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="1029.0" y="894.0" width="4" height="68" rx="2" fill="#4E86C4"/>
+<text x="1133.0" y="912.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Collection rate and days</text>
+<text x="1133.0" y="926.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">outstanding reported</text>
+<text x="1133.0" y="953.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">KPIS</text>
+</svg></div>
+  <div class="cap"><b>G3.</b> Two requests per booking, one chase path, and recognition that follows verification rather than the calendar.</div>
+  <table class="rules">
+    <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="id">FI-01</td><td>Every booking raises two transactions: the package, and the 3 % management fee. The fee is never financed and never bundled.</td><td><span class="tag">BR-SPLIT-01/02</span></td><td><span class="pill c">CF-03</span></td></tr>
+      <tr><td class="id">FI-02</td><td>What is due when depends on the pay way she chose — full, thirty and seventy, or four instalments through the finance partner.</td><td><span class="tag">PAYWAYS</span></td><td><span class="pill c">CF-04</span></td></tr>
+      <tr><td class="id">FI-03</td><td>Reminders before the due date, then a grace period, then overdue: activation is held and an action item is raised.</td><td><span class="tag">PAY-008/009</span></td><td><span class="pill t">Target</span></td></tr>
+      <tr><td class="id">FI-04</td><td>Cash received clears the receivable; revenue is recognised per verified session, with the remainder carried as deferred.</td><td><span class="tag">collectFor()</span></td><td><span class="pill t">Target — today it recognises monthly</span></td></tr>
+      <tr><td class="id">FI-05</td><td>Financed bookings: the provider settles HAWWA within the agreed days and carries the client instalments; the provider fee is a cost, not a client charge.</td><td><span class="tag">POLICY</span></td><td><span class="pill c">CF-02</span></td></tr>
+      <tr><td class="id">FI-06</td><td>Collection rate and days outstanding are reported against targets.</td><td><span class="tag">KPIS</span></td><td><span class="pill v">Verified</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout alert"><b>There is no payment integration in any file</b> No gateway, no finance partner, no webhook. The event that everything downstream waits on — payment posted — has no producer today. It is the longest external lead time in the build and should be started commercially before the code is.</div>
+</section>
+
+<section id="out">
+  <span class="snum">Section 8</span>
+  <h2>Money out</h2>
+  <div class="board"><svg viewBox="0 0 1282 916" width="100%" role="img" aria-label="Money out" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="848" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Sales &amp; CRM</text>
+<rect x="272" y="54" width="238" height="848" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Customer Experience</text>
+<rect x="518" y="54" width="238" height="848" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Operations</text>
+<rect x="764" y="54" width="238" height="848" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance</text>
+<rect x="1010" y="54" width="238" height="848" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Management</text>
+<path d="M887.0 148.0 V174.0 H641.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 264.0 V290.0 H887.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 380.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 496.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 612.0 V580.0 H1133.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<path d="M1133.0 612.0 V638.0 H887.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<path d="M887.0 612.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 728.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="783.0" y="84.0" width="208" height="64" rx="32.0" fill="#6E9A4A" opacity=".14" stroke="#6E9A4A" stroke-width="1.6"/>
+<text x="887.0" y="104.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">A verified session accrues</text>
+<text x="887.0" y="118.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">a vendor payable</text>
+<rect x="537.0" y="191.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="537.0" y="191.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="641.0" y="209.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Operations confirms the</text>
+<text x="641.0" y="223.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">plan is complete and</text>
+<text x="641.0" y="237.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">nothing is disputed</text>
+<text x="641.0" y="264.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">session:verified</text>
+<rect x="783.0" y="307.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="307.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="325.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Settlement run: vendor</text>
+<text x="887.0" y="339.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">balances due within ten</text>
+<text x="887.0" y="353.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">business days</text>
+<text x="887.0" y="380.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">FEES.settleDays</text>
+<rect x="783.0" y="423.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="423.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="441.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Commission payouts:</text>
+<text x="887.0" y="455.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">affiliates net 30, partners</text>
+<text x="887.0" y="469.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">on their own term</text>
+<text x="887.0" y="496.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">BR-12</text>
+<rect x="783.0" y="546.0" width="208" height="68" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="546.0" width="4" height="68" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="564.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Expenses: requested,</text>
+<text x="887.0" y="578.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">approved, invoiced, paid</text>
+<text x="887.0" y="605.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">EXP_STEPS</text>
+<rect x="1029.0" y="546.0" width="208" height="68" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="1029.0" y="546.0" width="4" height="68" rx="2" fill="#4E86C4"/>
+<text x="1133.0" y="564.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Anything above the approval</text>
+<text x="1133.0" y="578.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">threshold is signed off</text>
+<text x="1133.0" y="605.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">O4</text>
+<rect x="783.0" y="662.0" width="208" height="68" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="662.0" width="4" height="68" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="680.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Payroll: one run per closed</text>
+<text x="887.0" y="694.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">month</text>
+<text x="887.0" y="721.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">runPayroll()</text>
+<rect x="783.0" y="778.0" width="208" height="68" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="778.0" width="4" height="68" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="796.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Posted: cash out, payables</text>
+<text x="887.0" y="810.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">cleared, statements issued</text>
+<text x="887.0" y="837.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">COA</text>
+</svg></div>
+  <div class="cap"><b>G4.</b> Four payment streams, one approval gate, one posting discipline.</div>
+  <table class="rules">
+    <thead><tr><th>Stream</th><th>Trigger</th><th>Term</th><th>Posting</th></tr></thead>
+    <tbody>
+      <tr><td><b>Vendor advance</b></td><td>Client deposit clears</td><td>20 % of the vendor payout <span class="pill c">CF-05</span></td><td>Dr payables · Cr cash</td></tr>
+      <tr><td><b>Vendor balance</b></td><td>Verified delivery, settled on completion</td><td>Within 10 business days</td><td>Dr payables · Cr cash</td></tr>
+      <tr><td><b>Affiliate commission</b></td><td>Plan verified won and paid</td><td>Net 30 from verified activation</td><td>Dr commission expense · Cr commissions payable</td></tr>
+      <tr><td><b>Partner fee, rent or retainer</b></td><td>Per the partner's own term</td><td>Net 15 or 30, or monthly</td><td>Dr commission expense or opex · Cr payables</td></tr>
+      <tr><td><b>Expenses</b></td><td>Requested, approved, invoiced</td><td>Only an invoiced expense posts</td><td>Dr the cost centre's account · Cr cash</td></tr>
+      <tr><td><b>Payroll</b></td><td>One run per closed month</td><td>Base plus housing, transport and other</td><td>Dr salaries · Cr cash</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>Two gaps in the chart of accounts</b> There is a vendor sales commission account but no affiliate or partner commission line, and Finance covers six of the eight service categories. Both must be fixed before a single payout run is meaningful. <span class="tag">CF-19</span></div>
+  <div class="callout warn"><b>O5 · approval thresholds and segregation of duties</b> Expenses have an approval step but no threshold, and nothing prevents the same person approving and paying. For a business handling client money and vendor payouts, recommend: a value threshold above which Management approves, and a rule that the approver and the payer are never the same person. Neither exists in the files.</div>
+</section>
+
+<section id="close">
+  <span class="snum">Section 9</span>
+  <h2>The close, and reporting</h2>
+  <div class="board"><svg viewBox="0 0 1282 916" width="100%" role="img" aria-label="The close" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="848" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Sales &amp; CRM</text>
+<rect x="272" y="54" width="238" height="848" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Customer Experience</text>
+<rect x="518" y="54" width="238" height="848" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Operations</text>
+<rect x="764" y="54" width="238" height="848" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance</text>
+<rect x="1010" y="54" width="238" height="848" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Management</text>
+<path d="M887.0 148.0 V174.0 H641.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 148.0 V174.0 H149.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 264.0 V290.0 H887.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 264.0 V290.0 H887.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 380.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 496.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 612.0 V638.0 H1133.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M1133.0 728.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="783.0" y="84.0" width="208" height="64" rx="32.0" fill="#6E9A4A" opacity=".14" stroke="#6E9A4A" stroke-width="1.6"/>
+<text x="887.0" y="104.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">The period ends</text>
+<rect x="537.0" y="191.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="537.0" y="191.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="641.0" y="209.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Operations confirms open</text>
+<text x="641.0" y="223.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">sessions, disputes and</text>
+<text x="641.0" y="237.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">verifications outstanding</text>
+<text x="641.0" y="264.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">calendar</text>
+<rect x="45.0" y="198.0" width="208" height="68" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="198.0" width="4" height="68" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="216.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">CRM confirms won values and</text>
+<text x="149.0" y="230.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">that attribution is locked</text>
+<text x="149.0" y="257.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-03</text>
+<rect x="783.0" y="307.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="307.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="325.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Accruals: delivered not</text>
+<text x="887.0" y="339.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">verified, verified not</text>
+<text x="887.0" y="353.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">settled</text>
+<text x="887.0" y="380.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">journal</text>
+<rect x="783.0" y="423.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="423.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="441.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Bank, gateway and</text>
+<text x="887.0" y="455.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">finance-partner settlements</text>
+<text x="887.0" y="469.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">reconciled</text>
+<text x="887.0" y="496.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">POLICY</text>
+<rect x="783.0" y="546.0" width="208" height="68" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="546.0" width="4" height="68" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="564.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Trial balance, profit and</text>
+<text x="887.0" y="578.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">loss, cash flow</text>
+<text x="887.0" y="605.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">COA</text>
+<rect x="1029.0" y="655.0" width="208" height="82" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="1029.0" y="655.0" width="4" height="82" rx="2" fill="#4E86C4"/>
+<text x="1133.0" y="673.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Scorecard: contribution</text>
+<text x="1133.0" y="687.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">margin, take rate, net</text>
+<text x="1133.0" y="701.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">margin, collection rate</text>
+<text x="1133.0" y="728.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">KPIS</text>
+<rect x="1029.0" y="771.0" width="208" height="82" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="1029.0" y="771.0" width="4" height="82" rx="2" fill="#4E86C4"/>
+<text x="1133.0" y="789.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">The executive view reads</text>
+<text x="1133.0" y="803.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">these same figures, never</text>
+<text x="1133.0" y="817.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">its own</text>
+<text x="1133.0" y="844.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">R11</text>
+</svg></div>
+  <div class="cap"><b>G5.</b> Operations and Sales confirm reality before Finance closes on it; management reads the same numbers, never its own.</div>
+  <table>
+    <thead><tr><th>Step</th><th>What it catches</th></tr></thead>
+    <tbody>
+      <tr><td>Operations confirms open sessions and disputes</td><td>Delivered-but-unverified work that would otherwise sit as an unexplained payable</td></tr>
+      <tr><td>CRM confirms won values and locked attribution</td><td>Revenue credited to the wrong source, or a plan value that changed after Won</td></tr>
+      <tr><td>Accruals</td><td>Delivered not verified; verified not settled — the two states that fall between systems</td></tr>
+      <tr><td>Reconciliation</td><td>Bank, gateway and finance-partner settlements against what the ledger believes</td></tr>
+      <tr><td>Trial balance, profit and loss, cash flow</td><td>Anything that does not balance, before it becomes a quarter-long puzzle</td></tr>
+      <tr><td>Scorecard</td><td>Contribution margin, take rate, net margin, opex ratio, collection rate, days outstanding, growth</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>O6 · what is a period?</b> The prototypes scale figures by a period control because nothing is timestamped. Once real, a decision is needed: does the business report on calendar months (which cut plans in half) or on plan lifecycles (which do not align to accounting)? Recommend calendar months for accounting and a separate plan-cohort view for commercial analysis.</div>
+  <div class="callout warn"><b>O7 · three executive dashboards exist</b> Keep the newest, retire the other two, and make every figure a query over the store rather than an anchor typed into the file. Any dashboard with its own numbers will eventually contradict the ledger, and then nobody trusts either.</div>
+</section>
+
+<section id="controls">
+  <span class="snum">Section 10</span>
+  <h2>Controls and governance</h2>
+  <p class="lead">Sixteen platform invariants already exist in Configuration. They are written as rules to be enforced by code rather than by process, which is the right instinct — a rule that depends on somebody remembering is not a control.</p>
+  <table class="rules">
+    <thead><tr><th>Control</th><th>What it prevents</th><th>Enforced where</th></tr></thead>
+    <tbody>
+      <tr><td>Two transactions per booking; the fee never financed</td><td>Fee revenue disappearing into a financed package</td><td>Invoice creation</td></tr>
+      <tr><td>Commission deducted on every sale; PayLater uplift automatic</td><td>Manual commission arithmetic, and the errors that follow</td><td>Payout calculation</td></tr>
+      <tr><td>Discounts reduce HAWWA margin only</td><td>A promotion quietly cutting a vendor's payment</td><td>Pricing</td></tr>
+      <tr><td>Vendor share released only on verified delivery</td><td>Paying for work that did not happen</td><td>Settlement</td></tr>
+      <tr><td>Compliance lapse suspends allocation</td><td>An unlicensed person in a mother's home</td><td>Allocation</td></tr>
+      <tr><td>Vendor data separation</td><td>A vendor seeing her commercial or health data</td><td>Every read the vendor makes</td></tr>
+      <tr><td>Attribution locks at Won</td><td>Revenue being re-credited after the fact</td><td>Lead save</td></tr>
+      <tr><td>Every fee calculation logged</td><td>An unexplainable number on an invoice</td><td>Audit trail</td></tr>
+      <tr><td>No clinical claim in HAWWA material</td><td>Regulatory exposure</td><td>Content and catalogue</td></tr>
+    </tbody>
+  </table>
+  <h4>How decisions should be governed from here</h4>
+  <p>Three registers currently exist — Configuration holds twelve, the CRM holds six, and these workflow documents have added twenty-two more. They should merge into one register with an owner and a date per item, surfaced in the Operations queue when an item passes its date. A decision that stays open for months is not a decision that is hard; it is a decision nobody owns.</p>
+</section>
+
+<section id="deps">
+  <span class="snum">Section 11</span>
+  <h2>What Operations needs before it can exist</h2>
+  <table>
+    <thead><tr><th>Operations capability</th><th>Depends on</th><th>Specifically</th></tr></thead>
+    <tbody>
+      <tr><td>The queue</td><td>Every module</td><td>A shared action-item store and the events that populate it</td></tr>
+      <tr><td></td><td>Configuration</td><td>Item types, severities, owners and service levels — none defined</td></tr>
+      <tr><td>Allocation</td><td>Master calendar</td><td>Holds, locks, conflicts, drift, the assignment console</td></tr>
+      <tr><td></td><td>Services Management</td><td>Deployed staff and their service map</td></tr>
+      <tr><td>Verification</td><td>Configuration</td><td>The session status vocabulary including "Awaiting HAWWA"</td></tr>
+      <tr><td></td><td>Client portal</td><td>Her confirmation, if it is to count</td></tr>
+      <tr><td>Capacity planning</td><td>Care plans and calendar</td><td>Forward demand by category and area against deployed people</td></tr>
+      <tr><td>Money in</td><td>Payment gateway and finance partner</td><td>The payment-posted event — <b>no integration exists</b></td></tr>
+      <tr><td>Money out</td><td>Vendor records</td><td>Structured payout terms and per-vendor commission rates</td></tr>
+      <tr><td>The close</td><td>Finance</td><td>Eight categories, affiliate and partner accounts, real bookings rather than seeded ones</td></tr>
+      <tr><td>Reporting</td><td>The shared store</td><td>One set of figures; dashboards query, never hold</td></tr>
+    </tbody>
+  </table>
+  <div class="callout good"><b>Build order implied</b> Configuration (item types, severities, service levels, statuses, roles) → the shared action-item store and event bus → the calendar as the single source → Operations queue and allocation → verification → Finance streams → reporting. The Operations portal is the last thing to build and the first thing to design, because it is defined entirely by what everything else emits.</div>
+</section>
+
+<section id="decisions">
+  <span class="snum">Section 12</span>
+  <h2>Decision register</h2>
+  <p class="lead">Six conflicts that block internal operations, and eight questions this document raises. Tick and name; the state is kept in this browser.</p>
+
+  <div class="cf" data-id="O-CF-04"><div class="ch"><h4>What is "activation" and when is the balance due?</h4><span class="id2">CF-04</span></div>
+    <div class="why">Operations cannot hold a plan for non-payment, and Finance cannot chase, until the moment each amount falls due is defined once.</div>
+    <div class="rec"><b>Recommend</b> deposit paid = Booked; birth confirmed → balance requested; balance paid = Active.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="O-CF-10"><div class="ch"><h4>When is a referral commission earned?</h4><span class="id2">CF-10</span></div>
+    <div class="why">The CRM says verified won and paid; the affiliate portal says after delivery; the partner portal says on verification. Three different liabilities from the same event.</div>
+    <div class="rec"><b>Recommend</b> earned on first payment received, paid on the agreed term; the portals display the same two states.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="O-CF-13"><div class="ch"><h4>One session status vocabulary</h4><span class="id2">CF-13</span></div>
+    <div class="why">Verification, the queue, revenue recognition and vendor payment all read this one field, and three vocabularies exist.</div>
+    <div class="rec"><b>Recommend</b> held · scheduled · delivered · verified · moved · cancelled · no-show.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="O-CF-16"><div class="ch"><h4>The cancellation and refund policy</h4><span class="id2">CF-16</span></div>
+    <div class="why">Customer Experience cannot resolve a cancellation consistently, and Finance cannot post one, without it.</div>
+    <div class="rec"><b>Recommend</b> write it as Configuration parameters this week — tiers, no-shows, what returns as cash and what as credit.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="O-CF-19"><div class="ch"><h4>Finance covers six categories and has no commission accounts</h4><span class="id2">CF-19</span></div>
+    <div class="why">Two service families cannot be reported at all, and affiliate and partner payouts have nowhere to post.</div>
+    <div class="rec"><b>Recommend</b> eight categories from one Configuration list, and an affiliate and partner commission account added to the chart.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="O-CR-08"><div class="ch"><h4>Which lead score is real?</h4><span class="id2">CR-08</span></div>
+    <div class="why">Configuration adds points per event; the CRM weights six sub-scores. Band actions cannot be automated while both exist.</div>
+    <div class="rec"><b>Recommend</b> adopt the CRM's weighted model, publish the weights from Configuration, and delete the additive version.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <h3>New questions this document raises</h3>
+
+  <div class="cf q" data-id="O-Q1"><div class="ch"><h4>Who covers the queue outside working hours?</h4><span class="id2">O1</span></div>
+    <div class="why">Care runs seven days; the office runs Sunday to Thursday. A substitution request at 6am on a Saturday has nobody.</div>
+    <div class="rec"><b>Recommend</b> an on-call owner for alert-severity items only; everything else waits for the next working day, and the queue says so.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="O-Q2"><div class="ch"><h4>What are the service levels?</h4><span class="id2">O2</span></div>
+    <div class="why">Nothing in any file says how long an item may sit. Without targets, nothing can age, colour or escalate.</div>
+    <div class="rec"><b>Recommend</b> adopt the targets proposed in section 3, then hold them in Configuration.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="O-Q3"><div class="ch"><h4>What is she offered when something goes wrong?</h4><span class="id2">O3</span></div>
+    <div class="why">A complaint process exists; a remedy policy does not. Every complaint becomes an individual negotiation.</div>
+    <div class="rec"><b>Recommend</b> a short remedy ladder — apology, reschedule at no cost, change of person, partial credit — with an approval threshold above it.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="O-Q4"><div class="ch"><h4>Where is the forward capacity view?</h4><span class="id2">O4</span></div>
+    <div class="why">Every capacity number is a cap on an individual. Nothing compares next fortnight's demand to available people.</div>
+    <div class="rec"><b>Recommend</b> a weekly demand-versus-deployed view by category and area, as the second Operations screen.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="O-Q5"><div class="ch"><h4>Approval thresholds and segregation of duties</h4><span class="id2">O5</span></div>
+    <div class="why">Expenses have an approval step with no threshold, and nothing stops the same person approving and paying.</div>
+    <div class="rec"><b>Recommend</b> a value threshold for Management approval, and a hard rule that approver and payer differ.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="O-Q6"><div class="ch"><h4>What is a reporting period?</h4><span class="id2">O6</span></div>
+    <div class="why">Calendar months cut plans in half; plan lifecycles do not align to accounting.</div>
+    <div class="rec"><b>Recommend</b> calendar months for accounting, plus a plan-cohort view for commercial analysis.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="O-Q7"><div class="ch"><h4>Which executive dashboard is canonical?</h4><span class="id2">O7</span></div>
+    <div class="why">Three versions exist and every figure in all of them is typed in rather than queried.</div>
+    <div class="rec"><b>Recommend</b> keep the newest, retire the others, and let it hold no numbers of its own.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="O-Q8"><div class="ch"><h4>Who owns the decision register?</h4><span class="id2">O8</span></div>
+    <div class="why">Three registers exist across Configuration, the CRM and these documents, with no single owner and no dates.</div>
+    <div class="rec"><b>Recommend</b> merge into one register with an owner and a due date per item, surfaced in the queue when an item passes its date.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+</section>
+
+<section id="accept">
+  <span class="snum">Section 13</span>
+  <h2>Acceptance checklist</h2>
+  <ul class="check">
+    <li>Every one of the nine producers writes to one action queue, and resolving an item clears its badge at the source.</li>
+    <li>Each item carries a severity, an owner, a due date and a working deep link.</li>
+    <li>An item that passes its target ages, colours and escalates without anyone remembering to look.</li>
+    <li>A campaign cannot go live without an owner, a budget, targets and dates.</li>
+    <li>A referral commission appears as a liability at exactly one defined moment, and the portals show the same state.</li>
+    <li>Every booking raises two transactions and the fee is never financed.</li>
+    <li>Revenue is recognised per verified session, not per month.</li>
+    <li>No payout runs without an approver who is not the payer.</li>
+    <li>The trial balance balances, and every category and commission type has an account.</li>
+    <li>The executive view holds no figure of its own — every number is a query.</li>
+    <li>Every conflict and question in section 12 is ticked, with a name and a date.</li>
+  </ul>
+</section>
+
+<div class="foot">
+  <span>HAWWA · CRM &amp; BD, Operations and Finance · the fourth of four business documents</span>
+  <span>Companion to the Integration &amp; Development Note, Vendor Management, and The Client Journey</span>
+</div>
+</main>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('find'),note=document.getElementById('findnote'),t=[];
+  document.querySelectorAll('table tbody tr, .cf').forEach(function(el){t.push(el);});
+  box.addEventListener('input',function(){
+    var q=(box.value||'').trim().toLowerCase(),n=0;
+    t.forEach(function(el){var hit=!q||el.textContent.toLowerCase().indexOf(q)>-1;
+      el.classList.toggle('hide',!hit); if(hit&&q)n++;});
+    note.textContent=q?(n+' matching row'+(n===1?'':'s')):'Try queue, settlement, CF-19, escalation.';
+  });
+})();
+(function(){
+  var KEY='hawwa.opsdoc.confirm',saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+  document.querySelectorAll('.cf').forEach(function(card){
+    var id=card.dataset.id,cb=card.querySelector('input[type=checkbox]'),tx=card.querySelector('input[type=text]');
+    if(saved[id]){cb.checked=!!saved[id].on;tx.value=saved[id].by||'';card.classList.toggle('done',cb.checked);}
+    function save(){saved[id]={on:cb.checked,by:tx.value};card.classList.toggle('done',cb.checked);
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}}
+    cb.addEventListener('change',save);tx.addEventListener('input',save);
+  });
+})();
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function spy(){var y=window.scrollY+130,cur=0;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i;});
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script>
+</body>
+</html>

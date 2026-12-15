@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="hawwa-module" content="booking">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6E75FF">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<script src="assets/hawwa-core.js"></script>
+<script src="assets/hawwa-domain.js"></script>
+<script src="assets/hawwa-world.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAWWA — Book a consultation</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F8F9FE;--surface:#FFFFFF;--surface-alt:#F1EFFB;
+  --p:#6A6EDC;--p-hover:#585CC4;--haze:#C2C4EF;
+  --ink:#2A2A3C;--muted:#7C7B92;--faint:#A3A2B8;--border:#E7E5F2;
+  --sage:#8FB56B;--sage-l:#EFF5E9;--amber:#D9A441;--amber-l:#F7F1E4;
+  --rose:#C4657E;--rose-l:#FBEDF0;
+  --r:16px;--shadow-sm:0 8px 30px rgba(44,42,40,.05);--shadow:0 20px 50px rgba(44,42,40,.08);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Manrope',system-ui,sans-serif;font-size:14px;color:var(--ink);
+  background:var(--bg);-webkit-font-smoothing:antialiased;padding-bottom:70px;}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:400;letter-spacing:-.01em;}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:8px;}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#D8D5EC;border-radius:999px;border:2px solid var(--bg);}
+
+/* ── frame ── */
+.top{position:sticky;top:0;z-index:40;background:rgba(248,249,254,.72);
+  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  border-bottom:1px solid rgba(231,229,242,.75);}
+.top-in{max-width:1120px;margin:0 auto;padding:0 26px;height:72px;
+  display:flex;align-items:center;gap:14px;}
+.mark{display:flex;align-items:center;gap:10px;}
+.mark b{font-family:'Playfair Display',Georgia,serif;font-size:25px;font-weight:400;
+  color:var(--p);letter-spacing:.06em;}
+.mark span{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--p);background:var(--surface-alt);border-radius:999px;padding:5px 11px;}
+.help{margin-left:auto;font-size:13px;color:var(--muted);}
+.help a{color:var(--p);text-decoration:none;font-weight:500;}
+.wrap{max-width:1120px;margin:0 auto;padding:34px 26px 0;}
+
+/* ── stepper ── */
+.steps{display:flex;align-items:center;gap:0;margin-bottom:32px;flex-wrap:wrap;}
+.stp{display:flex;align-items:center;gap:10px;padding-right:14px;}
+.stp .n{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;
+  align-items:center;justify-content:center;font-size:12px;font-weight:600;
+  background:#EDECF6;color:var(--faint);transition:.24s var(--ease);}
+.stp .t{font-size:13px;color:var(--faint);white-space:nowrap;}
+.stp.done .n{background:var(--sage-l);color:#5C7F42;}
+.stp.done .t{color:var(--muted);}
+.stp.now .n{background:var(--p);color:#fff;box-shadow:0 0 0 5px var(--surface-alt);}
+.stp.now .t{color:var(--ink);font-weight:500;}
+.stp .rule{width:34px;height:1px;background:var(--border);margin-left:4px;}
+@media(max-width:760px){.stp .t{display:none;}.stp .rule{width:20px;}}
+
+/* ── layout ── */
+.cols{display:grid;grid-template-columns:1fr 316px;gap:22px;align-items:start;}
+@media(max-width:940px){.cols{grid-template-columns:1fr;}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  box-shadow:var(--shadow-sm);padding:26px 28px;margin-bottom:18px;}
+.eyebrow{font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);}
+h2{font-size:26px;margin:9px 0 8px;}
+.lede{font-size:13.5px;color:var(--muted);line-height:1.7;max-width:62ch;}
+.sect{font-size:19px;margin-bottom:4px;}
+.sect-s{font-size:12.5px;color:var(--faint);margin-bottom:20px;}
+
+/* ── type cards ── */
+.types{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.types.three{grid-template-columns:repeat(3,1fr);}
+@media(max-width:760px){.types.three{grid-template-columns:1fr;}}
+.type .nm{display:block;}
+@media(max-width:620px){.types{grid-template-columns:1fr;}}
+.type{text-align:left;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:20px;cursor:pointer;display:flex;gap:14px;
+  transition:transform .22s var(--ease),box-shadow .22s ease,border-color .22s ease;}
+.type:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--haze);}
+.type.on{border-color:var(--p);background:var(--surface-alt);
+  box-shadow:0 0 0 3px rgba(106,110,220,.14),0 10px 26px rgba(106,110,220,.14);}
+.type.on .ic{background:var(--p);color:#fff;}
+.type.on .nm{color:var(--ink);font-weight:600;}
+.type.on::before{content:'';position:absolute;top:12px;right:12px;width:20px;height:20px;
+  border-radius:50%;background:var(--p) no-repeat center/11px 11px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.6 4.4 4.4L19 7.4'/%3E%3C/svg%3E");}
+.type{position:relative;}
+.inf{position:absolute;top:12px;right:12px;width:20px;height:20px;border-radius:50%;
+  border:1px solid var(--border);background:#fff;color:var(--faint);font-size:11px;
+  font-style:italic;font-family:'Playfair Display',Georgia,serif;
+  display:flex;align-items:center;justify-content:center;transition:.2s var(--ease);}
+.inf:hover,.inf.lit{background:var(--p);border-color:var(--p);color:#fff;}
+.type.on .inf{display:none;}
+.segb.on{background:var(--p);color:#fff;font-weight:600;box-shadow:0 6px 16px rgba(106,110,220,.24);}
+.day.on,.slot.on{box-shadow:0 0 0 3px rgba(106,110,220,.16),0 10px 24px rgba(106,110,220,.26);}
+.chip.on{font-weight:500;}
+.type .ic{width:40px;height:40px;border-radius:12px;flex-shrink:0;display:flex;
+  align-items:center;justify-content:center;background:var(--surface-alt);color:var(--p);}
+.type .nm{font-size:15px;font-weight:500;line-height:1.35;}
+.type .ds{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.6;}
+.type .mt{font-size:11.5px;color:var(--faint);margin-top:9px;display:flex;gap:10px;flex-wrap:wrap;}
+.type .mt b{font-weight:600;color:var(--p);}
+
+/* ── calendar ── */
+.calbar{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.calbar .mn{font-family:'Playfair Display',Georgia,serif;font-size:20px;flex:1;}
+.nb{width:34px;height:34px;border-radius:11px;border:1px solid var(--border);background:#fff;
+  color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:.2s var(--ease);}
+.nb:hover:not(:disabled){border-color:var(--haze);color:var(--p);background:var(--surface-alt);}
+.nb:disabled{opacity:.35;cursor:not-allowed;}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.dow{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--faint);text-align:center;padding:4px 0 8px;}
+.day{aspect-ratio:1;border:1px solid var(--border);border-radius:12px;background:#fff;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;font-size:14px;color:var(--ink);transition:.18s var(--ease);}
+.day:hover:not(.off){border-color:var(--haze);background:var(--surface-alt);}
+.day .dot{width:5px;height:5px;border-radius:50%;background:var(--sage);}
+.day.off{color:#C9C7D8;background:#FCFCFE;cursor:not-allowed;border-color:#F1F0F7;}
+.day.off .dot{visibility:hidden;}
+.day.blank{border:none;background:none;cursor:default;}
+.day.on{background:var(--p);border-color:var(--p);color:#fff;
+  box-shadow:0 8px 20px rgba(106,110,220,.24);}
+.day.on .dot{background:rgba(255,255,255,.85);}
+.key{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:16px;
+  font-size:12px;color:var(--muted);}
+.key i{width:5px;height:5px;border-radius:50%;background:var(--sage);
+  display:inline-block;margin-right:7px;vertical-align:middle;}
+.key s{width:11px;height:11px;border-radius:3px;background:#F1F0F7;display:inline-block;
+  margin-right:7px;vertical-align:middle;}
+
+/* ── slots ── */
+.slotgrp{margin-bottom:20px;}
+.slotgrp:last-child{margin-bottom:0;}
+.slot-h{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--faint);margin-bottom:11px;}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;}
+.slot{border:1px solid var(--border);border-radius:12px;background:#fff;padding:12px 10px;
+  cursor:pointer;text-align:center;transition:.2s var(--ease);}
+.slot:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm);border-color:var(--haze);}
+.slot.on{background:var(--p);border-color:var(--p);color:#fff;
+  box-shadow:0 8px 20px rgba(106,110,220,.24);}
+.slot .tm{font-size:15px;font-weight:500;}
+.slot .av{font-size:11px;color:var(--faint);margin-top:4px;}
+.slot.on .av{color:rgba(255,255,255,.82);}
+
+/* ── form ── */
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:620px){.frow{grid-template-columns:1fr;}}
+.fg{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;}
+.fl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);}
+.fi{padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#fff;
+  outline:none;transition:.18s ease;}
+.fi:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(106,110,220,.1);}
+.fi.bad{border-color:var(--rose);background:var(--rose-l);}
+textarea.fi{resize:vertical;min-height:82px;line-height:1.6;}
+.chk{display:flex;gap:11px;align-items:flex-start;font-size:12.5px;color:var(--muted);
+  line-height:1.65;cursor:pointer;}
+.chk input{accent-color:var(--p);margin-top:2px;width:16px;height:16px;flex-shrink:0;}
+.err{font-size:12px;color:var(--rose);margin-top:-8px;margin-bottom:14px;display:none;}
+.err.on{display:block;}
+
+/* ── summary ── */
+.side{position:sticky;top:96px;}
+.sum{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  box-shadow:var(--shadow-sm);padding:22px 24px;}
+.sum h3{font-size:18px;margin-bottom:16px;}
+.srow{display:flex;justify-content:space-between;gap:14px;padding:11px 0;
+  border-bottom:1px solid #F1F0F7;font-size:13px;}
+.srow:last-of-type{border-bottom:none;}
+.srow span{color:var(--muted);flex-shrink:0;}
+.srow b{font-weight:500;text-align:right;}
+.srow.empty b{color:var(--faint);font-weight:400;}
+.note{background:#EAF2FC;border:1px solid rgba(78,134,196,.2);border-radius:12px;
+  padding:13px 15px;font-size:12.5px;color:#3C6FA8;line-height:1.65;
+  display:flex;gap:10px;margin-top:16px;}
+
+/* ── actions ── */
+.bar{display:flex;gap:12px;align-items:center;margin-top:22px;}
+.btn{padding:13px 24px;border-radius:12px;border:1px solid var(--border);background:#fff;
+  color:var(--muted);font-weight:500;cursor:pointer;transition:.22s var(--ease);
+  box-shadow:var(--shadow-sm);}
+.btn:hover{border-color:var(--haze);color:var(--p);background:var(--surface-alt);}
+.btn.pri{background:var(--p);border-color:var(--p);color:#fff;font-weight:600;
+  box-shadow:0 8px 20px rgba(106,110,220,.24);}
+.btn.pri:hover{background:var(--p-hover);border-color:var(--p-hover);color:#fff;}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn.gh{box-shadow:none;border-color:transparent;background:none;}
+
+/* ── empty + done ── */
+.empty{padding:34px 20px;text-align:center;color:var(--faint);font-size:13px;line-height:1.7;}
+.empty b{display:block;font-size:14.5px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+.done{text-align:center;padding:22px 10px 8px;}
+.tick{width:70px;height:70px;border-radius:50%;background:var(--sage-l);color:#5C7F42;
+  display:flex;align-items:center;justify-content:center;margin:0 auto 20px;}
+.ref{display:inline-block;font-size:13px;font-weight:600;color:var(--p);
+  background:var(--surface-alt);border-radius:999px;padding:8px 18px;margin:16px 0 6px;
+  letter-spacing:.06em;}
+
+/* ── language switch ── */
+.lang{margin-top:26px;padding-top:22px;border-top:1px solid var(--border);}
+.segbtns{display:inline-flex;background:var(--surface-alt);border-radius:999px;padding:4px;gap:4px;}
+.segb{border:none;background:none;border-radius:999px;padding:9px 22px;cursor:pointer;
+  font-size:13.5px;color:var(--muted);transition:.22s var(--ease);}
+.segb:hover{color:var(--p);}
+.segb.on{background:#fff;color:var(--ink);font-weight:500;box-shadow:var(--shadow-sm);}
+.pd{font-size:12.5px;color:var(--faint);line-height:1.6;margin-top:11px;}
+
+/* ── sections inside the details step ── */
+.block{margin-top:26px;padding-top:22px;border-top:1px solid var(--border);}
+.blk-h{font-family:'Playfair Display',Georgia,serif;font-size:18px;margin-bottom:14px;}
+.tabs{display:flex;gap:6px;background:var(--surface-alt);border-radius:14px;padding:5px;
+  margin-bottom:18px;flex-wrap:wrap;}
+.tab{flex:1;min-width:118px;border:none;background:none;border-radius:11px;padding:11px 14px;
+  cursor:pointer;font-size:13.5px;color:var(--muted);transition:.22s var(--ease);}
+.tab:hover{color:var(--p);}
+.tab.on{background:#fff;color:var(--ink);font-weight:500;box-shadow:var(--shadow-sm);}
+.read{display:flex;flex-direction:column;gap:5px;border-radius:12px;padding:14px 16px;
+  margin-top:14px;font-size:13px;line-height:1.6;}
+.read b{font-weight:600;font-size:14.5px;}
+.read span{opacity:.88;}
+.read.sage{background:var(--sage-l);color:#4E7038;border:1px solid rgba(143,181,107,.28);}
+.read.blue{background:#EAF2FC;color:#3C6FA8;border:1px solid rgba(78,134,196,.22);}
+.read.amber{background:var(--amber-l);color:#8A6A22;border:1px solid rgba(217,164,65,.28);}
+.read.rose{background:var(--rose-l);color:#A5455A;border:1px solid rgba(196,101,126,.26);}
+
+/* ── areas of interest ── */
+.chips{display:flex;flex-wrap:wrap;gap:9px;}
+.chip{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--border);
+  background:#fff;border-radius:999px;padding:9px 17px 9px 14px;
+  font-size:13px;color:var(--muted);cursor:pointer;transition:.2s var(--ease);}
+.chip svg{color:var(--faint);transition:color .2s ease;flex-shrink:0;}
+.chip:hover svg{color:var(--p);}
+.chip.on svg{color:#fff;}
+.chip:hover{border-color:var(--haze);color:var(--p);background:var(--surface-alt);}
+.chip.on{background:var(--p);border-color:var(--p);color:#fff;
+  box-shadow:0 6px 16px rgba(106,110,220,.22);}
+
+@keyframes wordIn{from{opacity:0;transform:translateY(10px);filter:blur(4px);}
+  to{opacity:1;transform:none;filter:blur(0);}}
+@keyframes lineIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+h2.writing .w{display:inline-block;opacity:0;animation:wordIn .5s cubic-bezier(.22,1,.36,1) both;}
+.lede .ln{display:inline;opacity:0;animation:lineIn .55s ease-out both;}
+.stepwrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:32px;}
+.stepwrap .steps{margin-bottom:0;}
+.mins{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;
+  color:var(--muted);background:var(--surface);border:1px solid var(--border);
+  border-radius:999px;padding:7px 14px;box-shadow:var(--shadow-sm);white-space:nowrap;}
+.mins svg{color:var(--faint);}
+@keyframes rise{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+.rise{animation:rise .5s ease-out both;}
+.rise:nth-child(2){animation-delay:.05s;}
+.rise:nth-child(3){animation-delay:.1s;}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="mark">
+      <svg width="30" height="30" viewBox="0 0 260 260" aria-hidden="true">
+        <circle cx="178" cy="42" r="20" fill="#6A6EDC"/>
+        <path d="M172 74C132 106 130 144 156 178c22 28 18 54-14 72 56-12 78-60 52-102-24-38-34-52-22-74Z" fill="#6A6EDC"/>
+        <circle cx="98" cy="106" r="13" fill="#C2C4EF"/>
+        <path d="M96 126c-26 20-30 50-8 74 14 16 12 34-8 46 38-10 52-44 34-70-14-20-22-34-18-50Z" fill="#C2C4EF"/>
+      </svg>
+      <b>HAWWA</b><span>Consultation</span>
+    </div>
+    <div class="help">Need help? <a href="tel:+97450159515">+974 5015 9515</a></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stepwrap">
+    <div class="steps" id="steps"></div>
+    <span class="mins"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/>
+      <path d="M12 7.4V12l3 1.8"/></svg>Takes 2&ndash;3 minutes</span>
+  </div>
+  <div class="cols">
+    <div id="stage"></div>
+    <div class="side" id="side"></div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+/* ═══════════ what can be booked ═══════════ */
+const KINDS=[
+ {id:'initial',name:'Initial consultation',mins:45,
+  icon:'<circle cx="12" cy="8.4" r="3.6"/><path d="M5 20c.6-3.6 3.4-5.6 7-5.6s6.4 2 7 5.6"/>'},
+ {id:'review',name:'Care plan review',mins:30,
+  icon:'<rect x="4.4" y="3.4" width="15.2" height="17.2" rx="3"/><path d="M8.4 9h7.2M8.4 13h7.2M8.4 17h4"/>'}
+];
+const MODES=[
+ {id:'office',name:'At our office',onsite:true,
+  icon:'<path d="M3.4 20.6h17.2"/><path d="M5.4 20.6V9.4l6.6-4.4 6.6 4.4v11.2"/><path d="M10 20.6v-4.4h4v4.4"/>'},
+ {id:'home',name:'At your home',visit:true,travel:30,
+  icon:'<path d="M3.6 10.4 12 3.8l8.4 6.6v8.2a1.8 1.8 0 0 1-1.8 1.8H5.4a1.8 1.8 0 0 1-1.8-1.8Z"/><path d="M9.4 20.4v-6.6h5.2v6.6"/>'},
+ {id:'virtual',name:'Virtual',
+  icon:'<rect x="2.6" y="6" width="13" height="12" rx="3"/><path d="m15.6 11 5.8-3.2v8.4L15.6 13Z"/>'}
+];
+
+/* ── the consultation runs in one of these; consultants are matched to it ── */
+const LANGS=['English','Arabic'];
+
+/* ── areas of interest — the vendor registration categories, verbatim.
+   Do not reword these: a mother's interest has to map to a vendor's service. ── */
+const INTERESTS=[
+ ['Household Assistance','<path d="M3.6 10.4 12 3.8l8.4 6.6v8.2a1.8 1.8 0 0 1-1.8 1.8H5.4a1.8 1.8 0 0 1-1.8-1.8Z"/><path d="M9.4 20.4v-6.6h5.2v6.6"/>'],
+ ['Cleaning','<path d="M8.6 9.4V4.6a2 2 0 0 1 4 0v4.8"/><path d="M6.6 9.4h8v4.2a5 5 0 0 1-1.4 3.5l-2.6 2.7-2.6-2.7a5 5 0 0 1-1.4-3.5Z"/><path d="M17 5.4l2.6-1.4M17.8 9h3M17.4 12.6l2.8 1.2"/>'],
+ ['Cooking','<path d="M4.6 9.6h14.8v5.2a5 5 0 0 1-5 5h-4.8a5 5 0 0 1-5-5Z"/><path d="M19.4 11.4h1.2a1.8 1.8 0 0 1 0 3.6h-1.2"/><path d="M9 6.6c0-1.2 1.2-1.2 1.2-2.4M13 6.6c0-1.2 1.2-1.2 1.2-2.4"/>'],
+ ['Caretaking','<circle cx="12" cy="7.6" r="3.4"/><path d="M6.2 20.4a5.8 5.8 0 0 1 11.6 0"/><path d="M9.6 7.2h.01M14.4 7.2h.01"/>'],
+ ['Massage','<path d="M4.4 13.4c2.4-2.6 5-3.9 7.6-3.9s5.2 1.3 7.6 3.9"/><path d="M6.8 17.6c1.7-1.6 3.4-2.4 5.2-2.4s3.5.8 5.2 2.4"/><path d="M12 6.4c0-1.4.9-2.6 2.6-2.8-.5 1.6-1.4 2.5-2.6 2.8Zm0 0c0-1.4-.9-2.6-2.6-2.8.5 1.6 1.4 2.5 2.6 2.8Z"/>'],
+ ['Lactation','<path d="M12 3.6c3.4 4 5.4 6.7 5.4 9.4a5.4 5.4 0 0 1-10.8 0c0-2.7 2-5.4 5.4-9.4Z"/><path d="M9.6 13.4a2.4 2.4 0 0 0 2.4 2.4"/>'],
+ ['Mental Health','<path d="M9.4 20.4v-2.6a5.6 5.6 0 0 1-3-5c0-3.4 2.8-6.2 6.4-6.2 3.2 0 5.8 2.2 5.8 5.2 0 1.6-.8 2.4-2 2.4h-1v1.6a2 2 0 0 1-2 2h-1.4v2.6Z"/><path d="M12 3.6v1.2"/>'],
+ ['Mindfulness','<path d="M12 20.4c-4.4 0-8-2.4-8-5.4 2 0 3.8.6 5.2 1.6"/><path d="M12 20.4c4.4 0 8-2.4 8-5.4-2 0-3.8.6-5.2 1.6"/><path d="M12 20.4c-2-2.6-3-5-3-7.2 0-2.6 1-5 3-7.2 2 2.2 3 4.6 3 7.2 0 2.2-1 4.6-3 7.2Z"/>']
+];
+
+/* ═══════════ who can take them ═══════════
+   days: 0 = Sunday. Qatar working week runs Sunday to Thursday, with Huda
+   covering Saturdays for mothers who cannot take a weekday call.          */
+const CONSULTANTS=[
+ {id:'ST-A',name:'Dr. Aisha Rahman',role:'Lead consultant',visits:true,onsite:true,langs:['English','Arabic'],
+  days:[0,1,2,3,4],hours:[[9,13],[14,18]],leave:['2026-08-20','2026-08-21']},
+ {id:'ST-S',name:'Sara N.',role:'Client success',visits:false,onsite:true,langs:['English'],
+  days:[0,1,2,3,4],hours:[[10,14]],leave:['2026-09-02']},
+ {id:'ST-H',name:'Huda M.',role:'Client success',visits:true,onsite:true,langs:['English','Arabic'],
+  days:[1,2,3,4,6],hours:[[11,15],[16,19]],leave:[]}
+];
+/* home visits: start on the hour, run 10:00-16:00 only, and hold a travel
+   buffer after the appointment so the day cannot be booked bumper to bumper */
+const VISIT_WINDOW=[10,16];
+/* service coverage areas — the vendor registration list, verbatim */
+const AREAS=['Doha — West Bay','Doha — The Pearl','Doha — Lusail / Lusail City','Doha — Al Sadd',
+ 'Doha — Al Waab','Doha — Old Airport','Doha — Msheireb','Doha — Aspire / Al Aziziyah',
+ 'Doha — Najma / Mansoura','Al Rayyan','Al Wakrah','Al Khor & Al Thakhira','Al Daayen',
+ 'Umm Salal','Al Shahaniya','Al Shamal','Education City'];
+/* already taken — a slot only shows when at least one consultant is free */
+const BOOKED=HW.p('bk.BOOKED',{
+ '2026-08-16':{'ST-A':['09:00','09:30','10:00','11:00'],'ST-S':['10:00','10:30','11:00']},
+ '2026-08-17':{'ST-A':['14:00','14:30','15:00'],'ST-S':['10:00'],'ST-H':['11:00','11:30']},
+ '2026-08-18':{'ST-A':['09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30'],
+               'ST-S':['10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30'],
+               'ST-H':['11:00','11:30','12:00','12:30','13:00','13:30','14:00','14:30']},
+ '2026-08-19':{'ST-H':['16:00','16:30','17:00']},
+ '2026-08-24':{'ST-A':['09:00','10:00','11:00'],'ST-H':['11:00','12:00']}
+});
+
+const TODAY=HW.TODAY;
+const STEP=30;                                   /* the grid is half-hourly */
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const t2m=t=>{const[h,m]=t.split(':').map(Number);return h*60+m;};
+const m2t=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const longDate=s=>new Date(s+'T00:00:00').toLocaleDateString('en-GB',
+  {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+/* ═══════════ availability ═══════════ */
+const hold=t=>t.mins+(t.travel||0);          /* time the consultant loses */
+function freeAt(c,date,start,t){
+  const d=new Date(date+'T00:00:00');
+  if(c.days.indexOf(d.getDay())<0)return false;
+  if(c.leave.indexOf(date)>=0)return false;
+  if(t.visit&&!c.visits)return false;
+  if(t.onsite&&!c.onsite)return false;
+  if(c.langs.indexOf(S.lang)<0)return false;
+  if(t.visit){
+    if(start%60!==0)return false;
+    if(start<VISIT_WINDOW[0]*60||start+t.mins>VISIT_WINDOW[1]*60)return false;
+  }
+  const need=hold(t);
+  if(!c.hours.some(([a,b])=>start>=a*60&&start+need<=b*60))return false;
+  const taken=(BOOKED[date]||{})[c.id]||[];
+  for(let m=start;m<start+need;m+=STEP) if(taken.indexOf(m2t(m))>=0)return false;
+  return true;
+}
+/* every start time on a date with at least one consultant free */
+function slotsOn(date,t){
+  if(!date||date<=TODAY||!t)return [];
+  const out=[],seen={};
+  CONSULTANTS.forEach(c=>c.hours.forEach(([a,b])=>{
+    for(let m=a*60;m+hold(t)<=b*60;m+=STEP) seen[m]=true;}));
+  Object.keys(seen).map(Number).sort((x,y)=>x-y).forEach(m=>{
+    const who=CONSULTANTS.filter(c=>freeAt(c,date,m,t));
+    if(who.length)out.push({t:m2t(m),who});
+  });
+  return out;
+}
+const hasSlots=(date,t)=>slotsOn(date,t).length>0;
+
+/* ═══════════ state ═══════════ */
+const S={step:1,kind:null,mode:null,lang:'English',date:null,time:null,who:null,
+  month:new Date(TODAY+'T00:00:00'),form:{},tab:'expecting',ref:null};
+
+/* ── where the mother is, worked out from one date ── */
+const dayDiff=(a,b)=>Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/864e5);
+const wd=n=>{const w=Math.floor(n/7),d=n%7;
+  return w+' week'+(w===1?'':'s')+(d?' + '+d+' day'+(d===1?'':'s'):'');};
+function gestation(due){
+  if(!due)return null;
+  const left=dayDiff(due,TODAY),g=280-left;
+  if(g<0)return {bad:'That is more than 40 weeks away — please check the date.'};
+  if(g>310)return {bad:'That date has passed. If the baby has arrived, use the next tab.'};
+  if(left<0)return {tone:'amber',txt:'Past the due date by '+wd(-left),
+    sub:'We will treat this as urgent and offer the earliest consultation we have.'};
+  const w=Math.floor(g/7);
+  const tri=w<14?'first trimester':w<28?'second trimester':'third trimester';
+  return {tone:w>=34?'amber':'sage',txt:wd(g)+' pregnant',
+    sub:tri.charAt(0).toUpperCase()+tri.slice(1)+' · '+wd(left)+' until the due date'
+      +(w>=34?' — the point at which most mothers start booking care.':'')};
+}
+function postpartum(dob){
+  if(!dob)return null;
+  const n=dayDiff(TODAY,dob);
+  if(n<0)return {bad:'That date is in the future. If you are still expecting, use the first tab.'};
+  if(n>730)return {bad:'That is over two years ago — please check the date.'};
+  return {tone:n<=40?'sage':'blue',txt:wd(n)+' postpartum',
+    sub:n<=40?'Inside the first forty days, when recovery support matters most.'
+      :n<=180?'Still within the first six months — recovery and feeding support both apply.'
+      :'We can still help with sleep, nutrition and household support.'};
+}
+const kindOf=()=>KINDS.find(k=>k.id===S.kind);
+const modeOf=()=>MODES.find(m=>m.id===S.mode);
+const ready=()=>!!(S.kind&&S.mode);
+/* one object the availability engine can read */
+function T(){
+  const k=kindOf()||KINDS[0],m=modeOf()||MODES[2];
+  return {name:k.name,mins:k.mins,mode:m.name,visit:!!m.visit,onsite:!!m.onsite,travel:m.travel||0};
+}
+
+const STEPS=[[1,'Consultation'],[2,'Date'],[3,'Time'],[4,'Your details'],[5,'Confirmed']];
+function drawSteps(){
+  $('steps').innerHTML=STEPS.map((s,i)=>
+    `<div class="stp ${S.step>s[0]?'done':S.step===s[0]?'now':''}">
+      <div class="n">${S.step>s[0]?'&#10003;':s[0]}</div><div class="t">${s[1]}</div>
+      ${i<STEPS.length-1?'<div class="rule"></div>':''}</div>`).join('');
+}
+
+/* ═══════════ screens ═══════════ */
+function screen1(){
+  const opt=(list,sel,fn,info)=>list.map(o=>`<button class="type ${sel===o.id?'on':''}" data-id="${o.id}"
+    onclick="${fn}('${o.id}')">
+    <span class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${o.icon}</svg></span>
+    <span><span class="nm">${o.name}</span>${o.mins?`<span class="mt"><span>${o.mins} minutes</span>
+      <span>&middot;</span><b>Free</b></span>`:''}</span>
+    ${info?`<span class="inf ${INFO_OPEN===o.id?'lit':''}" data-for="${o.id}" role="button"
+      title="What this means" onclick="showInfo('${o.id}',event)">i</span>`:''}</button>`).join('');
+  return `<div class="card rise">
+    <div class="eyebrow">Step 1 of 4</div>
+    <h2 class="${ANIM?'writing':''}">${hd('Book a consultation')}</h2>
+    <p class="lede">${ld('Free, and nothing is committed on the call.',.28)}</p>
+
+    <div class="block" style="border-top:none;padding-top:22px;margin-top:18px">
+      <div class="blk-h">Which consultation?</div>
+      <div class="types" id="kindGrp">${opt(KINDS,S.kind,'pickKind',true)}</div>
+      <div class="pd" id="kindHint">${kindHint()}</div>
+    </div>
+
+    <div class="block">
+      <div class="blk-h">Where?</div>
+      <div class="types three" id="modeGrp">${opt(MODES,S.mode,'pickMode',true)}</div>
+      <div class="pd" id="modeHint">${modeHint()}</div>
+    </div>
+
+    <div class="block">
+      <div class="blk-h">Language</div>
+      <div class="segbtns" id="langGrp">${LANGS.map(l=>`<button class="segb ${S.lang===l?'on':''}"
+        data-id="${l}" onclick="pickLang('${l}')">${l}</button>`).join('')}</div>
+      <div class="pd">We match a consultant who speaks it, so the times offered change.</div>
+    </div>
+
+    <div class="bar"><button class="btn pri" id="next1" onclick="go(2)" ${ready()?'':'disabled'}>
+      Choose a date &rarr;</button></div></div>`;
+}
+const KINDINFO={
+ initial:'Your first conversation with HAWWA. We go through where you are, what support you have at home and what a care plan could cover. You leave with a written plan and no obligation.',
+ review:'For mothers who already have a plan drafted or care underway. We walk through it together and change what is not working.'
+};
+const MODEINFO={
+ office:'HAWWA, QSTP Incubation Centre, Education City, Doha. Parking is on site. Free.',
+ home:'A consultant comes to you, anywhere in our coverage areas. Visits run 10:00 to 16:00 and start on the hour. Free.',
+ virtual:'We send the joining link by WhatsApp and email as soon as you book, and again an hour before. Free.'
+};
+let INFO_KIND=null,INFO_OPEN=null;
+const kindHint=()=>{const k=INFO_KIND||S.kind;return k?KINDINFO[k]:'';};
+const modeHint=()=>{const k=INFO_OPEN||S.mode;return k?MODEINFO[k]:'';};
+function showInfo(id,e){
+  if(e){e.stopPropagation();e.preventDefault();}
+  const kind=!!KINDINFO[id];
+  if(kind)INFO_KIND=INFO_KIND===id?null:id; else INFO_OPEN=INFO_OPEN===id?null:id;
+  const hint=$(kind?'kindHint':'modeHint');
+  if(hint)hint.textContent=kind?kindHint():modeHint();
+  const grp=kind?'kindGrp':'modeGrp',open=kind?INFO_KIND:INFO_OPEN;
+  document.querySelectorAll('#'+grp+' .inf').forEach(b=>
+    b.classList.toggle('lit',b.dataset.for===open));
+}
+
+function screen2(){
+  const m=S.month,y=m.getFullYear(),mo=m.getMonth();
+  const first=new Date(y,mo,1),lead=first.getDay(),len=new Date(y,mo+1,0).getDate();
+  const cur=new Date(TODAY+'T00:00:00');
+  const back=y>cur.getFullYear()||(y===cur.getFullYear()&&mo>cur.getMonth());
+  let cells='';
+  for(let i=0;i<lead;i++)cells+='<div class="day blank"></div>';
+  for(let d=1;d<=len;d++){
+    const ds=y+'-'+pad(mo+1)+'-'+pad(d);
+    const ok=hasSlots(ds,T());
+    cells+=`<button class="day ${ok?'':'off'} ${S.date===ds?'on':''}" data-d="${ds}"
+      ${ok?`onclick="pickDate('${ds}')"`:'disabled'}>
+      ${d}<span class="dot"></span></button>`;
+  }
+  return `<div class="card rise">
+    <div class="eyebrow">Step 2 of 4</div>
+    <h2 class="${ANIM?'writing':''}">${hd('Pick a day')}</h2>
+    <p class="lede">Only days with at least one consultant free for a ${T().mins}-minute
+      ${T().mode.toLowerCase()} can be selected.${T().visit?' Home visits run between 10:00 and 16:00.':''}</p>
+    <div class="calbar" style="margin-top:24px">
+      <button class="nb" onclick="shift(-1)" ${back?'':'disabled'} aria-label="Previous month">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"/></svg></button>
+      <div class="mn">${m.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</div>
+      <button class="nb" onclick="shift(1)" aria-label="Next month">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5 7 7-7 7"/></svg></button>
+    </div>
+    <div class="cal">
+      ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="dow">${d}</div>`).join('')}
+      ${cells}</div>
+    <div class="key"><span><i></i>Consultant available</span><span><s></s>Fully booked or closed</span></div>
+    <div class="bar"><button class="btn gh" onclick="go(1)">&larr; Back</button>
+      <button class="btn pri" id="next2" onclick="go(3)" ${S.date?'':'disabled'}>Choose a time &rarr;</button></div></div>`;
+}
+
+function screen3(){
+  const list=slotsOn(S.date,T());
+  const band=t=>t2m(t)<12*60?'Morning':t2m(t)<16*60?'Afternoon':'Evening';
+  const groups={};
+  list.forEach(s=>{(groups[band(s.t)]=groups[band(s.t)]||[]).push(s);});
+  const body=list.length?['Morning','Afternoon','Evening'].filter(g=>groups[g]).map(g=>
+    `<div class="slotgrp"><div class="slot-h">${g}</div><div class="slots">
+      ${groups[g].map(s=>`<button class="slot ${S.time===s.t?'on':''}" data-t="${s.t}" onclick="pickTime('${s.t}')">
+        <div class="tm">${s.t}</div>
+        <div class="av">${s.who.length} consultant${s.who.length>1?'s':''} free</div></button>`).join('')}
+    </div></div>`).join('')
+    :`<div class="empty"><b>No times left on this day</b>
+       Every consultant is booked. Try another day &mdash; the calendar only offers days that still have room.</div>`;
+  return `<div class="card rise">
+    <div class="eyebrow">Step 3 of 4</div>
+    <h2 class="${ANIM?'writing':''}">${hd(longDate(S.date))}</h2>
+    <p class="lede">Times are Doha local. We hold the slot for 15 minutes while you finish booking.</p>
+    <div style="margin-top:24px">${body}</div>
+    <div id="whoNote">${whoNote()}</div>
+    ${T().visit?`<div class="note"><span>&#9432;</span><div>The consultant travels to you, so
+      please allow a few minutes either side of the hour.</div></div>`
+     :!T().onsite?`<div class="note"><span>&#9432;</span><div>The joining link is sent to you by
+      <b>WhatsApp and email</b> as soon as you book, and again an hour before the call.</div></div>`:''}
+    <div class="bar"><button class="btn gh" onclick="go(2)">&larr; Back</button>
+      <button class="btn pri" id="next3" onclick="go(4)" ${S.time?'':'disabled'}>Add your details &rarr;</button></div></div>`;
+}
+
+function screen4(){
+  const f=S.form;
+  const v=(k,d)=>(f[k]!==undefined?String(f[k]).replace(/"/g,'&quot;'):(d||''));
+  return `<div class="card rise">
+    <div class="eyebrow">Step 4 of 4</div>
+    <h2 class="${ANIM?'writing':''}">${hd('A little about you')}</h2>
+    <p class="lede">Only what the consultant needs to prepare. Your details are never shared
+      with a vendor &mdash; HAWWA holds the relationship throughout.</p>
+    <div style="margin-top:24px">
+      <div class="frow">
+        <div class="fg"><label class="fl" for="fN">Full name</label>
+          <input class="fi" id="fN" value="${v('name')}" autocomplete="name"></div>
+        <div class="fg"><label class="fl" for="fP">Mobile</label>
+          <input class="fi" id="fP" value="${v('phone','+974 ')}" autocomplete="tel"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl" for="fE">Email</label>
+          <input class="fi" id="fE" type="email" value="${v('email')}" autocomplete="email"></div>
+        <div class="fg"><label class="fl" for="fA">Area</label>
+          <select class="fi" id="fA">
+            <option value=""${f.area?'':' selected'}>— choose your area —</option>
+            ${AREAS.map(a=>`<option${f.area===a?' selected':''}>${a}</option>`).join('')}</select></div>
+      </div>
+      <div class="block">
+        <div class="blk-h">Where you are</div>
+        <div class="tabs">
+          ${[['expecting','Expecting'],['arrived','Baby has arrived']]
+            .map(t=>`<button class="tab ${S.tab===t[0]?'on':''}" onclick="pickTab('${t[0]}')">${t[1]}</button>`).join('')}
+        </div>
+        <div class="tabbody">${tabBody()}</div>
+      </div>
+
+      <div class="block">
+        <div class="blk-h">What would you like help with?</div>
+        <div class="chips" id="chipGrp">${INTERESTS.map(([i,ic])=>`<button
+          class="chip ${(f.interests||[]).indexOf(i)>=0?'on':''}" data-id="${i}"
+          onclick="toggleInterest('${i}')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${i}</button>`).join('')}</div>
+        <label class="chk" style="margin-top:14px"><input type="checkbox" id="fU" ${f.unsure?'checked':''}
+          onchange="setUnsure(this.checked)">
+          <span>I am not sure yet &mdash; please advise me on the call.</span></label>
+      </div>
+      ${T().visit?`<div class="fg"><label class="fl" for="fAd">Address for the visit</label>
+        <input class="fi" id="fAd" value="${v('addr')}" placeholder="Building, street, zone &mdash; and a landmark if it helps">
+        <div style="font-size:12px;color:var(--faint);line-height:1.6">Within our coverage areas. Outside them, book a virtual consultation and we will arrange a visit separately.</div></div>`:''}
+      <div class="fg"><label class="fl" for="fM">Anything you would like the consultant to know</label>
+        <textarea class="fi" id="fM" placeholder="Twins, a caesarean recovery, family support at home, hours you cannot take a call&hellip;">${v('notes')}</textarea></div>
+      <div class="err" id="err">Please add your name, a mobile number and an email so we can confirm.</div>
+      <label class="chk"><input type="checkbox" id="fC" ${f.consent?'checked':''}>
+        <span>I agree that HAWWA may contact me about this consultation and hold my details
+          under its privacy policy. No payment is taken today.</span></label>
+    </div>
+    <div class="bar"><button class="btn gh" onclick="go(3)">&larr; Back</button>
+      <button class="btn pri" onclick="submit()">Confirm the booking</button></div></div>`;
+}
+
+function screen5(){
+  const f=S.form;
+  return `<div class="card rise"><div class="done">
+    <div class="tick"><svg width="30" height="30" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m5 12.6 4.4 4.4L19 7.4"/></svg></div>
+    <h2 class="${ANIM?'writing':''}">${hd('Your consultation is booked')}</h2>
+    <p class="lede" style="margin:0 auto">We have emailed ${f.email} with the details and a
+      calendar invitation. ${S.who.name} will ${T().visit?'come to you':T().onsite?'meet you at our office':'call you'}
+      at ${S.time} on ${longDate(S.date)}.</p>
+    ${!T().visit&&!T().onsite?`<p class="lede" style="margin:14px auto 0">Your joining link goes to
+      <b>${f.phone}</b> on WhatsApp and to <b>${f.email}</b>, and again an hour before the call.</p>`:''}
+    ${T().visit?`<p class="lede" style="margin:14px auto 0">The consultant will come to
+      <b>${f.addr}</b>. We will message you on WhatsApp when she sets off.</p>`:''}
+    <div class="ref">${S.ref}</div>
+    <p class="lede" style="margin:0 auto">Quote this reference in any message to us.</p>
+    </div>
+    <div class="note" style="margin-top:26px"><span>&#9432;</span><div>Need to move it?
+      Reply to the confirmation email or call <b>+974 5015 9515</b>. There is no fee to
+      reschedule, and you can change consultant at any point.</div></div>
+    <div class="bar" style="justify-content:center">
+      <button class="btn" onclick="restart()">Book another consultation</button></div></div>`;
+}
+
+/* ═══════════ summary rail ═══════════ */
+function summary(){
+  if(S.step===5)return '';
+  const k=kindOf(),m=modeOf();
+  const row=(l,val)=>`<div class="srow ${val?'':'empty'}"><span>${l}</span>
+    <b>${val||'Not chosen yet'}</b></div>`;
+  return `<div class="sum rise">
+    <h3>Your booking</h3>
+    ${row('Consultation',k?k.name:'')}
+    ${row('Where',m?m.name:'')}
+    ${row('Length',k?k.mins+' minutes':'')}
+    ${row('Day',S.date?longDate(S.date):'')}
+    ${row('Time',S.time?S.time+' Doha':'')}
+    ${row('Consultant',S.who?S.who.name:'')}
+    ${row('Language',S.lang)}
+    ${(()=>{const f=S.form;
+      const r=S.tab==='expecting'?gestation(f.due):postpartum(f.dob);
+      return r&&!r.bad?row('Stage',r.txt):'';})()}
+    ${S.form.unsure?row('Interested in','To be advised')
+      :(S.form.interests||[]).length?row('Interested in',S.form.interests.length+' service'
+      +(S.form.interests.length>1?'s':'')):''}
+    ${row('To pay today','Nothing')}
+    <div class="note"><span>&#9432;</span><div>A consultation is advice, not a commitment.
+      You leave with a written plan and decide afterwards whether to book any of it.</div></div>
+  </div>`;
+}
+
+/* ═══════════ actions ═══════════ */
+let SHOWN=0,ANIM=true;
+/* word-by-word on arrival; nothing replays when you are only selecting */
+function hd(t){
+  if(!ANIM)return t;
+  let i=0;
+  return String(t).split(' ').map(w=>
+    `<span class="w" style="animation-delay:${(.06+(i++)*.05).toFixed(3)}s">${w}</span>`).join(' ');
+}
+function ld(t,after){
+  if(!ANIM)return t;
+  return `<span class="ln" style="animation-delay:${(after||.3).toFixed(3)}s">${t}</span>`;
+}
+function render(){
+  ANIM=S.step!==SHOWN;
+  drawSteps();
+  $('stage').innerHTML=[screen1,screen2,screen3,screen4,screen5][S.step-1]();
+  $('side').innerHTML=summary();
+  if(ANIM){SHOWN=S.step;window.scrollTo({top:0,behavior:'smooth'});}
+}
+function revalidate(){
+  if(S.date&&!hasSlots(S.date,T())){S.date=null;}
+  S.time=null;S.who=null;
+}
+/* nothing below re-renders the page — only the parts that changed */
+const syncSum=()=>{$('side').innerHTML=summary();};
+function mark(groupId,id){
+  const g=$(groupId); if(!g)return;
+  [...g.children].forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+}
+const setNext=(id,ok)=>{const b=$(id);if(b)b.disabled=!ok;};
+
+function pickKind(id){
+  if(S.kind===id)return;
+  S.kind=id;INFO_KIND=null;revalidate();
+  mark('kindGrp',id);setNext('next1',ready());
+  if($('kindHint'))$('kindHint').textContent=kindHint();
+  document.querySelectorAll('#kindGrp .inf').forEach(b=>b.classList.remove('lit'));
+  syncSum();
+}
+function pickMode(id){
+  if(S.mode===id)return;
+  S.mode=id;INFO_OPEN=null;revalidate();
+  mark('modeGrp',id);setNext('next1',ready());
+  if($('modeHint'))$('modeHint').textContent=modeHint();
+  document.querySelectorAll('#modeGrp .inf').forEach(b=>b.classList.remove('lit'));
+  syncSum();
+}
+function pickLang(l){
+  if(S.lang===l)return;
+  S.lang=l;revalidate();
+  mark('langGrp',l);syncSum();
+}
+function pickDate(d){
+  S.date=d;S.time=null;S.who=null;
+  const cal=document.querySelector('.cal');
+  if(cal)[...cal.querySelectorAll('.day')].forEach(b=>b.classList.toggle('on',b.dataset.d===d));
+  setNext('next2',true);syncSum();
+}
+function whoNote(){
+  return S.who?`<div class="note"><span>&#9432;</span><div>You will be seeing
+    <b>${S.who.name}</b>, ${S.who.role.toLowerCase()}. If she becomes unavailable we will
+    offer you another consultant before the call, never a cancellation.</div></div>`:'';
+}
+function pickTime(t){
+  S.time=t;
+  const hit=slotsOn(S.date,T()).find(x=>x.t===t);
+  S.who=hit?hit.who[0]:null;
+  document.querySelectorAll('.slot').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if($('whoNote'))$('whoNote').innerHTML=whoNote();
+  setNext('next3',true);syncSum();
+}
+function pickTab(t){
+  keep();S.tab=t;
+  document.querySelectorAll('.tabs .tab').forEach((b,i)=>
+    b.classList.toggle('on',(i===0?'expecting':'arrived')===t));
+  const body=document.querySelector('.tabbody');
+  if(body)body.innerHTML=tabBody();
+  syncSum();
+}
+function tabBody(){
+  const f=S.form,v=k=>(f[k]!==undefined?String(f[k]).replace(/"/g,'&quot;'):'');
+  return S.tab==='expecting'
+    ? `<div class="fg" style="margin-bottom:0"><label class="fl" for="fD">Due date</label>
+        <input class="fi" id="fD" type="date" value="${v('due')}" oninput="liveStage()"></div>
+       <div id="stageOut">${readout(gestation(f.due))}</div>`
+    : `<div class="fg" style="margin-bottom:0"><label class="fl" for="fB">Your baby's date of birth</label>
+        <input class="fi" id="fB" type="date" value="${v('dob')}" oninput="liveStage()"></div>
+       <div id="stageOut">${readout(postpartum(f.dob))}</div>`;
+}
+function setUnsure(v){
+  S.form.unsure=v;
+  if(v){S.form.interests=[];
+    document.querySelectorAll('#chipGrp .chip').forEach(b=>b.classList.remove('on'));}
+  syncSum();
+}
+function toggleInterest(i){
+  const list=S.form.interests||[];
+  const at=list.indexOf(i);
+  if(at>=0)list.splice(at,1);else list.push(i);
+  S.form.interests=list;S.form.unsure=false;
+  const box=$('fU'); if(box)box.checked=false;
+  document.querySelectorAll('#chipGrp .chip').forEach(b=>
+    b.classList.toggle('on',list.indexOf(b.dataset.id)>=0));
+  syncSum();
+}
+function readout(r){
+  if(!r)return '';
+  if(r.bad)return `<div class="read rose"><b>${r.bad}</b></div>`;
+  return `<div class="read ${r.tone}"><b>${r.txt}</b><span>${r.sub}</span></div>`;
+}
+function liveStage(){
+  const out=$('stageOut'); if(!out)return;
+  out.innerHTML=S.tab==='expecting'?readout(gestation($('fD').value))
+    :readout(postpartum($('fB').value));
+  syncSum();
+}
+function shift(n){const d=new Date(S.month);d.setMonth(d.getMonth()+n);S.month=d;render();}
+function go(n){
+  if(n===2&&!ready())return;
+  if(n===3&&!S.date)return;
+  if(n===4&&!S.time)return;
+  S.step=n;render();
+}
+function keep(){
+  const g=id=>$(id)?$(id).value:undefined,f=S.form;
+  S.form={...f,
+    name:g('fN')!==undefined?g('fN').trim():f.name,
+    phone:g('fP')!==undefined?g('fP').trim():f.phone,
+    email:g('fE')!==undefined?g('fE').trim():f.email,
+    area:g('fA')!==undefined?g('fA'):f.area,
+    due:S.tab==='expecting'?(g('fD')||''):f.due,
+    dob:S.tab==='arrived'?(g('fB')||''):f.dob,
+    addr:g('fAd')!==undefined?g('fAd').trim():f.addr,
+    notes:g('fM')!==undefined?g('fM').trim():f.notes,
+    consent:$('fC')?$('fC').checked:f.consent,
+    unsure:$('fU')?$('fU').checked:f.unsure,
+    interests:f.interests||[]};
+}
+function submit(){
+  keep();
+  const f=S.form,bad=[];
+  if(!f.name)bad.push('fN');
+  if(!f.phone||f.phone.replace(/\D/g,'').length<8)bad.push('fP');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email))bad.push('fE');
+  if(T().visit&&!f.addr)bad.push('fAd');
+  if(S.tab==='expecting'&&(!f.due||(gestation(f.due)||{}).bad))bad.push('fD');
+  if(S.tab==='arrived'&&(!f.dob||(postpartum(f.dob)||{}).bad))bad.push('fB');
+  if(!f.consent)bad.push('fC');
+  ['fN','fP','fE','fAd','fD','fB'].forEach(id=>{if($(id))$(id).classList.toggle('bad',bad.indexOf(id)>=0);});
+  if(bad.length){
+    $('err').textContent=bad.indexOf('fC')>=0&&bad.length===1
+      ? 'Please tick the box so we can contact you about the booking.'
+      : bad.length===1&&bad[0]==='fAd'
+      ? 'Please add the address so the consultant knows where to come.'
+      : bad.length===1&&(bad[0]==='fD'||bad[0]==='fB')
+      ? 'Please add a valid date so the consultant can prepare.'
+      : 'Please add your name, a mobile number and a valid email so we can confirm.';
+    $('err').classList.add('on');
+    const first=$(bad[0]); if(first&&first.focus)first.focus();
+    return;
+  }
+  /* hold the slot against the chosen consultant */
+  const day=BOOKED[S.date]=BOOKED[S.date]||{};
+  const list=day[S.who.id]=day[S.who.id]||[];
+  for(let m=t2m(S.time);m<t2m(S.time)+hold(T());m+=STEP) list.push(m2t(m));
+  S.ref='HW-'+S.date.slice(2,4)+S.date.slice(5,7)+S.date.slice(8,10)+'-'
+    +S.time.replace(':','')+'-'+String(Math.floor(Math.random()*900)+100);
+  S.step=5;render();
+}
+function restart(){
+  S.step=1;S.kind=null;S.mode=null;S.date=null;S.time=null;S.who=null;S.form={};S.ref=null;
+  S.month=new Date(TODAY+'T00:00:00');render();
+}
+render();
+</script>
+<script>window.__HWV=function(n){try{switch(n){case 'LEADS':return typeof LEADS==='undefined'?undefined:LEADS;case 'CONSULTS':return typeof CONSULTS==='undefined'?undefined:CONSULTS;case 'REFERRALS':return typeof REFERRALS==='undefined'?undefined:REFERRALS;case 'TICKETS':return typeof TICKETS==='undefined'?undefined:TICKETS;case 'FEEDBACK':return typeof FEEDBACK==='undefined'?undefined:FEEDBACK;case 'PARTNERS':return typeof PARTNERS==='undefined'?undefined:PARTNERS;case 'AFFILIATES':return typeof AFFILIATES==='undefined'?undefined:AFFILIATES;case 'PAYOUTS':return typeof PAYOUTS==='undefined'?undefined:PAYOUTS;case 'VENDORS':return typeof VENDORS==='undefined'?undefined:VENDORS;case 'OFFERS':return typeof OFFERS==='undefined'?undefined:OFFERS;case 'STAFF':return typeof STAFF==='undefined'?undefined:STAFF;case 'PLANS':return typeof PLANS==='undefined'?undefined:PLANS;case 'SESSIONS':return typeof SESSIONS==='undefined'?undefined:SESSIONS;case 'CATS_ALL':return typeof CATS_ALL==='undefined'?undefined:CATS_ALL;case 'CODE':return typeof CODE==='undefined'?undefined:CODE;case 'CODES':return typeof CODES==='undefined'?undefined:CODES;case 'CTX':return typeof CTX==='undefined'?undefined:CTX;case 'P':return typeof P==='undefined'?undefined:P;case 'PAYMODE':return typeof PAYMODE==='undefined'?undefined:PAYMODE;case 'PLAN':return typeof PLAN==='undefined'?undefined:PLAN;case 'S':return typeof S==='undefined'?undefined:S;case 'T':return typeof T==='undefined'?undefined:T;case 'state':return typeof state==='undefined'?undefined:state;}}catch(e){}};</script>
+<script src="assets/hawwa-shell.js"></script>
+<script src="assets/hawwa-sync.js"></script>
+</body>
+</html>

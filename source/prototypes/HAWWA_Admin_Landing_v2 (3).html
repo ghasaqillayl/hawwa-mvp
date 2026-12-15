@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAWWA Admin — Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@300;400;500;600;700;800&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* ── new HAWWA design system (aligned to Care Plan / Services / Vendor v16–v26) ── */
+  --p:#6E75FF;--pd:#565DE6;--soul:#6E75FF;--haze:#C3C6FF;
+  --ink:#2A2A3C;--muted:#7C7B92;--faint:#A3A2B8;
+  --bg:#F8F9FE;--surface:#FFFFFF;--surface-alt:#F1EFFB;
+  --sage:#8FB56B;--blush:#7FB0EE;
+  --t-soul:#F1EFFB;--t-sky:#EAF2FC;--t-sage:#F0F6E8;--t-blush:#EAF2FC;
+  --good:#6E9A4A;--good-l:#F0F6E8;
+  --info:#4E86C4;--info-l:#EAF2FC;
+  --warn:#C08A2E;--warn-l:#FAF3E6;
+  --alert:#C4657E;--alert-l:#FBEDF0;
+  --line-c:#E7E5F2;--line:1px solid #E7E5F2;--line-soft:1px solid #EFEDF7;
+  --r-lg:24px;--r-md:16px;--r-sm:12px;
+  --shadow-sm:0 8px 30px rgba(0,0,0,.03);
+  --shadow:0 14px 44px rgba(42,42,60,.07);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  font-family:'Manrope',system-ui,-apple-system,sans-serif;font-size:14px;color:var(--ink);min-height:100vh;
+  background:
+    radial-gradient(1100px 620px at 10% -8%, #ECEBFB 0%, rgba(236,235,251,0) 60%),
+    radial-gradient(900px 560px at 94% 0%, #E7F0FB 0%, rgba(231,240,251,0) 56%),
+    linear-gradient(180deg,#F8F9FE 0%,#FCFBFF 48%,#FFFFFF 100%);
+  background-attachment:fixed;
+}
+h1,h2,h3,.disp{font-family:'Playfair Display',Georgia,serif;font-weight:500;letter-spacing:-.01em;}
+button,input,select{font-family:inherit;}
+a{color:inherit;text-decoration:none;}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:6px;}
+
+/* ══ header ══ */
+.hdr{position:sticky;top:0;z-index:200;padding:14px 24px 0;}
+.hdr-in{max-width:1260px;margin:0 auto;height:62px;padding:0 12px 0 20px;
+  background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.9);border-radius:999px;box-shadow:var(--shadow-sm);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.brand{display:flex;align-items:center;gap:11px;flex-shrink:0;}
+.brand-mark{width:32px;height:32px;border-radius:9px;flex-shrink:0;
+  background:linear-gradient(140deg,var(--soul),var(--pd));display:flex;align-items:center;justify-content:center;}
+.brand-mark svg{width:18px;height:18px;stroke:#fff;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.brand-txt{font-family:'Playfair Display',serif;font-size:19px;color:var(--pd);line-height:1;font-weight:600;}
+.brand-txt span{display:block;font-family:'Manrope',sans-serif;font-size:8.5px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--haze);font-weight:700;margin-top:3px;}
+.search{display:flex;align-items:center;gap:9px;background:rgba(110,117,255,.06);
+  border:var(--line-soft);border-radius:999px;padding:9px 16px;flex:1;max-width:360px;color:var(--muted);}
+.search input{border:none;background:none;outline:none;font-size:12.5px;flex:1;color:var(--ink);min-width:0;}
+.search input::placeholder{color:var(--faint);}
+.s-ic{width:15px;height:15px;stroke:var(--faint);stroke-width:1.8;fill:none;stroke-linecap:round;flex-shrink:0;}
+.hdr-r{display:flex;align-items:center;gap:8px;}
+.ic-btn{width:37px;height:37px;border-radius:50%;border:var(--line-soft);background:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.18s var(--ease);}
+.ic-btn svg{width:16px;height:16px;stroke:var(--muted);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.ic-btn:hover{background:var(--t-soul);border-color:var(--haze);}
+.ic-btn:hover svg{stroke:var(--p);}
+.ic-btn .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--alert);border:2px solid #fff;}
+.who{display:flex;align-items:center;gap:9px;padding-left:6px;}
+.who-av{width:35px;height:35px;border-radius:50%;background:linear-gradient(140deg,var(--soul),var(--pd));
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;letter-spacing:.02em;}
+.who-n{font-size:12.5px;font-weight:700;line-height:1.2;}
+.who-r{font-size:10.5px;color:var(--faint);}
+
+.wrap{max-width:1260px;margin:0 auto;padding:20px 24px 80px;}
+
+/* ══ hero ══ */
+.hero{position:relative;border-radius:var(--r-lg);overflow:hidden;padding:36px 36px 32px;margin-bottom:18px;
+  background:linear-gradient(150deg,#ECEAFB 0%,#F1EFFC 36%,#EEF4FC 74%,#F2F7ED 100%);
+  border:1px solid rgba(255,255,255,.85);box-shadow:var(--shadow-sm);}
+.hero-grid{position:relative;display:grid;grid-template-columns:1fr 300px;gap:22px;align-items:center;}
+.kicker{font-family:'Caveat',cursive;font-size:22px;color:var(--p);line-height:1;margin-bottom:6px;}
+.greet{font-family:'Playfair Display',serif;font-size:34px;line-height:1.24;color:var(--pd);font-weight:500;max-width:20ch;}
+.greet .em{font-style:italic;color:var(--soul);}
+.greet-sub{font-size:13.5px;color:var(--muted);margin-top:13px;line-height:1.7;max-width:52ch;}
+.greet-sub b{color:var(--ink);font-weight:700;}
+.hero-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;}
+.chip{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);border-radius:999px;
+  padding:8px 15px;font-size:12px;font-weight:600;color:var(--p);cursor:pointer;transition:.18s var(--ease);}
+.chip:hover{background:#fff;box-shadow:var(--shadow-sm);transform:translateY(-1px);}
+.hero-stats{display:grid;gap:10px;}
+.hstat{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.92);border-radius:var(--r-md);
+  padding:13px 16px;box-shadow:var(--shadow-sm);}
+.hstat-l{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em;}
+.hstat-v{font-family:'Playfair Display',serif;font-size:25px;font-weight:600;color:var(--pd);line-height:1.1;margin-top:2px;}
+.hstat-v small{font-family:'Manrope';font-size:12px;font-weight:600;color:var(--muted);margin-left:3px;}
+.hstat-s{font-size:10.5px;color:var(--faint);margin-top:2px;}
+
+/* ══ section heads ══ */
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:26px 4px 13px;}
+.sec-l{font-family:'Playfair Display',serif;font-size:20px;font-weight:500;color:var(--pd);}
+.sec-n{font-size:11.5px;color:var(--faint);font-weight:600;}
+
+/* ══ integration flow ══ */
+.flow{background:var(--surface);border:var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);
+  padding:22px 24px;margin-bottom:6px;}
+.flow-lab{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:14px;}
+.flow-lab .dot{width:8px;height:8px;border-radius:50%;background:var(--soul);}
+.flow-lab.v .dot{background:var(--sage);}
+.frow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-bottom:8px;}
+.fstep{flex:1;min-width:150px;background:var(--surface-alt);border:var(--line-soft);border-radius:var(--r-md);
+  padding:13px 15px;position:relative;transition:.18s var(--ease);cursor:pointer;}
+.fstep:hover{background:#fff;box-shadow:var(--shadow-sm);transform:translateY(-2px);}
+.fstep.hot{background:linear-gradient(140deg,#EFEEFF,#EAF2FC);border-color:var(--haze);}
+.fn{width:20px;height:20px;border-radius:50%;background:var(--p);color:#fff;font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
+.fstep b{display:block;font-size:13px;color:var(--ink);margin-bottom:3px;}
+.fstep span{display:block;font-size:11px;color:var(--muted);line-height:1.5;}
+.fstep i{display:block;font-family:'Caveat',cursive;font-size:14px;color:var(--p);margin-top:6px;font-style:normal;}
+.farr{align-self:center;padding:0 6px;color:var(--haze);font-size:18px;flex-shrink:0;}
+@media(max-width:760px){.farr{transform:rotate(90deg);padding:4px 0;width:100%;text-align:center;}}
+
+/* ══ module grid ══ */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:640px){.grid{grid-template-columns:1fr;}}
+.mod{background:var(--surface);border:var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);
+  padding:20px 20px 18px;cursor:pointer;transition:.2s var(--ease);text-align:left;display:block;position:relative;overflow:hidden;}
+.mod:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--haze);}
+.mod-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.mod-ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;}
+.mod-ic svg{width:21px;height:21px;stroke:#fff;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.t-soul .mod-ic{background:linear-gradient(140deg,#7E84FF,#565DE6);}
+.t-haze .mod-ic{background:linear-gradient(140deg,#B9BCF5,#8A8FE6);}
+.t-sky .mod-ic{background:linear-gradient(140deg,#8FBEF2,#5E86C4);}
+.t-sage .mod-ic{background:linear-gradient(140deg,#A6C97F,#6E9A4A);}
+.t-blush .mod-ic{background:linear-gradient(140deg,#E79BB0,#C4657E);}
+.t-gold .mod-ic{background:linear-gradient(140deg,#E4C06A,#C08A2E);}
+.mod-badge{font-size:10.5px;font-weight:700;color:var(--p);background:var(--t-soul);border-radius:999px;padding:4px 10px;}
+.mod-name{font-family:'Playfair Display',serif;font-size:17.5px;font-weight:500;color:var(--pd);}
+.mod-file{font-size:10px;color:var(--faint);margin-top:2px;font-weight:600;}
+.mod-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-top:9px;min-height:38px;}
+.mod-foot{display:flex;align-items:center;justify-content:space-between;margin-top:13px;padding-top:12px;border-top:var(--line-soft);}
+.mod-stat{font-size:11px;color:var(--faint);font-weight:600;}
+.mod-open{font-size:12px;font-weight:700;color:var(--p);}
+.mod-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px;}
+.mtag{font-size:9.5px;font-weight:700;letter-spacing:.02em;padding:3px 8px;border-radius:6px;
+  background:var(--t-sky);color:var(--info);}
+.mtag.o{background:var(--t-soul);color:var(--p);}
+.mtag.g{background:var(--t-sage);color:var(--good);}
+
+/* soon */
+.mod.soon{opacity:.9;border-style:dashed;}
+.mod.soon .mod-ic{background:linear-gradient(140deg,#CFCEE0,#A3A2B8);}
+.soon-tag{font-size:10.5px;font-weight:700;color:var(--warn);background:var(--warn-l);border-radius:999px;padding:4px 10px;}
+
+/* dev note banner */
+.devbar{margin-top:26px;background:linear-gradient(135deg,#2A2A3C,#3A3A56);border-radius:var(--r-lg);
+  padding:24px 26px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  box-shadow:var(--shadow);}
+.devbar h3{font-family:'Playfair Display',serif;font-size:20px;color:#fff;font-weight:500;}
+.devbar p{font-size:12.5px;color:rgba(255,255,255,.72);margin-top:6px;max-width:64ch;line-height:1.65;}
+.devbtn{background:#fff;color:var(--pd);border:none;border-radius:999px;padding:12px 22px;font-size:13px;
+  font-weight:700;cursor:pointer;white-space:nowrap;transition:.18s var(--ease);flex-shrink:0;}
+.devbtn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.25);}
+
+.foot{text-align:center;color:var(--faint);font-size:11px;margin-top:34px;line-height:1.7;}
+.foot b{color:var(--muted);}
+
+/* toast */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;font-size:12.5px;font-weight:600;
+  box-shadow:0 12px 40px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:.25s var(--ease);z-index:400;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 5a5.5 5.5 0 019.5 7c-2.5 4.5-9.5 9-9.5 9z"/></svg></div>
+      <div class="brand-txt">HAWWA<span>Admin Console</span></div>
+    </div>
+    <label class="search">
+      <svg class="s-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input placeholder="Search clients, vendors, plans, invoices, leads…">
+    </label>
+    <div class="hdr-r">
+      <button class="ic-btn" onclick="toast('Notifications — 4 need attention')" aria-label="Notifications">
+        <span class="dot"></span>
+        <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+      </button>
+      <button class="ic-btn" onclick="toast('Settings → Configuration')" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1V21a2 2 0 11-4 0v-.1A1.6 1.6 0 006 19.4l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00-1.1-2.7H2a2 2 0 110-4h.1A1.6 1.6 0 004.6 6l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V2a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H22a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg>
+      </button>
+      <div class="who">
+        <div class="who-av">MM</div>
+        <div><div class="who-n">Muhasina Mohamed</div><div class="who-r">Strategy Analyst</div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- hero -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker">Good evening,</div>
+        <h1 class="greet">One console. Every <span class="em">journey</span> she takes.</h1>
+        <p class="greet-sub" id="dateLine">Vendors declare what they offer, mothers choose their care, and the whole delivery moves on <b>one shared calendar</b>. This home links every module and shows how the data travels between them.</p>
+        <div class="hero-chips">
+          <a class="chip" href="HAWWA_Master_Calendar (1).html">Open master calendar</a>
+          <a class="chip" href="HAWWA_Care_Plan_v16 (1).html">Build a care plan</a>
+          <button class="chip" onclick="openDev()">✦ Integration &amp; dev note</button>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><div class="hstat-l">Mothers in active care</div><div class="hstat-v">41 <small>plans live</small></div><div class="hstat-s">across 9 vendor partners</div></div>
+        <div class="hstat"><div class="hstat-l">Needs HAWWA action today</div><div class="hstat-v" style="color:var(--alert)">7 <small>items</small></div><div class="hstat-s">routed to Operations queue</div></div>
+        <div class="hstat"><div class="hstat-l">Receivable / payable open</div><div class="hstat-v">QAR 8,940</div><div class="hstat-s">reconciled in Finance</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- integration flow -->
+  <div class="sec"><span class="sec-l">How the data travels</span><span class="sec-n">Master calendar overrides all embedded calendars</span></div>
+
+  <div class="flow">
+    <div class="flow-lab v"><span class="dot"></span>The vendor journey · supply</div>
+    <div class="frow">
+      <a class="fstep" href="HAWWA_Vendor_Portal_v21 (1).html"><div class="fn">1</div><b>Registration</b><span>8 service intakes declare every permutation of service × package on offer.</span><i>8 vendor forms</i></a>
+      <div class="farr">→</div>
+      <a class="fstep hot" href="HAWWA_Services_Management_v23 (1).html"><div class="fn">2</div><b>Reflects in catalogue</b><span>Every filing lands in the service module — approved, priced, published.</span><i>Services management</i></a>
+      <div class="farr">→</div>
+      <a class="fstep" href="HAWWA_Configuration_v24.html"><div class="fn">3</div><b>Config &amp; lookups</b><span>Categories, packages, terms &amp; access rights govern what publishes.</span><i>Configuration</i></a>
+    </div>
+    <div class="flow-lab"><span class="dot"></span>The mother's journey · demand</div>
+    <div class="frow">
+      <a class="fstep" href="HAWWA_Partner_Portal 1.html"><div class="fn">1</div><b>Lead captured</b><span>Affiliate = referral sales · Partner = every other lead source → CRM/BD.</span><i>Affiliate · Partner</i></a>
+      <div class="farr">→</div>
+      <a class="fstep hot" href="HAWWA_Care_Plan_v16 (1).html"><div class="fn">2</div><b>Care plan selection</b><span>She picks her services — the plan is the single source of truth for terms.</span><i>Care plan portal</i></a>
+      <div class="farr">→</div>
+      <a class="fstep" href="HAWWA_Master_Calendar (1).html"><div class="fn">3</div><b>Lands on calendars</b><span>Selections sync to the master calendar → vendor, operations &amp; client views.</span><i>Master calendar</i></a>
+      <div class="farr">→</div>
+      <a class="fstep" href="HAWWA_Finance_Portal_v3.html"><div class="fn">4</div><b>Money moves</b><span>Client pays in · vendor &amp; lead-source payouts out — all on plan terms.</span><i>Finance</i></a>
+    </div>
+  </div>
+
+  <!-- delivery & operations -->
+  <div class="sec"><span class="sec-l">Operations &amp; delivery</span><span class="sec-n">HAWWA-run</span></div>
+  <div class="grid">
+    <a class="mod t-soul" href="HAWWA_Operations_Portal_Network_v21.html">
+      <div class="mod-top"><div class="mod-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><span class="mod-badge">7 to action</span></div>
+      <div class="mod-name">Operations Portal</div>
+      <div class="mod-file">HAWWA_Operations_Portal_Network_v21.html</div>
+      <div class="mod-desc">Where HAWWA admin runs delivery — allocation, network, and every item that <b>requires a HAWWA action</b>.</div>
+      <div class="mod-tags"><span class="mtag o">Action queue</span><span class="mtag">Master calendar embed</span></div>
+      <div class="mod-foot"><span class="mod-stat">Admin operations</span><span class="mod-open">Open →</span></div>
+    </a>
+    <a class="mod t-sky" href="HAWWA_Master_Calendar (1).html">
+      <div class="mod-top"><div class="mod-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15h3"/></svg></div><span class="mod-badge">Day · Week · Month</span></div>
+      <div class="mod-name">Master Calendar</div>
+      <div class="mod-file">HAWWA_Master_Calendar (1).html</div>
+      <div class="mod-desc">The single scheduling authority. Its logic <b>overrides &amp; replaces</b> the calendars inside Vendor and Operations. Now with weekly view.</div>
+      <div class="mod-tags"><span class="mtag o">Override source</span><span class="mtag g">+ Weekly view</span></div>
+      <div class="mod-foot"><span class="mod-stat">One schedule, everywhere</span><span class="mod-open">Open →</span></div>
+    </a>
+    <a class="mod t-haze" href="HAWWA_Services_Management_v23 (1).html">
+      <div class="mod-top"><div class="mod-ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><span class="mod-badge">8 categories</span></div>
+      <div class="mod-name">Services Management</div>
+      <div class="mod-file">HAWWA_Services_Management_v23 (1).html</div>
+      <div class="mod-desc">The living catalogue. Every vendor registration filing is <b>reflected here</b> as approved services, packages &amp; pricing.</div>
+      <div class="mod-tags"><span class="mtag o">Receives 8 forms</span><span class="mtag">Approvals</span></div>
+      <div class="mod-foot"><span class="mod-stat">Catalogue &amp; approvals</span><span class="mod-open">Open →</span></div>
+    </a>
+  </div>
+
+  <!-- supply -->
+  <div class="sec"><span class="sec-l">Vendors &amp; registration</span><span class="sec-n">Vendor-run · 8 service intakes</span></div>
+  <div class="grid">
+    <a class="mod t-sage" href="HAWWA_Vendor_Portal_v21 (1).html">
+      <div class="mod-top"><div class="mod-ic"><svg viewBox="0 0 24 24"><path d="M3 9l1-5h16l1 5M4 9v10a1 1 0 001 1h14a1 1 0 001-1V9M9 22V12h6v10"/></svg></div><span class="mod-badge">9 partners</span></div>
+      <div class="mod-name">Vendor Portal</div>
+      <div class="mod-file">HAWWA_Vendor_Portal_v21 (1).html</div>
+      <div class="mod-desc">Where the <b>vendor</b> runs its own operations — registration, catalogue, sessions, earnings &amp; the shared calendar.</div>
+      <div class="mod-tags"><span class="mtag o">Master calendar embed</span><span class="mtag g">Payout terms</span></div>
+      <div class="mod-foot"><span class="mod-stat">Vendor operations</span><span class="mod-open">Open →</span></div>
+    </a>
+    <a class="mod t-haze" href="HAWWA_Massage_BodyWorks_v26.html">
+      <div class="mod-top"><div class="mod-ic"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 8c0 4 3 6 7 6M19 8c0 4-3 6-7 6"/></svg></div><span class="mod-badge">Form 1–8</span></div>
+      <div class="mod-name">8 Service Registrations</div>
+      <div class="mod-file">Massage · Caregiving · Meals · Lactation · Emotional · Movement · Relaxation · Household</div>
+      <div class="mod-desc">The 8 intake forms that populate every <b>service × package</b> permutation a vendor can provide.</div>
+      <div class="mod-tags"><span class="mtag">Massage</span><span class="mtag">Caregiving</span><span class="mtag">Meals</span><span class="mtag">Lactation</span></div>
+      <div class="mod-foot"><span class="mod-stat" id="formsHint">Open any intake ▾</span><span class="mod-open" onclick="event.preventDefault();listForms()">All 8 →</span></div>
+    </a>
+    <a class="mod t-soul" href="HAWWA_Care_Plan_v16 (1).html">
+      <div class="mod-top"><div class="mod-ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 5a5.5 5.5 0 019.5 7c-2.5 4.5-9.5 9-9.5 9z"/></svg></div><span class="mod-badge">Source of truth</span></div>
+      <div class="mod-name">Care Plan &amp; Selection</div>
+      <div class="mod-file">HAWWA_Care_Plan_v16 (1).html</div>
+      <div class="mod-desc">The mother builds her plan from the catalogue. Selections drive the <b>calendar, operations &amp; finance terms</b>.</div>
+      <div class="mod-tags"><span class="mtag o">Drives calendar</span><span class="mtag g">Sets finance terms</span></div>
+      <div class="mod-foot"><span class="mod-stat">Client-facing selection</span><span class="mod-open">Open →</span></div>
+    </a>
+  </div>
+
+  <!-- growth & money -->
+  <div class="sec"><span class="sec-l">Growth, sales &amp; money</span><span class="sec-n">Lead sources · finance</span></div>
+  <div class="grid">
+    <a class="mod t-blush" href="HAWWA_Affiliate_Portal 6 (1).html">
+      <div class="mod-top"><div class="mod-ic"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6 4.3 2.3 7.3L12 16.6 5.7 21l2.3-7.3-6-4.3h7.6z"/></svg></div><span class="mod-badge">Sales portal</span></div>
+      <div class="mod-name">Affiliate Portal</div>
+      <div class="mod-file">HAWWA_Affiliate_Portal 6 (1).html</div>
+      <div class="mod-desc">The <b>sales portal</b> — referral codes, conversion pipeline &amp; commissions that feed CRM/BD and Finance payouts.</div>
+      <div class="mod-tags"><span class="mtag g">Referral sales</span><span class="mtag">Payout on terms</span></div>
+      <div class="mod-foot"><span class="mod-stat">Referral sales</span><span class="mod-open">Open →</span></div>
+    </a>
+    <a class="mod t-sky" href="HAWWA_Partner_Portal 1.html">
+      <div class="mod-top"><div class="mod-ic"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/></svg></div><span class="mod-badge">All other leads</span></div>
+      <div class="mod-name">Partner Portal</div>
+      <div class="mod-file">HAWWA_Partner_Portal 1.html</div>
+      <div class="mod-desc">Every <b>non-referral lead source</b> — hospitals, campaigns, gifting &amp; strategic partners, with attribution to CRM/BD.</div>
+      <div class="mod-tags"><span class="mtag">Lead sources</span><span class="mtag g">Marketing payouts</span></div>
+      <div class="mod-foot"><span class="mod-stat">Lead-source channels</span><span class="mod-open">Open →</span></div>
+    </a>
+    <a class="mod t-blush" href="HAWWA_Push_Gift 2.html">
+      <div class="mod-top"><div class="mod-ic"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 001 1h12a1 1 0 001-1v-8M12 8S9 2 6.5 4 9 8 12 8zM12 8s3-6 5.5-4S15 8 12 8z"/></svg></div><span class="mod-badge">Gifting</span></div>
+      <div class="mod-name">Push Gift</div>
+      <div class="mod-file">HAWWA_Push_Gift 2.html</div>
+      <div class="mod-desc">Gift her recovery — digital gift cards &amp; vouchers that enter as a lead source and redeem into a care plan.</div>
+      <div class="mod-tags"><span class="mtag g">Gifting channel</span><span class="mtag">Voucher redemption</span></div>
+      <div class="mod-foot"><span class="mod-stat">Gifting page</span><span class="mod-open">Open →</span></div>
+    </a>
+    <a class="mod t-gold" href="HAWWA_Finance_Portal_v3.html">
+      <div class="mod-top"><div class="mod-ic"><svg viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div><span class="mod-badge">Accounting</span></div>
+      <div class="mod-name">Finance Portal</div>
+      <div class="mod-file">HAWWA_Finance_Portal_v3.html</div>
+      <div class="mod-desc">Cost centres, receivables &amp; payables. Terms follow <b>care plan &amp; vendor structure</b>; payouts to vendors &amp; lead sources.</div>
+      <div class="mod-tags"><span class="mtag o">Client payments in</span><span class="mtag g">Vendor + lead payouts</span></div>
+      <div class="mod-foot"><span class="mod-stat">Accounting &amp; payouts</span><span class="mod-open">Open →</span></div>
+    </a>
+    <a class="mod t-sage" href="HAWWA_Configuration_v24.html">
+      <div class="mod-top"><div class="mod-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 00-1.7-1L16.5 3h-4l-.4 2.6a7 7 0 00-1.7 1l-2.3-1-2 3.4L6 11a7 7 0 000 2l-2 1.5 2 3.4 2.3-1a7 7 0 001.7 1l.4 2.6h4l.4-2.6a7 7 0 001.7-1l2.3 1 2-3.4-2-1.5a7 7 0 00.1-1z"/></svg></div><span class="mod-badge">Access rights</span></div>
+      <div class="mod-name">Configuration</div>
+      <div class="mod-file">HAWWA_Configuration_v24.html</div>
+      <div class="mod-desc">Every lookup list, catalogue, term &amp; role. <b>Revised</b> for the new rules — the single place that governs all modules.</div>
+      <div class="mod-tags"><span class="mtag">Lookups</span><span class="mtag o">Roles &amp; rights</span><span class="mtag g">Terms</span></div>
+      <div class="mod-foot"><span class="mod-stat">Master data &amp; access</span><span class="mod-open">Open →</span></div>
+    </a>
+    <div class="mod soon">
+      <div class="mod-top"><div class="mod-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg></div><span class="soon-tag">Coming next</span></div>
+      <div class="mod-name">Client Portal</div>
+      <div class="mod-file">To be provided</div>
+      <div class="mod-desc">The mother's own view — her plan, calendar &amp; payments. Integration points are already reserved in the dev note.</div>
+      <div class="mod-tags"><span class="mtag">Reads care plan</span><span class="mtag">Client calendar view</span></div>
+      <div class="mod-foot"><span class="mod-stat">Placeholder wired</span><span class="mod-open" style="color:var(--faint)">Pending file</span></div>
+    </div>
+  </div>
+
+  <!-- dev note banner -->
+  <div class="devbar">
+    <div>
+      <h3>Integration &amp; Development Note</h3>
+      <p>The authoritative spec for wiring these modules together — shared data layer, event bus, the master-calendar override, care-plan→calendar→finance flow, payout terms, config revisions and the client-portal plan. Hand this to any developer for a faithful build.</p>
+    </div>
+    <button class="devbtn" onclick="openDev()">Open the dev note →</button>
+  </div>
+
+  <div class="foot">
+    HAWWA Admin Console · new design system (Playfair Display · Manrope · Caveat)<br>
+    <b>19 modules linked</b> · Master calendar is the single scheduling authority · Client portal pending
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* live date line */
+(function(){
+  var d=new Date();
+  var days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var mon=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var hr=d.getHours(); var k=hr<12?'Good morning,':hr<18?'Good afternoon,':'Good evening,';
+  var kick=document.querySelector('.kicker'); if(kick)kick.textContent=k;
+})();
+
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');
+  clearTimeout(window._tt);window._tt=setTimeout(function(){t.classList.remove('on');},2400);}
+
+/* dev note lives beside this file */
+function openDev(){
+  var f='HAWWA_Integration_Development_Note.html';
+  window.location.href=f;
+}
+
+var FORMS=[
+  ['Massage & Body Works','HAWWA_Massage_BodyWorks_v26.html'],
+  ['Caregiving','HAWWA_Caregiving_v18.html'],
+  ['Postpartum Meals','HAWWA_Postpartum_Meals_v13.html'],
+  ['Lactation Support','HAWWA_Lactation_Support_v16.html'],
+  ['Emotional Wellbeing','HAWWA_Emotional_Wellbeing_v16.html'],
+  ['Movement & Exercise','HAWWA_Movement_Exercise_v12.html'],
+  ['Relaxation & Breathwork','HAWWA_Relaxation_Breathwork_v14.html'],
+  ['Household Assistance','HAWWA_Household_Assistance_v16.html']
+];
+var _fi=0;
+function listForms(){
+  _fi=(_fi)%FORMS.length;
+  var f=FORMS[_fi];
+  toast('Opening intake '+(_fi+1)+'/8 · '+f[0]);
+  _fi++;
+  window.open(f[1],'_self');
+}
+</script>
+</body>
+</html>

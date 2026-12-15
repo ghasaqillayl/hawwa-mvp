@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAWWA Finance · v3</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --hawwa-bg:#F8F9FE;--hawwa-surface:#FFFFFF;--hawwa-surface-alt:#F1EFFB;--hawwa-border:#E7E5F2;
+  --p:#6A6EDC;--pd:#2A2A3C;--hawwa-primary:#6A6EDC;--hawwa-primary-hover:#585CC4;
+  --soul:#868AE4;--haze:#C2C4EF;--ink:#2A2A3C;--muted:#7C7B92;--faint:#A3A2B8;
+  --wash-2:#F1EFFB;--wash-3:#FAFAFE;--t-soul:#F0F0FA;--t-sky:#EAF2FC;--t-sage:#EFF5E9;
+  --good:#6B8F4E;--good-l:#EFF5E9;--info:#4E86C4;--info-l:#EAF2FC;
+  --warn:#A88237;--warn-l:#F7F1E4;--alert:#C4657E;--alert-l:#FBEDF0;
+  --line:1px solid #E7E5F2;--line-soft:1px solid #EEECF6;
+  --r-lg:16px;--r-md:12px;--radius:16px;
+  --shadow-sm:0 8px 30px rgba(44,42,40,.05);--shadow:0 20px 50px rgba(44,42,40,.08);
+  --c1:#6A6EDC;--c2:#8FB56B;--c3:#7FB0EE;--c4:#B8A3F0;--c5:#D98BA4;--c6:#C2C4EF;
+  --rail:256px;--ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Manrope',system-ui,sans-serif;font-size:14px;color:var(--ink);
+  background:var(--hawwa-bg);background-attachment:fixed;-webkit-font-smoothing:antialiased;overflow-anchor:none;}
+h1,h2,h3,.font-display{font-family:'Playfair Display',Georgia,serif;font-weight:400;letter-spacing:-.01em;}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;}
+b,strong{font-weight:600;}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:8px;}
+::-webkit-scrollbar{width:10px;height:10px;}::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#D8D5EC;border-radius:999px;border:2px solid var(--hawwa-bg);}
+::-webkit-scrollbar-thumb:hover{background:#C7C3E6;}
+
+/* rail */
+.side{position:fixed;top:0;left:0;bottom:0;width:var(--rail);z-index:300;background:#fff;
+  border-right:1px solid var(--hawwa-border);display:flex;flex-direction:column;transition:transform .34s var(--ease);}
+.side-brand{display:flex;align-items:center;gap:10px;padding:22px 20px 10px;flex-shrink:0;}
+.side-brand .brand-t{font-family:'Playfair Display',Georgia,serif;font-size:25px;font-weight:500;color:var(--p);letter-spacing:.06em;line-height:1;}
+.brand-pill{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--p);background:var(--hawwa-surface-alt);border-radius:999px;padding:5px 11px;white-space:nowrap;}
+.side-nav{flex:1;overflow-y:auto;padding:4px 14px 26px;}
+.nav-sec{font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--pd);padding:20px 10px 7px;opacity:.85;}
+.nav-sec:first-child{padding-top:8px;}
+.nitem{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;margin-bottom:2px;border-radius:999px;
+  border:none;background:none;font-size:13.5px;font-weight:400;color:var(--muted);cursor:pointer;text-align:left;transition:background .18s,color .18s;}
+.nitem .nic{display:flex;align-items:center;justify-content:center;width:19px;height:19px;flex-shrink:0;color:var(--faint);transition:color .18s;}
+.nitem .nlb{flex:1;min-width:0;line-height:1.3;}
+.nitem:hover{background:var(--hawwa-surface-alt);color:var(--ink);}
+.nitem:hover .nic{color:var(--p);}
+.nitem.on{background:var(--hawwa-surface-alt);color:var(--ink);font-weight:500;}
+.nitem.on .nic{color:var(--p);}
+.nb{margin-left:auto;font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;background:#EDECF6;color:var(--muted);flex-shrink:0;}
+.nitem.on .nb{background:#fff;color:var(--p);}
+.nb.hot{background:var(--alert-l);color:var(--alert);}
+.scrim{position:fixed;inset:0;background:rgba(42,42,60,.32);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:290;}
+body.side-off .side{transform:translateX(-100%);}
+
+.shell{margin-left:var(--rail);transition:margin-left .34s var(--ease);min-height:100vh;}
+body.side-off .shell{margin-left:0;}
+.hdr{position:sticky;top:0;z-index:250;background:rgba(248,249,254,.7);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid rgba(231,229,242,.75);}
+.hdr-in{height:70px;padding:0 26px;display:flex;align-items:center;gap:18px;}
+.burger{width:38px;height:38px;border-radius:11px;border:1px solid var(--hawwa-border);background:#fff;color:var(--muted);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.2s var(--ease);}
+.burger:hover{color:var(--p);border-color:var(--haze);background:var(--t-soul);}
+.gwrap{position:relative;flex:1;max-width:440px;}
+.gsearch{display:flex;align-items:center;gap:9px;background:var(--hawwa-surface-alt);border:1px solid var(--hawwa-border);border-radius:12px;padding:10px 16px;}
+.gsearch input{border:none;background:none;outline:none;font-size:13px;flex:1;min-width:0;color:var(--ink);}
+.gres{position:absolute;top:calc(100% + 11px);left:0;right:0;min-width:360px;background:#fff;border:var(--line);border-radius:var(--r-md);box-shadow:var(--shadow);max-height:66vh;overflow-y:auto;z-index:320;padding:8px;display:none;}
+.gres.on{display:block;}
+.ggrp{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--haze);padding:10px 10px 5px;}
+.gitem{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;width:100%;border:none;background:none;text-align:left;transition:.12s;}
+.gitem:hover,.gitem.sel{background:var(--t-soul);}
+.gitem .gn{font-size:12.5px;font-weight:600;color:var(--ink);}
+.gitem .gd{font-size:11px;color:var(--faint);margin-top:2px;line-height:1.45;}
+.gitem .gt{margin-left:auto;font-size:9.5px;font-weight:700;color:var(--p);background:var(--t-soul);border-radius:999px;padding:2px 9px;white-space:nowrap;flex-shrink:0;}
+.gitem.sel .gt{background:#fff;}
+.gres mark{background:var(--t-sage);color:var(--pd);border-radius:3px;padding:0 1px;font-weight:800;}
+.quick{display:flex;gap:8px;align-items:center;}
+.qbtn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:999px;border:1px solid var(--hawwa-border);background:#fff;color:var(--muted);cursor:pointer;font-size:12.5px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow-sm);transition:.2s var(--ease);}
+.qbtn:hover{color:var(--p);border-color:var(--haze);background:var(--hawwa-surface-alt);transform:translateY(-1px);}
+.qbtn svg{color:var(--faint);transition:color .2s;}.qbtn:hover svg{color:var(--p);}
+.qbtn.pri{background:var(--p);border-color:var(--p);color:#fff;font-weight:600;box-shadow:0 8px 20px rgba(106,110,220,.22);}
+.qbtn.pri svg{color:#fff;}
+.me{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--hawwa-border);border-radius:999px;padding:7px 8px 7px 7px;box-shadow:var(--shadow-sm);margin-left:auto;}
+.me-av{width:34px;height:34px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;}
+.me-n{font-size:13px;font-weight:600;line-height:1.25;}
+.me-r{font-size:11.5px;color:var(--muted);font-weight:400;}
+.me-role{font-size:10.5px;font-weight:600;color:var(--p);background:var(--hawwa-surface-alt);border-radius:999px;padding:4px 11px;white-space:nowrap;}
+.wrap{max-width:1520px;margin:0 auto;padding:28px 26px 70px;}
+
+.ph{margin-bottom:20px;}
+.ph-e{font-size:9.5px;letter-spacing:.18em;color:#B4AFD4;font-weight:700;text-transform:uppercase;}
+.ph-t{font-family:'Playfair Display',Georgia,serif;font-size:30px;color:var(--pd);font-weight:400;margin-top:8px;line-height:1.12;letter-spacing:-.02em;}
+.ph-t em{font-style:italic;color:var(--p);}
+.ph-s{font-size:13px;color:var(--muted);line-height:1.7;margin-top:10px;max-width:82ch;}
+
+/* ── image-style control bar: Week/Month/Year + date nav + export ── */
+.ctlbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;}
+.seg{display:inline-flex;background:var(--hawwa-surface-alt);border-radius:999px;padding:4px;gap:2px;}
+.seg button{border:none;background:none;padding:8px 20px;border-radius:999px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:.16s var(--ease);}
+.seg button:hover{color:var(--p);}
+.seg button.on{background:#fff;color:var(--p);font-weight:600;box-shadow:var(--shadow-sm);}
+.datenav{display:inline-flex;align-items:center;gap:10px;}
+.datenav .arw{width:34px;height:34px;border-radius:50%;border:1px solid var(--hawwa-border);background:#fff;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.18s var(--ease);box-shadow:var(--shadow-sm);}
+.datenav .arw:hover{color:var(--p);border-color:var(--haze);background:var(--hawwa-surface-alt);}
+.datenav .lbl{font-size:14.5px;font-weight:600;color:var(--pd);min-width:130px;text-align:center;font-variant-numeric:tabular-nums;}
+.ctl-exp{display:inline-flex;gap:8px;margin-left:auto;}
+.expbtn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;border:1px solid var(--hawwa-border);background:#fff;color:var(--muted);cursor:pointer;font-size:12.5px;font-weight:500;box-shadow:var(--shadow-sm);transition:.18s var(--ease);}
+.expbtn:hover{color:var(--p);border-color:var(--haze);background:var(--hawwa-surface-alt);}
+.expbtn svg{color:var(--faint);}.expbtn:hover svg{color:var(--p);}
+
+/* ── category chips row ── */
+.catrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px;}
+.cat{display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:999px;border:1px solid var(--hawwa-border);background:#fff;color:var(--muted);cursor:pointer;font-size:13px;font-weight:500;box-shadow:var(--shadow-sm);transition:.18s var(--ease);white-space:nowrap;}
+.cat:hover{border-color:var(--haze);color:var(--p);transform:translateY(-1px);}
+.cat .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.cat .cn{font-size:12px;font-weight:600;color:var(--faint);background:var(--hawwa-surface-alt);border-radius:999px;padding:2px 8px;}
+.cat.on{background:var(--p);border-color:var(--p);color:#fff;box-shadow:0 8px 20px rgba(106,110,220,.22);}
+.cat.on .cn{background:rgba(255,255,255,.24);color:#fff;}
+.cat.add{border-style:dashed;color:var(--p);}
+.cat.add:hover{background:var(--hawwa-surface-alt);}
+
+/* ── actions-waiting alert banner ── */
+.alertbar{display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:16px;background:var(--alert-l);border:1px solid rgba(196,101,126,.22);margin-bottom:20px;}
+.alertbar .ab-ic{width:26px;height:26px;flex-shrink:0;color:var(--alert);}
+.alertbar .ab-tx{flex:1;font-size:13.5px;color:#A5455A;line-height:1.5;}
+.alertbar .ab-tx b{font-weight:600;}
+.alertbar.info{background:var(--info-l);border-color:rgba(78,134,196,.22);}
+.alertbar.info .ab-ic,.alertbar.info .ab-tx{color:#3C6FA8;}
+.alertbar.sage{background:var(--t-sage);border-color:rgba(107,143,78,.24);}
+.alertbar.sage .ab-ic,.alertbar.sage .ab-tx{color:#4E7038;}
+.ab-btn{padding:9px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:#fff;color:var(--pd);cursor:pointer;font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:var(--shadow-sm);transition:.16s;}
+.ab-btn:hover{background:var(--hawwa-surface-alt);color:var(--p);}
+
+/* cards */
+.card{background:#fff;border:1px solid var(--hawwa-border);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:22px 24px;margin-bottom:16px;transition:box-shadow .22s;}
+.card:hover{box-shadow:var(--shadow);}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap;}
+.card-t{font-family:'Playfair Display',Georgia,serif;font-size:19px;color:var(--pd);font-weight:400;letter-spacing:-.01em;}
+.card-s{font-size:12px;color:var(--faint);margin-top:4px;line-height:1.55;font-weight:400;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;}
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;}
+.g2>*,.g3>*,.g4>*,.g5>*,.g6>*{min-width:0;}
+
+/* ── image-style stat cards: icon top-left, big number, label, sparkline, link ── */
+.mcard{background:#fff;border:1px solid var(--hawwa-border);border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  padding:20px 20px 18px;display:flex;flex-direction:column;transition:transform .22s var(--ease),box-shadow .22s,border-color .22s;
+  cursor:pointer;text-align:left;font-family:inherit;min-height:190px;}
+.mcard:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--haze);}
+.mcard .ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;flex-shrink:0;}
+.mcard .v{font-family:'Playfair Display',Georgia,serif;font-size:32px;font-weight:400;line-height:1;color:var(--pd);letter-spacing:-.01em;}
+.mcard .v small{font-family:'Manrope',sans-serif;font-size:16px;font-weight:400;color:var(--pd);margin-left:2px;}
+.mcard .v .cur{font-family:'Manrope',sans-serif;font-size:18px;font-weight:400;color:var(--pd);margin-right:5px;}
+.mcard .l{font-size:14px;font-weight:400;color:var(--muted);margin-top:10px;line-height:1.35;}
+.mcard .spark{margin-top:auto;padding-top:14px;}
+.mcard .foot{font-size:12.5px;font-weight:500;color:var(--p);margin-top:12px;display:flex;align-items:center;gap:5px;}
+.mcard .foot.good{color:var(--good);}.mcard .foot.warn{color:var(--warn);}.mcard .foot.alert{color:var(--alert);}.mcard .foot.flat{color:var(--faint);}
+.mcard .bar-lite{height:6px;border-radius:99px;background:#EEECF6;overflow:hidden;margin-top:auto;}
+.mcard .bar-lite i{display:block;height:100%;border-radius:99px;background:var(--p);}
+
+/* stat tiles (compact) */
+.stat{display:flex;flex-direction:column;align-items:flex-start;background:#fff;border:1px solid var(--hawwa-border);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:18px 18px 16px;transition:transform .22s var(--ease),box-shadow .22s,border-color .22s;}
+.stat.clk{cursor:pointer;text-align:left;width:100%;font-family:inherit;}
+.stat.clk:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--haze);}
+.stat .ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;flex-shrink:0;}
+.stat .v{font-family:'Playfair Display',Georgia,serif;font-size:26px;font-weight:400;line-height:1;color:var(--pd);letter-spacing:-.01em;}
+.stat .v small{font-family:'Manrope',sans-serif;font-size:14px;font-weight:400;color:var(--pd);}
+.stat .l{font-size:12.5px;font-weight:400;color:var(--muted);margin-top:9px;line-height:1.4;}
+.stat .m{font-size:11.5px;font-weight:500;margin-top:7px;color:var(--p);}
+.stat .m.good{color:var(--good);}.stat .m.warn{color:var(--warn);}.stat .m.alert{color:var(--alert);}.stat .m.flat{color:var(--faint);}
+
+.pill{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:500;white-space:nowrap;}
+.pill.soul{background:var(--t-soul);color:var(--p);}.pill.good{background:var(--good-l);color:var(--good);}
+.pill.info{background:var(--info-l);color:var(--info);}.pill.warn{background:var(--warn-l);color:var(--warn);}
+.pill.alert{background:var(--alert-l);color:var(--alert);}.pill.grey{background:#F1F0F7;color:var(--muted);}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:500;color:var(--p);background:#F2F1FB;padding:3px 8px;border-radius:7px;white-space:nowrap;}
+.faint{color:var(--faint);}.muted{color:var(--muted);}.num{font-variant-numeric:tabular-nums;}
+
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:10px;font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid var(--hawwa-border);background:#fff;color:var(--muted);transition:.16s;white-space:nowrap;box-shadow:var(--shadow-sm);}
+.btn:hover{border-color:var(--haze);color:var(--p);background:var(--hawwa-surface-alt);}
+.btn.pri{background:var(--p);color:#fff;border-color:var(--p);font-weight:600;box-shadow:0 8px 20px rgba(106,110,220,.24);}
+.btn.pri:hover{background:var(--hawwa-primary-hover);border-color:var(--hawwa-primary-hover);color:#fff;}
+.btn.sm{padding:6px 13px;font-size:12px;border-radius:9px;}
+.btn.gd{background:var(--good);border-color:var(--good);color:#fff;}.btn.gd:hover{background:#5c7d42;color:#fff;}
+.chip{padding:7px 14px;border:1px solid var(--hawwa-border);border-radius:999px;font-size:12px;font-weight:500;background:#fff;color:var(--muted);cursor:pointer;transition:.16s;box-shadow:var(--shadow-sm);}
+.chip:hover{border-color:var(--haze);color:var(--p);}
+.chip.on{background:var(--p);border-color:var(--p);color:#fff;font-weight:600;box-shadow:0 8px 20px rgba(106,110,220,.2);}
+.fbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;}
+
+.tbar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;}
+.tsearch{display:flex;align-items:center;gap:7px;background:var(--hawwa-surface-alt);border:1px solid var(--hawwa-border);border-radius:10px;padding:7px 13px;min-width:210px;}
+.tsearch input{border:none;background:none;outline:none;font-size:12px;flex:1;min-width:0;color:var(--ink);}
+.tcount{font-size:11px;font-weight:600;color:var(--p);background:#F2F1FB;border-radius:999px;padding:3px 10px;}
+.tw{overflow-x:auto;margin:0 -24px;padding:0 24px;}
+table{width:100%;border-collapse:collapse;min-width:720px;}
+th{font-size:9.5px;text-transform:uppercase;letter-spacing:.11em;color:#A9A6C4;font-weight:700;text-align:left;padding:0 12px 11px;border-bottom:var(--line-soft);white-space:nowrap;}
+th.sortable{cursor:pointer;user-select:none;transition:.14s;}th.sortable:hover{color:var(--p);}th.sorted{color:var(--p);}
+.sarr{font-size:8px;margin-left:3px;}
+td{padding:12px;border-bottom:var(--line-soft);font-size:13px;vertical-align:middle;}
+tbody tr{transition:.14s;}tbody tr:hover{background:#FAF9FD;}tbody tr.clk{cursor:pointer;}
+tr.tfoot{background:#FAF9FD;font-weight:700;}tr.tfoot td{border-bottom:none;}
+.pname{font-weight:500;font-size:13.5px;line-height:1.45;}
+.pdesc{font-size:11.5px;color:var(--faint);margin-top:3px;line-height:1.5;font-weight:400;}
+
+.bar{height:7px;background:#EEECF6;border-radius:99px;overflow:hidden;min-width:70px;}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--soul);}
+.bar i.good{background:var(--good);}.bar i.warn{background:var(--warn);}.bar i.alert{background:var(--alert);}
+.barrow{display:flex;align-items:center;gap:11px;margin-bottom:11px;}
+.barrow .bl{font-size:13.5px;color:var(--ink);width:180px;flex-shrink:0;font-weight:400;}
+.barrow .bv{font-size:12px;font-weight:500;color:var(--pd);width:92px;text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums;}
+.barrow .bar{flex:1;}
+.meter{height:26px;border-radius:99px;background:#E9E7F4;overflow:hidden;display:flex;font-size:10.5px;font-weight:600;}
+.meter div{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;padding:0 8px;}
+.meter .sp{background:var(--p);}.meter .cm{background:var(--haze);color:var(--pd);}.meter .rm{background:#E9E7F4;color:var(--muted);}
+
+.note{background:var(--t-sky);border:1px solid rgba(78,134,196,.2);border-radius:14px;padding:15px 17px;font-size:12.5px;color:#3C6FA8;line-height:1.75;display:flex;gap:11px;margin-bottom:16px;align-items:flex-start;}
+.note.sage{background:var(--t-sage);border-color:rgba(107,143,78,.24);color:#4E7038;}
+.note.warn{background:var(--warn-l);border-color:rgba(168,130,55,.28);color:#8A6A22;}
+.note.alert{background:var(--alert-l);border-color:rgba(196,101,126,.26);color:#A5455A;}
+.empty{padding:36px 20px;text-align:center;color:var(--faint);font-size:13px;}
+.empty b{display:block;font-size:14.5px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+
+.chwrap{position:relative;}
+.chart{width:100%;height:auto;display:block;overflow:visible;cursor:crosshair;}
+.legend,.lgd{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted);font-weight:500;align-items:center;}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle;}
+.lgd span{display:inline-flex;align-items:center;gap:7px;}
+.cbar.clk{cursor:pointer;}.cbar.clk:hover rect{filter:brightness(1.06);}
+.chtip{position:absolute;top:10px;left:0;opacity:0;pointer-events:none;transition:opacity .14s,left .1s;background:rgba(255,255,255,.97);border:1px solid var(--hawwa-border);border-radius:12px;padding:11px 13px;box-shadow:var(--shadow);min-width:132px;z-index:5;}
+.chtip-h{font-family:'Playfair Display',Georgia,serif;font-size:15px;color:var(--ink);margin-bottom:7px;}
+.chtip-r{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-weight:400;padding:2.5px 0;}
+.chtip-r i{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+.chtip-r span{flex:1;white-space:nowrap;}
+.chtip-r b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;}
+.share{display:flex;flex-direction:column;gap:15px;}
+.share-tot{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding-bottom:13px;border-bottom:var(--line-soft);}
+.share-tot span{font-size:12.5px;color:var(--muted);}
+.share-tot b{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:400;color:var(--pd);}
+.share-row{display:flex;flex-direction:column;gap:8px;}
+.share-row.clk{cursor:pointer;border-radius:9px;}.share-row.clk:hover .share-n{color:var(--p);}
+.share-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;}
+.share-n{font-size:14px;font-weight:500;color:var(--ink);transition:.14s;min-width:0;}
+.share-v{font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;flex-shrink:0;}
+.share-b{height:8px;background:#EEECF6;border-radius:99px;overflow:hidden;}
+.share-b i{display:block;height:100%;border-radius:99px;}
+.hb{display:flex;flex-direction:column;gap:11px;}
+.hbrow{display:grid;grid-template-columns:180px 1fr 62px;gap:12px;align-items:center;padding:3px 4px;border-radius:8px;}
+.hbrow:hover{background:var(--wash-3);}
+.hbl{font-size:13.5px;font-weight:500;color:var(--ink);}
+.hbbars{display:flex;flex-direction:column;gap:4px;}
+.hbb{display:flex;align-items:center;gap:8px;}
+.hbb i{height:8px;border-radius:99px;display:block;}
+.hbb i.a{background:#7FB0EE;}.hbb i.b{background:var(--p);}
+.hbb span{font-size:11px;font-weight:600;color:var(--pd);white-space:nowrap;}
+.hbd{font-size:11.5px;font-weight:600;text-align:right;}.hbd.up{color:var(--good);}.hbd.down{color:var(--alert);}
+@media(max-width:700px){.hbrow{grid-template-columns:1fr;}}
+
+.fi{padding:9px 13px;border:1px solid var(--hawwa-border);border-radius:10px;font-size:12.5px;background:#fff;outline:none;color:var(--ink);width:100%;}
+.fi:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(106,110,220,.1);}
+.fi.sm{padding:6px 10px;font-size:12px;border-radius:9px;}
+.fg{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.fl{font-size:10px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.09em;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.calcbox{background:var(--hawwa-surface-alt);border-radius:14px;padding:15px;margin-top:6px;}
+.calc-h{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);margin-bottom:11px;}
+.calcrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;font-size:12.5px;color:var(--muted);}
+.calcrow b{font-size:14px;color:var(--pd);font-weight:500;}
+.ov{display:none;position:fixed;inset:0;background:rgba(42,42,60,.45);backdrop-filter:blur(3px);z-index:400;align-items:flex-start;justify-content:center;padding:44px 18px;overflow-y:auto;}
+.ov.on{display:flex;}
+.mdl{background:#fff;border-radius:20px;width:100%;max-width:680px;overflow:hidden;box-shadow:0 30px 80px rgba(42,42,60,.3);}
+.mdl.wide{max-width:900px;}
+.mdl-h{padding:20px 24px;border-bottom:var(--line-soft);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+.mdl-t{font-family:'Playfair Display',Georgia,serif;font-size:20px;color:var(--pd);font-weight:400;}
+.mdl-s{font-size:12px;color:var(--faint);margin-top:3px;}
+.x{background:none;border:none;font-size:24px;color:var(--faint);cursor:pointer;line-height:1;}
+.mdl-b{padding:22px 24px;max-height:68vh;overflow-y:auto;}
+.mdl-f{padding:16px 24px;border-top:var(--line-soft);display:flex;gap:10px;justify-content:flex-end;background:var(--wash-2);flex-wrap:wrap;}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--pd);color:#fff;padding:12px 22px;border-radius:999px;font-size:13px;font-weight:500;box-shadow:0 12px 34px rgba(42,42,60,.34);z-index:500;opacity:0;transition:.22s;pointer-events:none;max-width:88vw;text-align:center;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* P&L / statement rows */
+.pnl{font-variant-numeric:tabular-nums;}
+.pnl-row{display:grid;grid-template-columns:1fr 130px 130px 80px;gap:14px;align-items:center;padding:11px 10px;border-bottom:var(--line-soft);border-radius:8px;}
+.pnl-row:hover{background:var(--wash-3);}
+.pnl-row .lbl{font-size:13.5px;color:var(--ink);}
+.pnl-row .amt{font-size:13.5px;text-align:right;font-weight:500;color:var(--pd);}
+.pnl-row .amt.faint{font-weight:400;color:var(--muted);}
+.pnl-row.head{background:var(--hawwa-surface-alt);border-radius:10px;font-weight:600;border-bottom:none;margin-top:6px;}
+.pnl-row.head .lbl{font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);}
+.pnl-row.sub .lbl{padding-left:18px;color:var(--muted);font-size:13px;}
+.pnl-row.total{border-top:2px solid var(--haze);border-bottom:none;margin-top:2px;}
+.pnl-row.total .lbl{font-weight:600;}
+.pnl-row.total .amt{font-family:'Playfair Display',Georgia,serif;font-size:16px;font-weight:400;}
+.pnl-row.grand{background:linear-gradient(150deg,#EFECFC,#F2F7EE);border-radius:12px;border:none;margin-top:8px;padding:16px 12px;}
+.pnl-row.grand .lbl{font-weight:600;font-size:15px;}
+.pnl-row.grand .amt{font-family:'Playfair Display',Georgia,serif;font-size:20px;color:var(--good);}
+.pnl-row .pct{font-size:11.5px;color:var(--faint);text-align:right;}
+@media(max-width:640px){.pnl-row{grid-template-columns:1fr 100px 60px;}.pnl-row .amt:nth-of-type(1){display:none;}}
+
+/* waterfall */
+.wf{display:flex;flex-direction:column;gap:0;}
+.wf-node{display:grid;grid-template-columns:200px 1fr 150px;gap:16px;align-items:center;padding:13px 14px;border-radius:12px;transition:.15s;}
+.wf-node:hover{background:var(--wash-3);}
+.wf-node.hero{background:var(--hawwa-surface-alt);}
+.wf-node.hero2{background:linear-gradient(150deg,#EFECFC,#F2F7EE);}
+.wf-lbl{font-size:13.5px;font-weight:500;color:var(--ink);}
+.wf-lbl small{display:block;font-size:11px;color:var(--faint);font-weight:400;margin-top:2px;}
+.wf-track{height:22px;border-radius:8px;background:#F1F0F7;position:relative;overflow:hidden;}
+.wf-track i{position:absolute;top:0;bottom:0;border-radius:8px;}
+.wf-amt{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;color:var(--pd);}
+.wf-amt.minus{color:var(--alert);}
+.wf-amt.hero{font-family:'Playfair Display',Georgia,serif;font-size:18px;font-weight:400;}
+.wf-amt.good{color:var(--good);}
+.wf-conn{height:12px;border-left:2px dashed var(--haze);margin-left:24px;}
+@media(max-width:680px){.wf-node{grid-template-columns:1fr 110px;}.wf-track{display:none;}}
+
+/* workflow stepper */
+.steps{display:flex;flex-wrap:wrap;gap:0;align-items:stretch;}
+.step{flex:1;min-width:96px;text-align:center;position:relative;padding:0 4px;}
+.step .dot{width:30px;height:30px;border-radius:50%;background:#EDECF6;color:var(--faint);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:12px;font-weight:700;position:relative;z-index:2;border:2px solid #fff;}
+.step.done .dot{background:var(--good);color:#fff;}
+.step.active .dot{background:var(--p);color:#fff;box-shadow:0 0 0 4px rgba(106,110,220,.16);}
+.step .sl{font-size:10.5px;font-weight:500;color:var(--muted);line-height:1.35;}
+.step.done .sl,.step.active .sl{color:var(--ink);}
+.step:not(:first-child)::before{content:'';position:absolute;top:15px;left:-50%;width:100%;height:2px;background:#EDECF6;z-index:1;}
+.step.done::before,.step.active::before{background:var(--good);}
+
+/* tree */
+.tree{font-size:13px;}
+.tnode{border-bottom:var(--line-soft);}
+.thead{display:grid;grid-template-columns:1fr 120px 120px 120px 120px 90px;gap:10px;align-items:center;padding:12px 10px;cursor:pointer;border-radius:8px;transition:.14s;}
+.thead:hover{background:var(--wash-3);}
+.thead .tn{font-weight:600;display:flex;align-items:center;gap:9px;}
+.tcar{width:16px;height:16px;transition:transform .2s;color:var(--faint);flex-shrink:0;}
+.tnode.open>.thead .tcar{transform:rotate(90deg);}
+.tkids{display:none;padding-left:10px;}
+.tnode.open>.tkids{display:block;}
+.tchild{display:grid;grid-template-columns:1fr 120px 120px 120px 120px 90px;gap:10px;align-items:center;padding:9px 10px 9px 34px;font-size:12.5px;border-radius:8px;}
+.tchild:hover{background:var(--wash-3);}
+.tchild .tn{color:var(--muted);}
+.tval{text-align:right;font-variant-numeric:tabular-nums;}
+@media(max-width:860px){.thead,.tchild{grid-template-columns:1fr 90px 90px;}.thead>*:nth-child(n+4),.tchild>*:nth-child(n+4){display:none;}}
+
+.gauge{position:relative;width:150px;height:82px;margin:0 auto;}
+.gv{position:absolute;bottom:0;left:0;right:0;text-align:center;font-family:'Playfair Display',Georgia,serif;font-size:22px;color:var(--pd);font-weight:400;}
+
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;}
+.kv>div{display:flex;flex-direction:column;gap:3px;}
+.kv .fl{font-size:9.5px;}
+.kv .vv{font-size:13.5px;font-weight:500;color:var(--ink);}
+
+/* ledger T-account */
+.tacct{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--hawwa-border);border-radius:12px;overflow:hidden;}
+.tacct .th{padding:9px 12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--hawwa-surface-alt);}
+.tacct .th.dr{border-right:1px solid var(--hawwa-border);}
+.tacct .cell{padding:9px 12px;font-size:12.5px;border-top:var(--line-soft);display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums;}
+.tacct .cell.dr{border-right:1px solid var(--hawwa-border);}
+
+@keyframes hawwa-fade-up{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+#main>*{animation:hawwa-fade-up .5s ease-out both;}
+#main>*:nth-child(2){animation-delay:.045s;}#main>*:nth-child(3){animation-delay:.09s;}
+#main>*:nth-child(4){animation-delay:.135s;}#main>*:nth-child(5){animation-delay:.18s;}
+#main>*:nth-child(6){animation-delay:.225s;}#main>*:nth-child(n+7){animation-delay:.27s;}
+@keyframes growX{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+#main.anim .bar i,#main.anim .share-b i,#main.anim .meter div,#main.anim .wf-track i,#main.anim .bar-lite i{transform-origin:left center;animation:growX .75s cubic-bezier(.22,1,.36,1) both;}
+@keyframes popIn{from{opacity:0;transform:scale(.92);}to{opacity:1;transform:none;}}
+#main.anim .gauge,#main.anim .mcard{animation:popIn .5s cubic-bezier(.22,1,.36,1) both;}
+
+@media(max-width:1250px){.g6,.g5,.g4{grid-template-columns:repeat(3,1fr);}.g2,.g3{grid-template-columns:1fr;}}
+@media(max-width:1100px){.shell{margin-left:0;}.side{box-shadow:var(--shadow);}body:not(.side-off) .scrim{opacity:1;pointer-events:auto;}}
+@media(max-width:900px){.g6,.g5,.g4,.g3{grid-template-columns:1fr 1fr;}.me-role{display:none;}.qbtn span{display:none;}.wrap{padding:18px 14px 56px;}.hdr-in{height:62px;padding:0 14px;gap:10px;}.side{width:min(86vw,var(--rail));}.ctl-exp{margin-left:0;}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+<aside class="side" id="side">
+  <div class="side-brand">
+    <svg width="30" height="30" viewBox="0 0 260 260" aria-hidden="true">
+      <circle cx="178" cy="42" r="20" fill="#6A6EDC"/>
+      <path d="M172 74C132 106 130 144 156 178c22 28 18 54-14 72 56-12 78-60 52-102-24-38-34-52-22-74Z" fill="#6A6EDC"/>
+      <circle cx="98" cy="106" r="13" fill="#C2C4EF"/>
+      <path d="M96 126c-26 20-30 50-8 74 14 16 12 34-8 46 38-10 52-44 34-70-14-20-22-34-18-50Z" fill="#C2C4EF"/>
+    </svg>
+    <div class="brand-t">HAWWA</div><span class="brand-pill">Finance</span>
+  </div>
+  <nav class="side-nav" id="sidenav"></nav>
+</aside>
+<div class="scrim" id="scrim" onclick="toggleSide()"></div>
+<div class="shell">
+<div class="hdr"><div class="hdr-in">
+  <button class="burger" onclick="toggleSide()" aria-label="Show or hide the menu">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="gwrap">
+    <label class="gsearch"><svg width="15" height="15" viewBox="0 0 24 24" stroke="#9C99BE" stroke-width="1.7" fill="none" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="20" y2="20"/></svg>
+      <input id="gq" autocomplete="off" aria-label="Search finance" placeholder="Search accounts, cost centres, transactions —  /  to focus"
+        oninput="gsearch(this.value)" onkeydown="gskey(event)" onfocus="gsearch(this.value)"></label>
+    <div class="gres" id="gres" role="listbox"></div></div>
+  <div class="quick">
+    <button class="qbtn" onclick="recordTxn()" title="Record a transaction">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Record transaction</span></button>
+    <button class="qbtn pri" onclick="exportView()" title="Export">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6v11M8 10.6l4 4 4-4M4.4 20.4h15.2"/></svg><span>Export</span></button>
+  </div>
+  <div class="me"><div class="me-av">MM</div>
+    <div><div class="me-n">Muhasina M.</div><div class="me-r">Strategy &amp; Finance</div></div>
+    <span class="me-role">Controller</span></div>
+</div></div>
+<div class="wrap"><main class="main" id="main"></main></div>
+</div>
+<div class="ov" id="ov"><div class="mdl" id="mdl">
+  <div class="mdl-h"><div><div class="mdl-t" id="mT"></div><div class="mdl-s" id="mS"></div></div>
+    <button class="x" onclick="closeAll()">&times;</button></div>
+  <div class="mdl-b" id="mB"></div><div class="mdl-f" id="mF"></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script id="app">
+/* ══════════════════════════════════════════════════════════════════════
+   HAWWA · FINANCE PORTAL v3
+   Sales and booking values flow in from the HAWWA CRM + Business Dev portal
+   (HAWWA_CRM_BD_v42). This portal owns the money side: revenue recognition,
+   the client-fee + vendor-margin waterfall, commissions, cost centres with
+   category-level transactions, HR payroll runs, and a double-entry
+   accounting engine (chart of accounts → journals → general ledger →
+   trial balance → financial statements). QAR.
+   ══════════════════════════════════════════════════════════════════════ */
+const TODAY='2026-08-22';
+const MONTHS=['2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08'];
+const mLabel=i=>new Date(MONTHS[i]+'-01').toLocaleDateString('en-GB',{month:'short'});
+const monthOf=d=>d.slice(0,7);
+
+/* ── policy (configurable) ── */
+const POLICY={clientFeePct:0.03,defaultVendorMargin:0.12,vendorSalesCommPct:0.05,
+  gatewayCardPct:0.022,gatewayPaylaterPct:0.035,paylaterDays:10};
+
+/* ── service categories (mirrors the CRM vendor category list) ── */
+const CATS=[
+ {id:'CT-1',name:'Caregiving',color:'#6A6EDC'},
+ {id:'CT-2',name:'Massage',color:'#D98BA4'},
+ {id:'CT-3',name:'Lactation',color:'#7FB0EE'},
+ {id:'CT-4',name:'Meals',color:'#8FB56B'},
+ {id:'CT-5',name:'Household',color:'#D9A441'},
+ {id:'CT-6',name:'Movement',color:'#B8A3F0'}
+];
+const catOf=id=>CATS.find(c=>c.id===id);
+
+/* ── vendors (commercial + settlement) ── */
+const VENDORS=[
+ {id:'VN-1',name:'Little Nest Nannies',cat:'CT-1',margin:0.12,settle:'20/80 before sessions',salesElig:true},
+ {id:'VN-2',name:'Bayt Al Umm Home Care',cat:'CT-1',margin:0.13,settle:'20/80 on delivery',salesElig:true},
+ {id:'VN-3',name:'Serenity Postpartum',cat:'CT-2',margin:0.14,settle:'20/80 before sessions',salesElig:true},
+ {id:'VN-4',name:'Nour Care Services',cat:'CT-1',margin:0.12,settle:'20/80 on delivery',salesElig:false},
+ {id:'VN-5',name:'Ayurveda Wellness QA',cat:'CT-2',margin:0.15,settle:'20/80 on completion',salesElig:false},
+ {id:'VN-6',name:'Doha Doula Collective',cat:'CT-3',margin:0.12,settle:'20/80 per session',salesElig:true},
+ {id:'VN-7',name:'Little Spoon Kitchen',cat:'CT-4',margin:0.16,settle:'Full on delivery',salesElig:false},
+ {id:'VN-8',name:'FitMama Movement',cat:'CT-6',margin:0.15,settle:'20/80 before sessions',salesElig:true}
+];
+const vnd=id=>VENDORS.find(v=>v.id===id);
+
+/* ── BOOKINGS: sourced from the CRM. Each carries the sale value the CRM
+   recorded; this portal derives the financial waterfall from it. ── */
+const PLAN_CODE={FULL:'Full',P3070:'30/70',PAYLATER:'PayLater',CUSTOM:'Custom'};
+const BOOKINGS=[];
+(function seedBookings(){
+  let seed=730217;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
+  const pick=a=>a[Math.floor(rnd()*a.length)];
+  const fn=['Aisha','Fatima','Layla','Noor','Mariam','Sara','Huda','Dana','Reem','Nada','Amal','Maha','Rania','Salma','Yasmin','Lina','Hanan','Dina','Ghada','Malak','Farah','Hala','Sana','Rasha','Warda','Nourhan','Zainab','Asma','Muna','Rawan','Shaikha','Alia','Hessa','Wadha','Latifa'];
+  const ln=['Al-Kuwari','Hassan','Saleh','Ibrahim','Kamal','Nabil','Adel','Sami','Tariq','Fadel','Zayed','Omar','Mostafa','Hisham','Sameh','Fouad','Riad','Emad','Salim','Yousef','Mansour','Aziz','Khalid','Sultan','Al-Sada','Al-Naimi','Al-Marri','Al-Thani'];
+  /* base values by category */
+  const catBase={'CT-1':[6800,14000],'CT-2':[1800,3600],'CT-3':[1200,2400],'CT-4':[2400,5400],'CT-5':[1600,3200],'CT-6':[1400,2800]};
+  const svcNames={'CT-1':['Postpartum Care — Full','Postpartum Care — Essential','Confinement Nanny','Night Nurse'],
+    'CT-2':['Postpartum Massage','Belly Binding & Recovery'],'CT-3':['Lactation Consultation','Feeding Support Pack'],
+    'CT-4':['Confinement Meal Plan — 40d','Meal Plan — 20d'],'CT-5':['Household Support Pack','Newborn Laundry & Care'],
+    'CT-6':['Postnatal Physiotherapy','Postnatal Movement — 6 wk']};
+  const plans=['FULL','FULL','P3070','P3070','PAYLATER','CUSTOM'];
+  const vol=[205,230,255,280,305,330,345];
+  let ctr=5000;
+  MONTHS.forEach((mo,mi)=>{
+    for(let k=0;k<vol[mi];k++){
+      const cat=pick(CATS).id;const vlist=VENDORS.filter(v=>v.cat===cat);const v=vlist.length?pick(vlist):pick(VENDORS);
+      const rng=catBase[cat];const base=Math.round((rng[0]+rnd()*(rng[1]-rng[0]))/100)*100;
+      const day=String(1+Math.floor(rnd()*(mi===MONTHS.length-1?22:28))).padStart(2,'0');
+      const pl=pick(plans);const gw=pl==='PAYLATER'?'paylater':(rnd()<0.8?'card':'transfer');
+      const monthsAgo=MONTHS.length-1-mi;
+      let status,collectedPct,advPaid,balPaid;
+      if(rnd()<0.03){status='Cancelled';collectedPct=0;advPaid=false;balPaid=false;}
+      else if(monthsAgo>=2){status='Completed';collectedPct=1;advPaid=true;balPaid=true;}
+      else if(monthsAgo===1){status=rnd()<0.85?'Completed':'Delivered';collectedPct=status==='Completed'?1:(rnd()<0.7?1:0.3);advPaid=true;balPaid=status==='Completed';}
+      else{const r=rnd();status=r<0.3?'Confirmed':r<0.6?'In-service':r<0.85?'Delivered':'Completed';
+        collectedPct=status==='Completed'?1:status==='Delivered'?(rnd()<0.6?1:0):(pl==='P3070'?0.30:pl==='CUSTOM'?0.40:rnd()<0.5?1:0);
+        advPaid=status!=='Confirmed'||rnd()<0.5;balPaid=status==='Completed';}
+      const vendorGen=rnd()<0.14&&vnd(v.id).salesElig;
+      BOOKINGS.push({id:'BK-'+(++ctr),date:mo+'-'+day,client:pick(fn)+' '+pick(ln),cat,vendor:v.id,
+        svc:pick(svcNames[cat]),base,plan:pl,status,collectedPct,advPaid,balPaid,gateway:gw,
+        vendorGen,other:rnd()<0.25?Math.round(rnd()*140):0});
+    }
+  });
+})();
+
+/* ══ booking waterfall engine ══ */
+function calc(b){
+  const v=vnd(b.vendor),base=b.base;
+  const clientFee=Math.round(base*POLICY.clientFeePct);
+  const clientTotal=base+clientFee;
+  const marginPct=v?v.margin:POLICY.defaultVendorMargin;
+  const hawwaMargin=Math.round(base*marginPct);
+  const vendorCost=base-hawwaMargin;
+  const vendorSalesComm=(b.vendorGen&&v&&v.salesElig)?Math.round(base*POLICY.vendorSalesCommPct):0;
+  const gwPct=b.gateway==='paylater'?POLICY.gatewayPaylaterPct:b.gateway==='card'?POLICY.gatewayCardPct:0;
+  const gateway=Math.round(clientTotal*gwPct);
+  const other=b.other||0;
+  const contribution=(b.status==='Cancelled')?0:(clientFee+hawwaMargin-vendorSalesComm-gateway-other);
+  const collected=Math.round(clientTotal*b.collectedPct);
+  const outstanding=(b.status==='Cancelled')?0:clientTotal-collected;
+  const isPayLater=b.gateway==='paylater';
+  const advance=Math.round(vendorCost*0.20),balance=vendorCost-advance;
+  const vendorTotalPay=(b.status==='Cancelled')?0:vendorCost+vendorSalesComm;
+  const vendorPaid=(b.advPaid?advance:0)+(b.balPaid?balance:0)+((b.advPaid&&b.balPaid&&vendorSalesComm)?vendorSalesComm:0);
+  const vendorOutstanding=(b.status==='Cancelled')?0:vendorTotalPay-vendorPaid;
+  const hawwaRevenue=clientFee+hawwaMargin;
+  return {b,v,base,clientFee,clientTotal,marginPct,hawwaMargin,vendorCost,vendorSalesComm,gateway,other,
+    contribution,collected,outstanding,isPayLater,advance,balance,vendorTotalPay,vendorPaid,vendorOutstanding,hawwaRevenue};
+}
+
+/* ── HR / payroll ── */
+const DEPTS=['Corporate','Marketing','Operations','Technology','Business Development'];
+const EMPLOYEES=[
+ {id:'E-01',name:'Muhasina Mohamed',role:'Finance & Strategy Controller',dept:'Corporate',type:'Full-time',base:16000,housing:4000,transport:1200,other:0,iban:'QA58 DOHB 0000 1234 5601'},
+ {id:'E-02',name:'Nasrin Salem',role:'Marketing & Growth Lead',dept:'Marketing',type:'Full-time',base:13000,housing:3000,transport:1000,other:0,iban:'QA58 DOHB 0000 1234 5602'},
+ {id:'E-03',name:'Muhamed Sabir',role:'Head of Product & Tech',dept:'Technology',type:'Full-time',base:17000,housing:4000,transport:1200,other:0,iban:'QA58 DOHB 0000 1234 5603'},
+ {id:'E-04',name:'Huda Mansour',role:'Care Operations Lead',dept:'Operations',type:'Full-time',base:12000,housing:2500,transport:1000,other:0,iban:'QA58 DOHB 0000 1234 5604'},
+ {id:'E-05',name:'Ubaid Kareem',role:'BD & Partnerships',dept:'Business Development',type:'Full-time',base:11000,housing:2500,transport:1000,other:0,iban:'QA58 DOHB 0000 1234 5605'},
+ {id:'E-06',name:'Dana Al-Kubaisi',role:'Client Success & Coordination',dept:'Operations',type:'Contract',base:9000,housing:0,transport:800,other:0,iban:'QA58 DOHB 0000 1234 5606'}
+];
+const empGross=e=>e.base+e.housing+e.transport+e.other;
+const payrollMonthly=()=>EMPLOYEES.reduce((a,e)=>a+empGross(e),0);
+/* payroll runs — one per closed month */
+const PAYRUNS=[
+ {id:'PR-2026-06',period:'2026-06',status:'Paid',paid:'2026-06-28'},
+ {id:'PR-2026-07',period:'2026-07',status:'Paid',paid:'2026-07-28'},
+ {id:'PR-2026-08',period:'2026-08',status:'Draft',paid:''}
+];
+
+/* ── cost centres with category-level lines and transactions ── */
+const COSTCENTERS=[
+ {id:'CC-1',name:'Corporate',owner:'Muhasina M.',annual:60000,
+  cats:['General Administration','Management','Professional Services','Legal','Accounting']},
+ {id:'CC-2',name:'Business Development',owner:'Ubaid K.',annual:72000,
+  cats:['Sales','Business Development','Partnerships','Referral Program']},
+ {id:'CC-3',name:'Marketing',owner:'Nasrin S.',annual:120000,
+  cats:['Digital Marketing','Events','Content','PR','Influencers']},
+ {id:'CC-4',name:'Operations',owner:'Huda M.',annual:84000,
+  cats:['Service Operations','Customer Support','Vendor Management','Logistics','Quality Assurance']},
+ {id:'CC-6',name:'Technology',owner:'Muhamed S.',annual:96000,
+  cats:['Software','Platform / Bubble','Hosting','Payment Systems','IT']},
+ {id:'CC-7',name:'Facilities',owner:'Corporate',annual:60000,
+  cats:['Rent','Utilities','Office','Insurance']},
+ {id:'CC-8',name:'Other',owner:'Finance',annual:36000,
+  cats:['Miscellaneous','Bank Charges','Government Fees','Travel']}
+];
+const ccOf=id=>COSTCENTERS.find(c=>c.id===id);
+
+/* ── operating expense transactions (recordable) ── */
+const EXP_STEPS=['Requested','Approved','Invoiced','Paid'];
+const EXPENSES=[
+ {id:'EX-0501',date:'2026-08-01',cc:'CC-3',cat:'Influencers',payee:'Layla Al-Mahmoud',desc:'August influencer campaign',amount:15000,step:3,method:'Bank transfer'},
+ {id:'EX-0502',date:'2026-08-02',cc:'CC-6',cat:'Hosting',payee:'AWS Cloud',desc:'AWS — August',amount:5400,step:2,method:'Card'},
+ {id:'EX-0503',date:'2026-08-04',cc:'CC-2',cat:'Partnerships',payee:'DECC',desc:'Baby Fair stand deposit',amount:12000,step:1,method:'Bank transfer'},
+ {id:'EX-0504',date:'2026-08-05',cc:'CC-4',cat:'Vendor Management',payee:'Internal',desc:'Vendor onboarding audit',amount:4200,step:3,method:'Bank transfer'},
+ {id:'EX-0505',date:'2026-08-06',cc:'CC-1',cat:'Legal',payee:'Al Tamimi & Co',desc:'Contract review retainer',amount:6500,step:1,method:'Bank transfer'},
+ {id:'EX-0506',date:'2026-08-07',cc:'CC-3',cat:'Digital Marketing',payee:'Meta / Google',desc:'Ads top-up',amount:9200,step:3,method:'Card'},
+ {id:'EX-0507',date:'2026-08-09',cc:'CC-4',cat:'Customer Support',payee:'Intercom',desc:'Support tooling',amount:2400,step:2,method:'Card'},
+ {id:'EX-0508',date:'2026-08-10',cc:'CC-6',cat:'Software',payee:'Figma',desc:'Design suite renewal',amount:1800,step:3,method:'Card'},
+ {id:'EX-0509',date:'2026-08-01',cc:'CC-7',cat:'Rent',payee:'QSTP',desc:'Office lease — August',amount:9600,step:3,method:'Bank transfer'},
+ {id:'EX-0510',date:'2026-08-12',cc:'CC-6',cat:'Payment Systems',payee:'Gateway',desc:'Gateway integration',amount:3200,step:1,method:'Bank transfer'},
+ {id:'EX-0511',date:'2026-08-14',cc:'CC-8',cat:'Government Fees',payee:'MOCI',desc:'Trade licence renewal',amount:2800,step:2,method:'Bank transfer'},
+ {id:'EX-0512',date:'2026-08-18',cc:'CC-3',cat:'Events',payee:'Mother & Baby Expo',desc:'Booth deposit',amount:4800,step:1,method:'Bank transfer'}
+];
+let EXSEQ=513;
+/* recurring operating expenses across every month, so opex is realistic
+   month-over-month (rent, hosting, ads, tooling, licences) */
+(function seedRecurring(){
+  const recur=[
+   {cc:'CC-7',cat:'Rent',payee:'QSTP',desc:'Office lease',amt:9600,method:'Bank transfer'},
+   {cc:'CC-7',cat:'Utilities',payee:'Kahramaa',desc:'Utilities',amt:1400,method:'Bank transfer'},
+   {cc:'CC-6',cat:'Hosting',payee:'AWS Cloud',desc:'Cloud hosting',amt:5200,method:'Card'},
+   {cc:'CC-6',cat:'Software',payee:'SaaS tooling',desc:'Software subscriptions',amt:2600,method:'Card'},
+   {cc:'CC-3',cat:'Digital Marketing',payee:'Meta / Google',desc:'Paid media',amt:11800,method:'Card'},
+   {cc:'CC-4',cat:'Customer Support',payee:'Intercom',desc:'Support tooling',amt:2200,method:'Card'},
+   {cc:'CC-1',cat:'Professional Services',payee:'Advisors',desc:'Accounting & advisory',amt:3800,method:'Bank transfer'},
+   {cc:'CC-8',cat:'Bank Charges',payee:'Doha Bank',desc:'Bank & gateway charges',amt:1600,method:'Bank transfer'}
+  ];
+  MONTHS.slice(0,6).forEach((mo,mi)=>{recur.forEach((r,ri)=>{
+    const day=String(3+((ri*3)%20)).padStart(2,'0');
+    const drift=1+(mi-3)*0.03;
+    EXPENSES.push({id:'EX-'+String(EXSEQ++).padStart(4,'0'),date:mo+'-'+day,cc:r.cc,cat:r.cat,payee:r.payee,desc:r.desc+' — '+mo,amount:Math.round(r.amt*drift),step:3,method:r.method});
+  });});
+})();
+
+/* ══ ACCOUNTING ENGINE — chart of accounts + double-entry journals ══ */
+/* type: asset | liability | equity | income | expense ; normal side implied by type */
+const COA=[
+ {code:'1000',name:'Cash & Bank',type:'asset'},
+ {code:'1100',name:'Accounts Receivable — Clients',type:'asset'},
+ {code:'1150',name:'PayLater Receivable',type:'asset'},
+ {code:'1200',name:'Prepaid Expenses',type:'asset'},
+ {code:'2000',name:'Accounts Payable — Vendors',type:'liability'},
+ {code:'2100',name:'Commissions Payable',type:'liability'},
+ {code:'2200',name:'Accrued Payroll',type:'liability'},
+ {code:'2300',name:'Deferred Revenue',type:'liability'},
+ {code:'3000',name:'Owner Equity',type:'equity'},
+ {code:'3900',name:'Retained Earnings',type:'equity'},
+ {code:'4000',name:'Service Revenue — Vendor Margin',type:'income'},
+ {code:'4100',name:'Client Service Fees',type:'income'},
+ {code:'5000',name:'Cost of Service — Vendor',type:'expense'},
+ {code:'5100',name:'Vendor Sales Commission',type:'expense'},
+ {code:'5200',name:'Payment Gateway Fees',type:'expense'},
+ {code:'6000',name:'Payroll & Benefits',type:'expense'},
+ {code:'6100',name:'Marketing',type:'expense'},
+ {code:'6200',name:'Technology',type:'expense'},
+ {code:'6300',name:'Operations',type:'expense'},
+ {code:'6400',name:'Facilities',type:'expense'},
+ {code:'6900',name:'Other Operating',type:'expense'}
+];
+const acct=code=>COA.find(a=>a.code===code);
+const DEBIT_NORMAL={asset:1,expense:1,liability:-1,equity:-1,income:-1};
+/* journal entries — each has balanced debit/credit lines */
+const JOURNAL=[];
+let JSEQ=1;
+function post(date,memo,lines,src){
+  /* lines: [{code, dr, cr}] */
+  const dr=lines.reduce((a,l)=>a+(l.dr||0),0),cr=lines.reduce((a,l)=>a+(l.cr||0),0);
+  const id='JE-'+String(JSEQ++).padStart(4,'0');
+  JOURNAL.push({id,date,memo,lines,src:src||'Manual',balanced:Math.abs(dr-cr)<1});
+  return id;
+}
+/* seed the ledger from the period's bookings, expenses and payroll — clean,
+   balanced double-entry, summarised per month */
+(function seedLedger(){
+  post('2026-02-01','Opening balances',[{code:'1000',dr:1800000},{code:'3000',cr:1800000}],'Opening');
+  MONTHS.forEach(mo=>{
+    const bs=BOOKINGS.filter(b=>b.status!=='Cancelled'&&monthOf(b.date)===mo).map(calc);
+    if(bs.length){
+      const fee=bs.reduce((a,c)=>a+c.clientFee,0);
+      const margin=bs.reduce((a,c)=>a+c.hawwaMargin,0);
+      const vcost=bs.reduce((a,c)=>a+c.vendorCost,0);
+      const sales=bs.reduce((a,c)=>a+c.vendorSalesComm,0);
+      const gw=bs.reduce((a,c)=>a+c.gateway,0);
+      const clientTot=bs.reduce((a,c)=>a+c.clientTotal,0);
+      const collected=bs.reduce((a,c)=>a+c.collected,0);
+      const vendorPaid=bs.reduce((a,c)=>a+c.vendorPaid,0);
+      /* recognise: Dr AR (client total) ; Cr fee + margin (HAWWA revenue) + AP vendor cost */
+      post(mo+'-28','Revenue recognised — '+mo,[{code:'1100',dr:clientTot},
+        {code:'4100',cr:fee},{code:'4000',cr:margin},{code:'2000',cr:vcost}],'Bookings');
+      if(gw)post(mo+'-28','Gateway fees — '+mo,[{code:'5200',dr:gw},{code:'1000',cr:gw}],'Bookings');
+      if(sales)post(mo+'-28','Vendor sales commission — '+mo,[{code:'5100',dr:sales},{code:'2100',cr:sales}],'Bookings');
+      if(collected)post(mo+'-28','Client collections — '+mo,[{code:'1000',dr:collected},{code:'1100',cr:collected}],'Collections');
+      if(vendorPaid)post(mo+'-28','Vendor settlements — '+mo,[{code:'2000',dr:vendorPaid},{code:'1000',cr:vendorPaid}],'Payables');
+    }
+    post(mo+'-28','Payroll — '+mo,[{code:'6000',dr:payrollMonthly()},{code:'1000',cr:payrollMonthly()}],'Payroll');
+    const ex=EXPENSES.filter(e=>monthOf(e.date)===mo&&e.step>=3);
+    const byAcct={};ex.forEach(e=>{const code=ccToAccount(e.cc);byAcct[code]=(byAcct[code]||0)+e.amount;});
+    const exLines=Object.entries(byAcct).map(([code,amt])=>({code,dr:amt}));
+    const exTot=exLines.reduce((a,l)=>a+l.dr,0);
+    if(exTot)post(mo+'-28','Operating expenses — '+mo,exLines.concat([{code:'1000',cr:exTot}]),'Expenses');
+  });
+})();
+function ccToAccount(cc){return {'CC-3':'6100','CC-6':'6200','CC-4':'6300','CC-7':'6400','CC-1':'6900','CC-2':'6900','CC-8':'6900'}[cc]||'6900';}
+
+/* ── financial KPIs ── */
+const KPIS=[
+ {id:'F-01',grp:'Profitability',name:'Contribution Margin',pol:'higher',target:62,fmt:'%'},
+ {id:'F-02',grp:'Profitability',name:'HAWWA Take Rate',pol:'higher',target:15,fmt:'%'},
+ {id:'F-03',grp:'Profitability',name:'Net Margin',pol:'higher',target:9,fmt:'%'},
+ {id:'F-04',grp:'Efficiency',name:'OpEx Ratio',pol:'lower',target:56,fmt:'%'},
+ {id:'F-05',grp:'Efficiency',name:'Payroll % of Revenue',pol:'lower',target:46,fmt:'%'},
+ {id:'F-06',grp:'Liquidity',name:'Collection Rate',pol:'higher',target:85,fmt:'%'},
+ {id:'F-07',grp:'Liquidity',name:'DSO (days)',pol:'lower',target:30,fmt:'n'},
+ {id:'F-08',grp:'Growth',name:'MoM Sales Growth',pol:'higher',target:8,fmt:'%'}
+];
+const RAGBANDS={higher:[90,70],lower:[110,140]};
+
+/* ═════════ helpers ═════════ */
+const $=id=>document.getElementById(id);
+const qar=n=>'QAR '+Math.round(n).toLocaleString('en-US');
+const qark=n=>Math.abs(n)>=1000?'QAR '+(n/1000).toFixed(Math.abs(n)>=10000?0:1)+'k':qar(n);
+const qkRaw=n=>Math.abs(n)>=1000?(n/1000).toFixed(Math.abs(n)>=10000?0:1)+'k':Math.round(n).toLocaleString();
+const pc=(a,b)=>b?Math.round(a/b*100):0;
+const r1=n=>Math.round(n*10)/10;
+const fmt=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'—';
+const fmtS=d=>d?new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short'}):'—';
+const cesc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+
+/* ── period + category filter (image-style) ── */
+let GRAN='month';          /* week | month | year */
+let PIDX=MONTHS.length-1;  /* which month index is focused (for month gran) */
+let CATFILT='all';         /* category filter */
+function granMonths(){
+  if(GRAN==='year')return MONTHS.map((_,i)=>i);
+  if(GRAN==='week')return [PIDX];   /* week approximated within the focused month */
+  return [PIDX];
+}
+function periodLabel(){
+  if(GRAN==='year')return '2026 YTD';
+  const d=new Date(MONTHS[PIDX]+'-01');
+  const my=d.toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+  if(GRAN==='week')return '1–15 '+my;
+  return my;
+}
+function shiftPeriod(n){
+  if(GRAN==='year')return;
+  PIDX=Math.max(0,Math.min(MONTHS.length-1,PIDX+n));nav(CUR);
+}
+function setGran(g){GRAN=g;nav(CUR);}
+function setCat(c){CATFILT=c;nav(CUR);}
+function exportView(t){toast((t||'Exporting')+' '+periodLabel()+' to Excel/PDF — visible period & filter');}
+
+/* period bookings honouring category filter */
+function periodBookings(){
+  const idx=granMonths();const set=idx.map(i=>MONTHS[i]);
+  let bs=BOOKINGS.filter(b=>set.includes(monthOf(b.date)));
+  if(GRAN==='week')bs=bs.filter(b=>+b.date.slice(-2)<=15);
+  if(CATFILT!=='all')bs=bs.filter(b=>b.cat===CATFILT);
+  return bs;
+}
+const activeBookings=()=>periodBookings().filter(b=>b.status!=='Cancelled');
+
+function agg(){
+  const bs=activeBookings().map(calc);const S=f=>bs.reduce((a,c)=>a+f(c),0);
+  const salesValue=S(c=>c.base);          /* GMV from the CRM */
+  const clientFees=S(c=>c.clientFee);
+  const clientTotal=S(c=>c.clientTotal);
+  const collected=S(c=>c.collected);
+  const outstanding=S(c=>c.outstanding);
+  const paylaterRecv=bs.filter(c=>c.isPayLater).reduce((a,c)=>a+c.outstanding,0);
+  const vendorCost=S(c=>c.vendorCost);
+  const hawwaMargin=S(c=>c.hawwaMargin);
+  const vendorSales=S(c=>c.vendorSalesComm);
+  const gateway=S(c=>c.gateway);
+  const other=S(c=>c.other);
+  const contribution=S(c=>c.contribution);
+  const vendorPayable=S(c=>c.vendorOutstanding);
+  const idxN=granMonths().length;
+  const payroll=payrollMonthly()*(GRAN==='year'?idxN:1);
+  const opCost=periodOpCost();
+  const opex=opCost+payroll;
+  const hawwaRevenue=clientFees+hawwaMargin;
+  const net=contribution-opex;
+  return {n:bs.length,salesValue,clientFees,clientTotal,collected,outstanding,paylaterRecv,vendorCost,
+    hawwaMargin,vendorSales,gateway,other,contribution,vendorPayable,opCost,payroll,opex,hawwaRevenue,net,
+    takeRate:pc(hawwaRevenue,salesValue),contribMargin:pc(contribution,hawwaRevenue),
+    netMargin:pc(net,hawwaRevenue),contribOfGmv:pc(contribution,salesValue),
+    collRate:pc(collected,clientTotal),avgBooking:bs.length?Math.round(salesValue/bs.length):0};
+}
+function periodOpCost(){
+  const idx=granMonths();const set=idx.map(i=>MONTHS[i]);
+  let ex=EXPENSES.filter(e=>set.includes(monthOf(e.date))&&e.step>=3);
+  if(GRAN==='week')ex=ex.filter(e=>+e.date.slice(-2)<=15);
+  return ex.reduce((a,e)=>a+e.amount,0);
+}
+
+/* category counts (for chips) */
+function catCounts(){
+  const idx=granMonths().map(i=>MONTHS[i]);
+  let base=BOOKINGS.filter(b=>b.status!=='Cancelled'&&idx.includes(monthOf(b.date)));
+  if(GRAN==='week')base=base.filter(b=>+b.date.slice(-2)<=15);
+  const map={all:base.length};CATS.forEach(c=>map[c.id]=base.filter(b=>b.cat===c.id).length);return map;
+}
+
+/* KPI resolver */
+function kpiValue(k){
+  const a=agg();
+  switch(k.id){
+   case 'F-01':return a.contribMargin;
+   case 'F-02':return a.takeRate;
+   case 'F-03':return a.netMargin;
+   case 'F-04':return pc(a.opex,a.hawwaRevenue);
+   case 'F-05':return pc(a.payroll,a.hawwaRevenue);
+   case 'F-06':return a.collRate;
+   case 'F-07':{const rev=a.clientTotal/Math.max(1,granMonths().length);return rev?Math.round(a.outstanding/(rev/30)):0;}
+   case 'F-08':{if(PIDX<1)return 8;const cur=BOOKINGS.filter(b=>b.status!=='Cancelled'&&monthOf(b.date)===MONTHS[PIDX]).reduce((s,b)=>s+b.base,0);
+     const prev=BOOKINGS.filter(b=>b.status!=='Cancelled'&&monthOf(b.date)===MONTHS[PIDX-1]).reduce((s,b)=>s+b.base,0);return prev?Math.round((cur-prev)/prev*100):0;}
+   default:return 0;
+  }
+}
+const fmtKPI=(v,f)=>f==='%'?Math.round(v)+'%':f==='q'?qar(v):Math.round(v).toLocaleString();
+function ragOf(val,target,pol){if(!target)return 'G';const p=val/target*100,b=RAGBANDS[pol];
+  if(pol==='lower')return p<=b[0]?'G':p<=b[1]?'A':'R';return p>=b[0]?'G':p>=b[1]?'A':'R';}
+
+/* ═════════ charts ═════════ */
+const CH={grid:'#E7E5F2',axis:'#9C9AB4',line:['#6A6EDC','#8FB56B','#D9A441','#7FB0EE','#D98BA4'],
+  bar:['#D9A441','#8FB56B'],single:'#6A6EDC',
+  share:['#6A6EDC','#8FB56B','#7FB0EE','#B8A3F0','#D98BA4','#C2C4EF','#5CA8A0','#A3A2B8','#D9A441','#9AA0B0']};
+const axNum=v=>Math.abs(v)>=1000?Math.round(v/1000)+'k':(Math.round(v*10)/10);
+const axQar=v=>Math.abs(v)>=1000?Math.round(v/1000)+'k':Math.round(v);
+function axisTicks(mx,money){const f=money?axQar:axNum;return[0,.25,.5,.75,1].map(p=>[mx*p,f(mx*p)]);}
+const NICE=[1,1.2,1.5,2,2.5,3,3.5,4,5,6,8,10];
+function niceTop(v,ints){if(!(v>0))return 1;const q=v/4,e=Math.pow(10,Math.floor(Math.log10(q)));let st=e*10;
+  for(const n of NICE){if(n*e>=q){st=n*e;break;}}if(ints&&st>=1)st=Math.ceil(st);return st*4;}
+const CHART={};let CHN=0;const CH_MINW=340,CH_MAXW=1600;
+function lineChart(series,labels,opt){const o=opt||{},id='k'+(++CHN);
+  CHART[id]={kind:'line',s:series,l:labels,money:!!o.money,area:!!o.area,
+    col:series.map((_,i)=>CH.line[i%CH.line.length]),W:560,H:222};return chWrap(id);}
+function smoothLine(series,labels){return lineChart(series,labels,{money:true,area:true});}
+function barChart(rows,names,money,fmtF){const id='k'+(++CHN),ns=names.length;
+  CHART[id]={kind:'bar',rows,names,money:!!money,fmt:fmtF,
+    s:names.map((nm,k)=>({name:nm,data:rows.map(r=>r[1+k]||0)})),
+    l:rows.map(r=>r[0]),col:names.map((_,k)=>ns===1?CH.single:CH.bar[k%CH.bar.length]),W:560,H:232};return chWrap(id);}
+function colChart(rows,f){return barChart(rows.map(r=>[r[0],r[1],r[2]]),['Value'],!!f,f||(v=>v));}
+function groupChart(rows,la,lb){return barChart(rows,[la,lb],true);}
+function stackChart(rows){return groupChart(rows.map(r=>[r[0],r[1],r[2]]),'Out','In');}
+function chWrap(id){const c=CHART[id];
+  return `<div class="chwrap" data-ch="${id}">${chSVG(id)}<div class="chtip" id="t${id}"></div></div>`
+    +(c.kind==='line'
+      ?`<div class="lgd">${c.s.map((se,i)=>`<span><svg width="17" height="9" aria-hidden="true"><line x1="0" y1="4.5" x2="17" y2="4.5" stroke="${c.col[i]}" stroke-width="1.7"/><circle cx="8.5" cy="4.5" r="2.7" fill="#fff" stroke="${c.col[i]}" stroke-width="1.7"/></svg>${cesc(se.name)}</span>`).join('')}</div>`
+      :c.names.length>1
+      ?`<div class="legend">${c.names.map((nm,k)=>`<span><i style="background:${c.col[k]}"></i>${cesc(nm)}</span>`).join('')}</div>`
+      :'');}
+function chSVG(id){const c=CHART[id],W=c.W,H=c.H,pl=c.money?46:34,pr=10,pt=12,pb=28;
+  const grid=(mx)=>axisTicks(mx,c.money).map(([v,l])=>`<g>
+      <line x1="${pl}" x2="${W-pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${CH.grid}" stroke-width="1" stroke-dasharray="${v?'3 4':'0'}"/>
+      <text x="${pl-9}" y="${(Y(v)+3.5).toFixed(1)}" font-size="9.5" fill="${CH.axis}" text-anchor="end" font-family="Manrope" font-weight="500">${l}</text></g>`).join('');
+  let mx,Y,X;
+  const open=`<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" preserveAspectRatio="none" onmousemove="chMove('${id}',event)" onmouseleave="chOut('${id}')">`;
+  if(c.kind==='line'){const all=c.s.flatMap(x=>x.data);mx=niceTop(Math.max(...all,1),!c.money);
+    X=i=>pl+i*((W-pl-pr)/Math.max(c.l.length-1,1));Y=v=>H-pb-(v/mx)*(H-pb-pt);c.Y=Y;c.pl=pl;c.pr=pr;
+    const path=d=>{const p=d.map((v,i)=>[X(i),Y(v)]);let t='M'+p[0][0].toFixed(1)+','+p[0][1].toFixed(1);
+      for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],q=p[i+1],e=p[i+2]||q;
+        t+=' C'+(b[0]+(q[0]-a[0])/6).toFixed(1)+','+(b[1]+(q[1]-a[1])/6).toFixed(1)
+          +' '+(q[0]-(e[0]-b[0])/6).toFixed(1)+','+(q[1]-(e[1]-b[1])/6).toFixed(1)
+          +' '+q[0].toFixed(1)+','+q[1].toFixed(1);}return t;};
+    return open+grid(mx)
+      +(c.area&&c.s.length?`<path d="${path(c.s[c.s.length-1].data)} L${X(c.l.length-1)},${Y(0)} L${X(0)},${Y(0)} Z" fill="${c.col[c.s.length-1]}" opacity=".07"/>`:'')
+      +`<g id="c${id}" style="opacity:0;transition:opacity .12s" pointer-events="none">
+        <line x1="${pl}" x2="${pl}" y1="${pt}" y2="${H-pb}" stroke="${CH.axis}" stroke-width="1" opacity=".45"/>
+        ${c.s.map((se,k)=>`<circle r="4" cx="${pl}" cy="${Y(se.data[0])}" fill="${c.col[k]}" stroke="#fff" stroke-width="2"/>`).join('')}</g>`
+      +c.s.map((se,si)=>`<path d="${path(se.data)}" fill="none" stroke="${c.col[si]}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" pointer-events="none" vector-effect="non-scaling-stroke"/>`).join('')
+      +c.l.map((l,i)=>`<text x="${X(i).toFixed(1)}" y="${H-9}" font-size="10" fill="${CH.axis}" text-anchor="middle" font-family="Manrope" font-weight="500">${cesc(l)}</text>`).join('')
+      +`</svg>`;}
+  const n=c.rows.length,ns=c.names.length;
+  const vals=c.rows.flatMap(r=>c.names.map((_,k)=>r[1+k]||0));mx=niceTop(Math.max(...vals,1),!c.money);
+  const slot=(W-pl-pr)/Math.max(n,1),bw=Math.min(34,(slot*.62)/ns),gap=3,grpW=bw*ns+gap*(ns-1);
+  Y=v=>H-pb-(v/mx)*(H-pb-pt);c.Y=Y;c.pl=pl;c.pr=pr;
+  return open
+    +`<g id="c${id}" style="opacity:0;transition:opacity .12s" pointer-events="none">
+      <rect x="${pl}" y="${pt}" width="${slot.toFixed(1)}" height="${(H-pb-pt).toFixed(1)}" fill="${CH.axis}" opacity=".08" rx="6"/></g>`
+    +grid(mx)
+    +c.rows.map((r,i)=>{const cx=pl+slot*i+slot/2,go=r[1+ns];
+      return `<g class="cbar${go?' clk':''}"${go?` onclick="${go}"`:''}>
+        ${c.names.map((nm,k)=>{const v=r[1+k]||0,h=Math.max(2,(v/mx)*(H-pb-pt));
+          return `<rect x="${(cx-grpW/2+k*(bw+gap)).toFixed(1)}" y="${(H-pb-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${c.col[k]}"/>`;}).join('')}
+      </g>`;}).join('')
+    +c.rows.map((r,i)=>`<text x="${(pl+slot*i+slot/2).toFixed(1)}" y="${H-9}" font-size="10" fill="${CH.axis}" text-anchor="middle" font-family="Manrope" font-weight="500">${cesc(r[0])}</text>`).join('')
+    +`</svg>`;}
+function chFit(){document.querySelectorAll('.chwrap[data-ch]').forEach(el=>{
+    const id=el.dataset.ch,c=CHART[id];if(!c)return;const w=Math.round(el.clientWidth);if(!w||Math.abs(w-c.W)<8)return;
+    c.W=Math.max(CH_MINW,Math.min(CH_MAXW,w));const tip=el.querySelector('.chtip');
+    el.innerHTML=chSVG(id)+(tip?tip.outerHTML:`<div class="chtip" id="t${id}"></div>`);});}
+let CHRZ;window.addEventListener('resize',()=>{clearTimeout(CHRZ);CHRZ=setTimeout(chFit,180);});
+function chMove(id,e){const c=CHART[id];if(!c)return;const svg=e.currentTarget,r=svg.getBoundingClientRect();if(!r.width)return;
+  const vx=(e.clientX-r.left)/r.width*c.W;const n=c.l.length,step=(c.W-c.pl-c.pr)/Math.max(n-1,1);
+  let i=c.kind==='bar'?Math.floor((vx-c.pl)/((c.W-c.pl-c.pr)/n)):Math.round((vx-c.pl)/step);
+  i=Math.max(0,Math.min(n-1,i));
+  const X=c.kind==='bar'?c.pl+((c.W-c.pl-c.pr)/n)*(i+.5):c.pl+i*step;
+  const g=$('c'+id),tip=$('t'+id);if(!g||!tip)return;g.style.opacity='1';
+  const ln=g.querySelector('line');if(ln){ln.setAttribute('x1',X);ln.setAttribute('x2',X);}
+  const band=g.querySelector('rect');if(band)band.setAttribute('x',X-((c.W-c.pl-c.pr)/n)/2);
+  g.querySelectorAll('circle').forEach((el,k)=>{const v=c.s[k].data[i];el.setAttribute('cx',X);el.setAttribute('cy',c.Y(v));});
+  tip.innerHTML='<div class="chtip-h">'+cesc(c.l[i])+'</div>'
+    +c.s.map((se,k)=>'<div class="chtip-r"><i style="background:'+c.col[k]+'"></i><span>'+cesc(se.name)+'</span><b>'+(c.money?qar(se.data[i]):se.data[i])+'</b></div>').join('');
+  tip.style.opacity='1';const px=(X/c.W)*r.width,tw=tip.offsetWidth||150;
+  tip.style.left=Math.max(6,Math.min(px+16,r.width-tw-6))+'px';}
+function chOut(id){const g=$('c'+id),tip=$('t'+id);if(g)g.style.opacity='0';if(tip)tip.style.opacity='0';}
+function donut(rows,total,opt){const o=opt||{},t=total||rows.reduce((a,r)=>a+r[1],0);
+  const fv=o.pct?(v=>Math.round(v)+'%'):qar,ft=o.pct?(v=>Math.round(v)+'%'):qark;
+  return `<div class="share">
+    <div class="share-tot"><span>${o.totalLabel||'Total'}</span><b>${ft(t)}</b></div>
+    ${rows.map((r,i)=>`<div class="share-row${r[2]?' clk':''}"${r[2]?` onclick="${r[2]}"`:''}>
+      <div class="share-h"><span class="share-n">${cesc(r[0])}</span>
+        <span class="share-v">${o.pct?'':fv(r[1])+' · '}${pc(r[1],t)}%</span></div>
+      <div class="share-b"><i style="width:${Math.max(1.5,pc(r[1],t))}%;background:${o.col?o.col[i%o.col.length]:CH.share[i%CH.share.length]}"></i></div>
+    </div>`).join('')}</div>`;}
+function hbars(rows,la,lb,fmtF){const f=fmtF||qark,mx=Math.max(...rows.flatMap(r=>[r[1],r[2]]),1);
+  return `<div class="hb">${rows.map(r=>`<div class="hbrow" ${r[3]?`onclick="${r[3]}"`:''} ${r[3]?'style="cursor:pointer"':''}>
+    <div class="hbl">${r[0]}</div>
+    <div class="hbbars">
+      <div class="hbb"><i class="a" style="width:${Math.max(2,r[1]/mx*100)}%"></i><span>${f(r[1])}</span></div>
+      <div class="hbb"><i class="b" style="width:${Math.max(2,r[2]/mx*100)}%"></i><span>${f(r[2])}</span></div></div>
+    <div class="hbd ${r[2]>=r[1]?'up':'down'}">${r[1]?(r[2]>=r[1]?'+':'')+Math.round((r[2]-r[1])/r[1]*100)+'%':'—'}</div></div>`).join('')}
+    <div class="legend"><span><i style="background:#7FB0EE"></i>${la}</span><span><i style="background:var(--p)"></i>${lb}</span></div></div>`;}
+function gauge(val,target,pol){const rag=ragOf(val,target,pol);const frac=Math.min(1.2,val/(target||1))/1.2;
+  const R=62,C=Math.PI*R;const col=rag==='G'?'#6B8F4E':rag==='A'?'#A88237':'#C4657E';
+  return `<div class="gauge"><svg viewBox="0 0 150 82" style="width:150px;height:82px">
+    <path d="M13 74 A62 62 0 0 1 137 74" fill="none" stroke="#EFEEF6" stroke-width="13" stroke-linecap="round"/>
+    <path d="M13 74 A62 62 0 0 1 137 74" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C*frac} ${C}"/></svg>
+    <div class="gv">${fmtKPI(val,'%')}</div></div>`;}
+function sparkPath(data,color){const mx=Math.max(...data,1),mn=Math.min(...data,0),W=240,H=44,n=data.length;
+  const pts=data.map((v,i)=>[4+i*((W-8)/Math.max(n-1,1)),H-4-((v-mn)/((mx-mn)||1))*(H-8)]);
+  let d='M'+pts[0][0].toFixed(1)+','+pts[0][1].toFixed(1);
+  for(let i=0;i<pts.length-1;i++){const a=pts[i-1]||pts[i],b=pts[i],q=pts[i+1],e=pts[i+2]||q;
+    d+=' C'+(b[0]+(q[0]-a[0])/6).toFixed(1)+','+(b[1]+(q[1]-a[1])/6).toFixed(1)
+      +' '+(q[0]-(e[0]-b[0])/6).toFixed(1)+','+(q[1]-(e[1]-b[1])/6).toFixed(1)
+      +' '+q[0].toFixed(1)+','+q[1].toFixed(1);}
+  return `<svg width="100%" height="44" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="display:block">
+    <path d="${d}" fill="none" stroke="${color||'#6A6EDC'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <circle cx="${pts[pts.length-1][0].toFixed(1)}" cy="${pts[pts.length-1][1].toFixed(1)}" r="2.6" fill="${color||'#6A6EDC'}"/></svg>`;}
+
+/* ═════════ tables ═════════ */
+const TSTATE={},TRENDER={},TCAP=250;
+function dtable(key,cols,rows,opts){const o=opts||{};TSTATE[key]=TSTATE[key]||{sort:o.sort!=null?o.sort:null,dir:o.dir||'desc',q:''};
+  TRENDER[key]={cols,rows,opts:o};const st=TSTATE[key];
+  return `<div class="tbar">
+      <label class="tsearch"><svg width="13" height="13" viewBox="0 0 24 24" stroke="#9C99BE" stroke-width="2" fill="none" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="20" y2="20"/></svg>
+        <input id="tq_${key}" placeholder="Filter ${rows.length} rows…" value="${st.q}" oninput="tfilt('${key}',this.value)"></label>
+      <span class="tcount" id="tc_${key}" style="${st.q?'':'display:none'}"></span>
+      <span style="margin-left:auto" class="pdesc">Click a heading to sort</span></div>
+    <div class="tw" id="tb_${key}">${tbody(key)}</div>`;}
+function trows(key){const st=TSTATE[key],r=TRENDER[key];
+  const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.\-]/g,''));return isNaN(n)?null:n;};
+  let out=r.rows.slice();
+  if(st.q){const q=st.q.toLowerCase();out=out.filter(x=>x.cells.some(c=>String(c.t!=null?c.t:c.v).toLowerCase().includes(q)));}
+  if(st.sort!=null){out.sort((a,b)=>{const av=a.cells[st.sort].s!=null?a.cells[st.sort].s:a.cells[st.sort].v;
+    const bv=b.cells[st.sort].s!=null?b.cells[st.sort].s:b.cells[st.sort].v;const an=num(av),bn=num(bv);
+    const c=(an!=null&&bn!=null)?an-bn:String(av).localeCompare(String(bv));return st.dir==='asc'?c:-c;});}
+  return out;}
+function tbody(key){const st=TSTATE[key],r=TRENDER[key],cols=r.cols,o=r.opts,full=trows(key);
+  const capped=full.length>TCAP,out=capped?full.slice(0,TCAP):full;
+  return `<table><thead><tr>${cols.map((c,i)=>
+      `<th class="${c.sortable===false?'':'sortable'}${st.sort===i?' sorted':''}" ${c.sortable===false?'':`onclick="tsort('${key}',${i})"`}>${c.h}
+        ${st.sort===i?`<span class="sarr">${st.dir==='asc'?'▲':'▼'}</span>`:''}</th>`).join('')}</tr></thead>
+    <tbody>${out.length?out.map(x=>`<tr class="${x.click?'clk':''}" ${x.click?`onclick="${x.click}"`:''}>
+      ${x.cells.map(c=>`<td class="${c.cls||''}">${c.v}</td>`).join('')}</tr>`).join('')
+      :`<tr><td colspan="${cols.length}"><div class="empty"><b>Nothing matches “${st.q}”</b>Try a different filter.</div></td></tr>`}
+      ${capped?`<tr><td colspan="${cols.length}"><div class="pdesc" style="text-align:center;padding:10px">Showing top ${TCAP} of ${full.length.toLocaleString()} rows · filter, sort or export the full set</div></td></tr>`:''}
+      ${o.footer?`<tr class="tfoot">${o.footer.map(c=>`<td class="${c.cls||''}">${c.v}</td>`).join('')}</tr>`:''}
+    </tbody></table>`;}
+function tdraw(key){const st=TSTATE[key],r=TRENDER[key];if(!r)return;const body=$('tb_'+key);if(!body){nav(CUR);return;}
+  body.innerHTML=tbody(key);const cnt=$('tc_'+key),n=trows(key).length;if(cnt){cnt.textContent=n+' of '+r.rows.length;cnt.style.display=st.q?'':'none';}}
+function tfilt(key,v){TSTATE[key].q=v;tdraw(key);}
+function tsort(key,i){const st=TSTATE[key];if(st.sort===i)st.dir=st.dir==='asc'?'desc':'asc';else{st.sort=i;st.dir='desc';}tdraw(key);}
+const cell=(v,cls,sortVal,text)=>({v,cls,s:sortVal,t:text});
+
+/* ── control bar (Week/Month/Year + date nav + export) ── */
+function ctlBar(showCats){
+  return `<div class="ctlbar">
+    <div class="seg">
+      ${[['week','Week'],['month','Month'],['year','Year']].map(([k,l])=>`<button class="${GRAN===k?'on':''}" onclick="setGran('${k}')">${l}</button>`).join('')}
+    </div>
+    <div class="datenav">
+      <button class="arw" onclick="shiftPeriod(-1)" aria-label="Previous"${GRAN==='year'?' disabled style="opacity:.4;cursor:default"':''}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m14.5 5-7 7 7 7"/></svg></button>
+      <div class="lbl">${periodLabel()}</div>
+      <button class="arw" onclick="shiftPeriod(1)" aria-label="Next"${GRAN==='year'||PIDX>=MONTHS.length-1?' disabled style="opacity:.4;cursor:default"':''}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9.5 5 7 7-7 7"/></svg></button>
+    </div>
+    <div class="ctl-exp">
+      <button class="expbtn" onclick="exportView('Excel export')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6v11M8 10.6l4 4 4-4M4.4 20.4h15.2"/></svg>Excel</button>
+      <button class="expbtn" onclick="exportView('PDF export')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.4" y="3.4" width="15.2" height="17.2" rx="3"/><path d="M8.4 12h7.2M8.4 16h4"/></svg>PDF</button>
+    </div>
+  </div>`
+  +(showCats?catBar():'');
+}
+function catBar(){
+  const cc=catCounts();
+  return `<div class="catrow">
+    <button class="cat${CATFILT==='all'?' on':''}" onclick="setCat('all')">All categories<span class="cn">${cc.all}</span></button>
+    ${CATS.map(c=>`<button class="cat${CATFILT===c.id?' on':''}" onclick="setCat('${c.id}')"><span class="dot" style="background:${c.color}"></span>${c.name}<span class="cn">${cc[c.id]||0}</span></button>`).join('')}
+    <button class="cat add" onclick="addCategory()">+ Add category</button>
+  </div>`;
+}
+function addCategory(){
+  modal('Add a service category','Categories mirror the CRM vendor taxonomy',
+   `<div class="fg"><label class="fl">Category name</label><input class="fi" id="ncName"></div>
+    <div class="fg"><label class="fl">Accent colour</label><input class="fi" id="ncCol" type="color" value="#6A6EDC" style="height:42px;padding:4px"></div>
+    <div class="note" style="margin-bottom:0"><span>ℹ</span><div>New categories appear in every filter and roll into revenue and profitability automatically.</div></div>`,
+   `<button class="btn" onclick="closeAll()">Cancel</button><button class="btn pri" onclick="doAddCategory()">Add category</button>`);
+}
+function doAddCategory(){const nm=$('ncName').value.trim();if(!nm){toast('A name is required');return;}
+  CATS.push({id:'CT-'+(CATS.length+1),name:nm,color:$('ncCol').value||'#6A6EDC'});
+  closeAll();nav(CUR);toast(nm+' added as a category');}
+
+/* ═════════ nav ═════════ */
+const NAV=[
+ ['Overview',[['exec','Dashboard'],['kpis','Financial KPIs']]],
+ ['Revenue',[['revenue','Revenue analysis'],['profit','Profitability'],['pnl','Profit & Loss']]],
+ ['Working capital',[['receivables','Client receivables'],['payables','Vendor settlement'],['commissions','Commissions']]],
+ ['Cost',[['costcenters','Cost centres'],['expenses','Transactions']]],
+ ['People',[['payroll','Payroll & salaries']]],
+ ['Accounting',[['journal','Journal entries'],['ledger','General ledger'],['trial','Trial balance'],['statements','Financial statements']]],
+ ['Cash',[['cashflow','Cash flow'],['forecast','Cash forecast']]],
+ ['Configuration',[['masterdata','Finance master data']]]
+];
+const NAVICON={
+ grid:'<rect x="3.6" y="3.6" width="7" height="7" rx="2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2"/>',
+ gauge:'<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4.2-4.6"/><circle cx="12" cy="18" r="1.2" fill="currentColor" stroke="none"/>',
+ trend:'<path d="M3.4 16.8 9 11.2l3.6 3.6 7.4-7.4"/><path d="M15.4 7.4H20v4.6"/>',
+ pie:'<path d="M12 3.6v8.4l7.4 4.2A8.4 8.4 0 1 0 12 3.6Z"/><path d="M12 3.6a8.4 8.4 0 0 1 7.4 12.6"/>',
+ doc:'<rect x="4.4" y="3.4" width="15.2" height="17.2" rx="3"/><path d="M8.4 9h7.2M8.4 13h7.2M8.4 17h4"/>',
+ inbox:'<rect x="3.4" y="4.4" width="17.2" height="15.2" rx="3"/><path d="M3.4 13.6h4.2l1.4 2.4h6l1.4-2.4h4.2"/>',
+ hand:'<path d="M6 12V7.5a1.5 1.5 0 0 1 3 0V11m0-1V6.5a1.5 1.5 0 0 1 3 0V11m0-.5V7a1.5 1.5 0 0 1 3 0v5.5a6 6 0 0 1-6 6H9a5 5 0 0 1-3.5-1.5L3 15.5"/>',
+ spark:'<path d="M12 3.6l1.9 5.1 5.1 1.9-5.1 1.9L12 17.6l-1.9-5.1L5 10.6l5.1-1.9Z"/>',
+ node:'<circle cx="12" cy="5.6" r="2.4"/><circle cx="5.6" cy="18.4" r="2.4"/><circle cx="18.4" cy="18.4" r="2.4"/><path d="M12 8v4M12 12H6.4a1 1 0 0 0-1 1v3M12 12h5.6a1 1 0 0 1 1 1v3"/>',
+ receipt:'<path d="M5 3.5h14v17l-2.3-1.4-2.3 1.4-2.4-1.4L9.6 20l-2.3-1.4L5 20Z"/><path d="M8.5 8h7M8.5 12h7"/>',
+ users:'<circle cx="9" cy="8" r="3.1"/><path d="M3.4 19c.5-3 2.8-4.6 5.6-4.6S14.1 16 14.6 19"/><path d="M16.2 6.2a3 3 0 0 1 0 5.6"/><path d="M17.6 14.6c2 .6 3.2 2.1 3.5 4.4"/>',
+ book2:'<path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 0-3 3Z"/><path d="M5 4.5v15"/><path d="M9 9h7M9 12.5h5"/>',
+ layers:'<path d="m12 3.6 8.4 4.4-8.4 4.4L3.6 8Z"/><path d="m3.6 12.6 8.4 4.4 8.4-4.4"/>',
+ scale:'<path d="M12 3.6v16.8M6 20.4h12"/><path d="M6 7h12"/><path d="M6 7 3.4 12.4a2.6 2.6 0 0 0 5.2 0Z"/><path d="M18 7l-2.6 5.4a2.6 2.6 0 0 0 5.2 0Z"/>',
+ sheet:'<rect x="3.4" y="3.4" width="17.2" height="17.2" rx="3"/><path d="M3.4 9h17.2M9 3.4v17.2"/>',
+ cash:'<path d="M4 7h9a4 4 0 0 1 0 8H8"/><path d="M7 4 4 7l3 3"/><path d="M17 20l3-3-3-3"/>',
+ cal:'<rect x="3.4" y="5.6" width="17.2" height="15" rx="3"/><path d="M3.4 10.4h17.2"/><path d="M8.4 3.4v4M15.6 3.4v4"/>',
+ cog:'<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M4.5 12H6.7M17.3 12h2.2M6.3 6.3l1.6 1.6M16.1 16.1l1.6 1.6M17.7 6.3l-1.6 1.6M7.9 16.1l-1.6 1.6"/>'
+};
+const NAVKEY={exec:'grid',kpis:'gauge',revenue:'trend',profit:'pie',pnl:'doc',
+ receivables:'inbox',payables:'hand',commissions:'spark',costcenters:'node',expenses:'receipt',
+ payroll:'users',journal:'book2',ledger:'layers',trial:'scale',statements:'sheet',
+ cashflow:'cash',forecast:'cal',masterdata:'cog'};
+const navIcon=k=>'<span class="nic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+(NAVICON[NAVKEY[k]]||NAVICON.grid)+'</svg></span>';
+function badgeFor(k){
+  if(k==='receivables')return activeBookings().map(calc).filter(c=>c.outstanding>0).length;
+  if(k==='payables')return activeBookings().map(calc).filter(c=>c.vendorOutstanding>0).length;
+  if(k==='expenses')return EXPENSES.filter(e=>e.step<4).length;
+  if(k==='journal')return JOURNAL.filter(j=>!j.balanced).length;
+  return 0;
+}
+function buildNav(){
+  $('sidenav').innerHTML=NAV.map(g=>`<div class="nav-sec">${g[0]}</div>`+g[1].map(i=>{
+    const b=badgeFor(i[0]);
+    return `<button class="nitem${i[0]===CUR?' on':''}" data-k="${i[0]}" onclick="nav('${i[0]}')">${navIcon(i[0])}<span class="nlb">${i[1]}</span>
+      ${b?`<span class="nb${['receivables','payables','journal'].includes(i[0])?' hot':''}">${b}</span>`:''}</button>`;
+  }).join('')).join('');
+}
+let CUR='exec',LASTNAV=null,PHANIM=true;
+function nav(k){CUR=k;
+  document.querySelectorAll('.nitem').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
+  const moved=k!==LASTNAV,y=window.scrollY;PHANIM=moved;LASTNAV=k;
+  $('main').innerHTML=SCREENS[k]?SCREENS[k]():'<div class="card"><div class="empty"><b>Not found</b></div></div>';
+  $('main').classList.toggle('anim',moved);
+  if(moved)window.scrollTo({top:0,behavior:'instant'});else window.scrollTo({top:y,behavior:'instant'});
+  polish();chFit();countUp();autoCloseSide();}
+function ph(e,t,em,s){return `<div class="ph"><div class="ph-e">${e}</div>
+    <div class="ph-t">${t} <em>${em}</em></div><div class="ph-s">${s}</div></div>`;}
+function statusPill(s){const m={Completed:'good',Delivered:'info','In-service':'soul',Confirmed:'warn',Cancelled:'alert'};return `<span class="pill ${m[s]||'grey'}">${s}</span>`;}
+
+/* ── monthly series helper for sparklines ── */
+function monthlySeries(fn){return MONTHS.map(mo=>fn(BOOKINGS.filter(b=>b.status!=='Cancelled'&&monthOf(b.date)===mo).map(calc)));}
+
+const SCREENS={};
+
+/* ═════════ dashboard (image-style) ═════════ */
+SCREENS.exec=()=>{
+  const a=agg();
+  const salesSer=monthlySeries(bs=>bs.reduce((x,c)=>x+c.base,0));
+  const revSer=monthlySeries(bs=>bs.reduce((x,c)=>x+c.hawwaRevenue,0));
+  const contribSer=monthlySeries(bs=>bs.reduce((x,c)=>x+c.contribution,0));
+  const collSer=monthlySeries(bs=>bs.reduce((x,c)=>x+c.collected,0));
+  const arSer=monthlySeries(bs=>bs.reduce((x,c)=>x+c.outstanding,0));
+  const cashSer=(()=>{let run=1800000;return MONTHS.map((mo,i)=>{const bs=BOOKINGS.filter(b=>b.status!=='Cancelled'&&monthOf(b.date)===mo).map(calc);
+    const cin=bs.reduce((x,c)=>x+c.collected,0);const out=payrollMonthly()+periodOpMonth(mo)+bs.reduce((x,c)=>x+c.vendorPaid,0);run=run+cin-out;return run;});})();
+  const acts=actionsQueue();
+  const cards=[
+   {ic:'coin',tn:'sage',cur:'QAR',v:qkRaw(a.salesValue),l:'Sales value (from CRM)',foot:`${a.n} bookings →`,ft:'flat',spark:salesSer,go:"nav('revenue')"},
+   {ic:'trend',tn:'soul',cur:'QAR',v:qkRaw(a.hawwaRevenue),l:'HAWWA revenue',foot:`${a.takeRate}% take rate →`,ft:'good',spark:revSer,go:"nav('revenue')"},
+   {ic:'pie',tn:'sage',cur:'QAR',v:qkRaw(a.contribution),l:'Contribution',foot:`${a.contribMargin}% of revenue →`,ft:a.contribMargin>=62?'good':'warn',spark:contribSer,go:"nav('profit')"},
+   {ic:'inbox',tn:'blue',cur:'QAR',v:qkRaw(a.outstanding),l:'Client receivable',foot:`${a.collRate}% collected →`,ft:a.collRate>=85?'good':'warn',spark:collSer,go:"nav('receivables')"},
+   {ic:'hand',tn:'rose',cur:'QAR',v:qkRaw(a.vendorPayable),l:'Vendor payable',foot:`incl. commissions →`,ft:'flat',spark:arSer,go:"nav('payables')"},
+   {ic:'cash',tn:'amber',cur:'QAR',v:qkRaw(cashSer[cashSer.length-1]),l:'Cash on hand',foot:`${a.net>=0?'+':''}${qkRaw(a.net)} net →`,ft:a.net>=0?'good':'alert',spark:cashSer,go:"nav('cashflow')"}
+  ];
+  return ph('Overview','Financial','position',
+   'Bookings and sale values flow in from the HAWWA CRM. This portal turns them into revenue, contribution, receivables and payables, then into a full set of accounts. Filter by category and move the period with the controls below.')
+  +ctlBar(true)
+  +(acts.length?`<div class="alertbar">
+      <span class="ab-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.6 21 19.4H3Z"/><path d="M12 10.2v3.6"/><circle cx="12" cy="16.6" r="1" fill="currentColor" stroke="none"/></svg></span>
+      <div class="ab-tx"><b>${acts.length} action${acts.length===1?'':'s'} waiting.</b> Top of the queue: ${acts[0].t}</div>
+      <button class="ab-btn" onclick="${acts[0].go}">Open</button></div>`:'')
+  +`<div class="g6">
+    ${cards.map(c=>{const[bg,fg]=TINT[c.tn];return `<button class="mcard" onclick="${c.go}">
+      <div class="ico" style="background:${bg};color:${fg}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${MICO[c.ic]}</svg></div>
+      <div class="v"><span class="cur">${c.cur}</span>${c.v}</div>
+      <div class="l">${c.l}</div>
+      <div class="spark">${sparkPath(c.spark,fg)}</div>
+      <div class="foot ${c.ft}">${c.foot}</div></button>`;}).join('')}
+  </div>
+  <div class="g2" style="margin-top:16px">
+    <div class="card"><div class="card-h"><div><div class="card-t">Sales value against contribution</div>
+      <div class="card-s">How much of each riyal booked HAWWA keeps after direct costs · ${CATFILT==='all'?'all categories':catOf(CATFILT).name}</div></div></div>
+      ${stackChart(MONTHS.map((mo,i)=>[mLabel(i),salesSer[i]-contribSer[i],contribSer[i]]))}</div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Sales by category</div>
+      <div class="card-s">Where the volume is — click a slice to filter</div></div></div>
+      ${(()=>{const rows=CATS.map(c=>[c.name,activeBookings().map(calc).filter(x=>x.b.cat===c.id).reduce((s,x)=>s+x.base,0),`setCat('${c.id}')`]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
+        return rows.length?donut(rows,a.salesValue,{col:CATS.map(c=>c.color)}):'<div class="empty"><b>No sales in this period</b></div>';})()}</div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="card-h"><div><div class="card-t">The money split</div>
+      <div class="card-s">Every riyal clients paid, allocated</div></div></div>
+      ${moneySplit(a)}</div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Needs attention</div>
+      <div class="card-s">Overdue collections, unpaid settlements and margin alerts on live data</div></div></div>
+      ${acts.length?acts.map(x=>`<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:var(--line-soft);border-radius:14px;background:#fff;margin-bottom:10px">
+        <span class="pill ${x.k}">${x.tag}</span>
+        <div style="flex:1"><div style="font-size:13.5px;font-weight:500">${x.t}</div><div style="font-size:12px;color:var(--faint);margin-top:4px">${x.m}</div></div>
+        <button class="btn sm" onclick="${x.go}">Open</button></div>`).join('')
+        :'<div class="empty"><b>Nothing needs attention</b>Every ledger is clean for this period.</div>'}</div>
+  </div>`;
+};
+function periodOpMonth(mo){return EXPENSES.filter(e=>monthOf(e.date)===mo&&e.step>=3).reduce((a,e)=>a+e.amount,0);}
+function moneySplit(a){
+  const rows=[['Vendor cost',a.vendorCost],['HAWWA margin',a.hawwaMargin],['Client fee',a.clientFees],
+    ['Vendor sales comm',a.vendorSales],['Gateway & other',a.gateway+a.other]].filter(r=>r[1]>0);
+  return donut(rows,a.salesValue+a.clientFees,{totalLabel:'Client-paid total'});
+}
+function actionsQueue(){
+  const out=[];
+  activeBookings().map(calc).filter(c=>c.outstanding>0&&(c.b.status==='Delivered'||c.b.status==='Completed')).slice(0,3).forEach(c=>out.push({k:'alert',tag:'Collection',
+    t:`${c.b.client} — ${qar(c.outstanding)} uncollected`,m:`${c.b.id} · ${c.b.svc} · plan ${PLAN_CODE[c.b.plan]}.`,go:"nav('receivables')"}));
+  activeBookings().map(calc).filter(c=>c.vendorOutstanding>0&&(c.b.status==='Delivered'||c.b.status==='Completed')).slice(0,2).forEach(c=>out.push({k:'warn',tag:'Vendor',
+    t:`${c.v.name} — ${qar(c.vendorOutstanding)} settlement due`,m:`${c.b.id} · ${c.v.settle}.`,go:"nav('payables')"}));
+  EXPENSES.filter(e=>e.step<2).slice(0,2).forEach(e=>out.push({k:'warn',tag:'Approval',
+    t:`${e.payee} — ${qar(e.amount)} awaiting approval`,m:`${e.id} · ${ccOf(e.cc).name} · ${e.cat}.`,go:"nav('expenses')"}));
+  const a=agg();
+  if(a.contribMargin<62)out.push({k:'warn',tag:'Margin',t:`Contribution margin at ${a.contribMargin}% vs 62% target`,
+    m:`Take rate ${a.takeRate}% · gateway & other ${qark(a.gateway+a.other)}.`,go:"nav('profit')"});
+  return out;
+}
+const MICO={coin:'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.2v9.6"/><path d="M14.6 9.6c0-1.1-1.1-1.8-2.6-1.8s-2.6.7-2.6 1.9c0 2.5 5.2 1.3 5.2 3.8 0 1.2-1.1 1.9-2.6 1.9s-2.6-.7-2.6-1.8"/>',
+ trend:'<path d="M3.4 16.8 9 11.2l3.6 3.6 7.4-7.4"/><path d="M15.4 7.4H20v4.6"/>',
+ pie:'<path d="M12 3.6v8.4l7.4 4.2A8.4 8.4 0 1 0 12 3.6Z"/><path d="M12 3.6a8.4 8.4 0 0 1 7.4 12.6"/>',
+ inbox:'<rect x="3.4" y="4.4" width="17.2" height="15.2" rx="3"/><path d="M3.4 13.6h4.2l1.4 2.4h6l1.4-2.4h4.2"/>',
+ hand:'<path d="M6 12V7.5a1.5 1.5 0 0 1 3 0V11m0-1V6.5a1.5 1.5 0 0 1 3 0V11m0-.5V7a1.5 1.5 0 0 1 3 0v5.5a6 6 0 0 1-6 6H9a5 5 0 0 1-3.5-1.5L3 15.5"/>',
+ cash:'<path d="M4 7h9a4 4 0 0 1 0 8H8"/><path d="M7 4 4 7l3 3"/><path d="M17 20l3-3-3-3"/>'};
+
+/* ═════════ revenue analysis ═════════ */
+SCREENS.revenue=()=>{
+  const a=agg();
+  const feeSer=monthlySeries(bs=>bs.filter(c=>CATFILT==='all'||c.b.cat===CATFILT).reduce((x,c)=>x+c.clientFee,0));
+  const marginSer=monthlySeries(bs=>bs.filter(c=>CATFILT==='all'||c.b.cat===CATFILT).reduce((x,c)=>x+c.hawwaMargin,0));
+  const gmvSer=monthlySeries(bs=>bs.filter(c=>CATFILT==='all'||c.b.cat===CATFILT).reduce((x,c)=>x+c.base,0));
+  return ph('Revenue','Revenue','analysis',
+   'Sale values come from the CRM; HAWWA revenue is the 3% client service fee plus the commercial margin retained from each vendor. The take rate is what HAWWA keeps of everything booked.')
+  +ctlBar(true)
+  +`<div class="g4" style="margin-bottom:16px">
+    <div class="stat"><div class="l">Sales value (GMV)</div><div class="v">${qark(a.salesValue)}</div><div class="m flat">${a.n} bookings</div></div>
+    <div class="stat"><div class="l">HAWWA revenue</div><div class="v">${qark(a.hawwaRevenue)}</div><div class="m good">${a.takeRate}% take rate</div></div>
+    <div class="stat"><div class="l">Client fees (3%)</div><div class="v">${qark(a.clientFees)}</div><div class="m flat">client-side</div></div>
+    <div class="stat"><div class="l">Vendor margin</div><div class="v">${qark(a.hawwaMargin)}</div><div class="m flat">commercial</div></div></div>
+  <div class="g2">
+    <div class="card"><div class="card-h"><div><div class="card-t">Revenue engines over time</div>
+      <div class="card-s">Client fee vs vendor margin</div></div></div>
+      ${lineChart([{name:'Vendor margin',data:marginSer},{name:'Client fee',data:feeSer}],MONTHS.map((_,i)=>mLabel(i)),{money:true})}</div>
+    <div class="card"><div class="card-h"><div><div class="card-t">GMV vs HAWWA revenue</div>
+      <div class="card-s">Take rate = revenue ÷ sales value</div></div></div>
+      ${stackChart(MONTHS.map((mo,i)=>[mLabel(i),gmvSer[i]-(feeSer[i]+marginSer[i]),feeSer[i]+marginSer[i]]))}
+      <div class="note sage"><span>✦</span><div>HAWWA keeps <b>${a.takeRate}%</b> of everything booked. On ${qark(a.salesValue)} of sales, that is <b>${qark(a.hawwaRevenue)}</b> of revenue.</div></div></div>
+  </div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Revenue by category</div>
+    <div class="card-s">Client fee + vendor margin per category · click a row to filter</div></div>
+    <button class="btn sm" onclick="exportView('Export')">Export</button></div>
+    ${(()=>{const map={};activeBookings().map(calc).forEach(c=>{const k=c.b.cat;if(!map[k])map[k]={gmv:0,rev:0,n:0};map[k].gmv+=c.base;map[k].rev+=c.hawwaRevenue;map[k].n++;});
+      const rows=Object.entries(map).sort((x,y)=>y[1].rev-x[1].rev);
+      return dtable('revtbl',[{h:'Category'},{h:'Bookings'},{h:'Sales value'},{h:'HAWWA revenue'},{h:'Take rate'},{h:'Share'}],
+        rows.map(([cid,r])=>({click:`setCat('${cid}')`,cells:[
+          cell(`<div class="pname" style="display:flex;align-items:center;gap:8px"><span class="dot" style="width:9px;height:9px;border-radius:50%;background:${catOf(cid).color}"></span>${catOf(cid).name}</div>`,'',catOf(cid).name),
+          cell(r.n,'num',r.n),cell(qar(r.gmv),'num',r.gmv),cell(`<b>${qar(r.rev)}</b>`,'num',r.rev),
+          cell(`<span class="pill soul">${pc(r.rev,r.gmv)}%</span>`,'',pc(r.rev,r.gmv)),
+          cell(`<div class="bar" style="min-width:70px"><i style="width:${pc(r.rev,a.hawwaRevenue)}%;background:${catOf(cid).color}"></i></div>`,'',pc(r.rev,a.hawwaRevenue))]})),
+        {sort:3,dir:'desc'});})()}</div>`;
+};
+
+/* ═════════ profitability ═════════ */
+let PROFDIM='category';
+SCREENS.profit=()=>{
+  const a=agg();const bs=activeBookings().map(calc);
+  const dims={category:{label:'Category',key:c=>catOf(c.b.cat).name},
+    vendor:{label:'Vendor',key:c=>c.v.name},plan:{label:'Payment plan',key:c=>PLAN_CODE[c.b.plan]}};
+  const dim=dims[PROFDIM];const map={};
+  bs.forEach(c=>{const k=dim.key(c);if(!map[k])map[k]={gmv:0,contrib:0,n:0};map[k].gmv+=c.base;map[k].contrib+=c.contribution;map[k].n++;});
+  const rows=Object.entries(map).sort((x,y)=>y[1].contrib-x[1].contrib);
+  return ph('Revenue','Profitability','by dimension',
+   'Contribution is what each booking keeps after vendor cost, sales commission and fees. Slice it by category, vendor or payment plan to see what is genuinely commercially attractive.')
+  +ctlBar(true)
+  +`<div class="seg" style="max-width:420px;margin-bottom:16px">
+    ${Object.entries(dims).map(([k,d])=>`<button class="${PROFDIM===k?'on':''}" onclick="PROFDIM='${k}';nav('profit')">${d.label}</button>`).join('')}</div>
+  <div class="g4" style="margin-bottom:16px">
+    <div class="stat"><div class="l">Sales value</div><div class="v">${qark(a.salesValue)}</div><div class="m flat">GMV</div></div>
+    <div class="stat"><div class="l">Contribution</div><div class="v">${qark(a.contribution)}</div><div class="m ${a.contribMargin>=62?'good':'warn'}">${a.contribMargin}% of revenue</div></div>
+    <div class="stat"><div class="l">Best ${dim.label.toLowerCase()}</div><div class="v" style="font-size:16px">${rows[0]?rows[0][0]:'—'}</div><div class="m good">${rows[0]?qark(rows[0][1].contrib):''}</div></div>
+    <div class="stat"><div class="l">Take rate</div><div class="v">${a.takeRate}<small>%</small></div><div class="m flat">of GMV</div></div></div>
+  <div class="g2">
+    <div class="card"><div class="card-h"><div><div class="card-t">Contribution by ${dim.label.toLowerCase()}</div>
+      <div class="card-s">Share of total contribution</div></div></div>
+      ${donut(rows.map(r=>[r[0],r[1].contrib]),a.contribution)}</div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Sales value vs contribution</div>
+      <div class="card-s">Volume against what HAWWA keeps</div></div></div>
+      ${hbars(rows.slice(0,7).map(r=>[r[0],r[1].gmv,r[1].contrib]),'GMV','Contribution')}</div>
+  </div>
+  <div class="card"><div class="card-h"><div><div class="card-t">${dim.label} detail</div>
+    <div class="card-s">Contribution margin per ${dim.label.toLowerCase()}</div></div>
+    <button class="btn sm" onclick="exportView('Export')">Export</button></div>
+    ${dtable('proftbl',[{h:dim.label},{h:'Bookings'},{h:'Sales value'},{h:'Contribution'},{h:'CM % of GMV'},{h:'Avg / booking'},{h:'Share'}],
+      rows.map(r=>({cells:[cell(`<div class="pname">${r[0]}</div>`,'',r[0]),cell(r[1].n,'num',r[1].n),
+        cell(qar(r[1].gmv),'num',r[1].gmv),cell(`<b>${qar(r[1].contrib)}</b>`,'num',r[1].contrib),
+        cell(`<span class="pill ${pc(r[1].contrib,r[1].gmv)>=22?'good':pc(r[1].contrib,r[1].gmv)>=12?'warn':'alert'}">${pc(r[1].contrib,r[1].gmv)}%</span>`,'',pc(r[1].contrib,r[1].gmv)),
+        cell(qar(r[1].contrib/r[1].n),'num',Math.round(r[1].contrib/r[1].n)),
+        cell(`<div class="bar" style="min-width:70px"><i style="width:${pc(r[1].contrib,a.contribution)}%"></i></div>`,'',pc(r[1].contrib,a.contribution))]})),
+      {sort:3,dir:'desc'})}</div>`;
+};
+
+/* ═════════ P&L ═════════ */
+SCREENS.pnl=()=>{
+  const a=agg();
+  const rowR=(l,amt,cls,sub)=>`<div class="pnl-row ${sub||''}"><div class="lbl">${l}</div>
+    <div class="amt ${cls||''}">${amt<0?'('+qar(-amt)+')':qar(amt)}</div><div class="pct">${pc(Math.abs(amt),a.hawwaRevenue)}%</div></div>`;
+  const ccPeriod=COSTCENTERS.map(c=>({name:c.name,total:(()=>{const idx=granMonths().map(i=>MONTHS[i]);
+    let ex=EXPENSES.filter(e=>e.cc===c.id&&idx.includes(monthOf(e.date))&&e.step>=3);
+    if(GRAN==='week')ex=ex.filter(e=>+e.date.slice(-2)<=15);return ex.reduce((s,e)=>s+e.amount,0);})()}));
+  return ph('Revenue','Profit &amp;','Loss',
+   `A management P&L built from the CRM's sales and this portal's costs. HAWWA revenue is the client fee plus vendor margin; direct costs are commissions and fees; operating expenses and payroll bring it to net profit. Percentages are share of HAWWA revenue for ${periodLabel()}.`)
+  +ctlBar(true)
+  +`<div class="g4" style="margin-bottom:16px">
+    <div class="stat"><div class="l">HAWWA revenue</div><div class="v">${qark(a.hawwaRevenue)}</div><div class="m flat">${a.takeRate}% take rate</div></div>
+    <div class="stat"><div class="l">Contribution</div><div class="v">${qark(a.contribution)}</div><div class="m ${a.contribMargin>=62?'good':'warn'}">${a.contribMargin}% margin</div></div>
+    <div class="stat"><div class="l">Operating cost</div><div class="v">${qark(a.opex)}</div><div class="m flat">${pc(a.opex,a.hawwaRevenue)}% of revenue</div></div>
+    <div class="stat"><div class="l">Net profit</div><div class="v">${qark(a.net)}</div><div class="m ${a.netMargin>=9?'good':'warn'}">${a.netMargin}% net</div></div></div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Management income statement</div>
+    <div class="card-s">${periodLabel()} · Qatari Riyal</div></div>
+    <button class="btn sm" onclick="exportView('Export')">Export</button></div>
+    <div class="pnl">
+      <div class="pnl-row head"><div class="lbl">HAWWA revenue</div><div class="amt"></div><div class="pct"></div></div>
+      ${rowR('Client service fee (3%)',a.clientFees,'faint','sub')}
+      ${rowR('Vendor commercial margin',a.hawwaMargin,'faint','sub')}
+      ${rowR('Total HAWWA revenue',a.hawwaRevenue,'','total')}
+      <div class="pnl-row head"><div class="lbl">Direct costs</div><div class="amt"></div><div class="pct"></div></div>
+      ${rowR('Vendor sales commission (5%)',-a.vendorSales,'','sub')}
+      ${rowR('Payment gateway fees',-a.gateway,'','sub')}
+      ${rowR('Other direct costs',-a.other,'','sub')}
+      ${rowR('Contribution',a.contribution,'','total')}
+      <div class="pnl-row head"><div class="lbl">Operating expenses</div><div class="amt"></div><div class="pct"></div></div>
+      ${rowR('Payroll & benefits',-a.payroll,'','sub')}
+      ${ccPeriod.filter(c=>c.total>0).map(c=>rowR(c.name,-c.total,'faint','sub')).join('')}
+      ${rowR('Total operating cost',-a.opex,'','total')}
+      <div class="pnl-row grand"><div class="lbl">Net profit</div>
+        <div class="amt">${qar(a.net)}</div><div class="pct">${a.netMargin}%</div></div>
+    </div>
+    <div class="note sage" style="margin-top:16px"><span>✦</span><div>The <b>${qark(a.hawwaRevenue)}</b> of revenue is never treated as profit. After <b>${qark(a.vendorSales+a.gateway+a.other)}</b> of direct costs and <b>${qark(a.opex)}</b> of operating cost, net profit is <b>${qark(a.net)}</b>.</div></div></div>`;
+};
+
+/* ═════════ KPIs ═════════ */
+SCREENS.kpis=()=>{
+  const grps=[...new Set(KPIS.map(k=>k.grp))];
+  return ph('Overview','Financial','KPIs',
+   'Each KPI carries its target and polarity — a lower OpEx ratio is good, a lower contribution margin is not. Values recompute live from the CRM sales and this portal’s ledger.')
+  +ctlBar(false)
+  +`<div class="g4" style="margin-bottom:18px">${KPIS.filter(k=>k.fmt==='%').slice(0,4).map(k=>{const v=kpiValue(k);
+    return `<div class="card" style="margin:0;text-align:center"><div class="card-t" style="font-size:15px">${k.name}</div>
+      <div class="card-s" style="margin-bottom:10px">target ${fmtKPI(k.target,k.fmt)}</div>${gauge(v,k.target,k.pol)}
+      <div class="card-s" style="margin-top:6px">${fmtKPI(v,k.fmt)}</div></div>`;}).join('')}</div>`
+  +grps.map(g=>{const list=KPIS.filter(k=>k.grp===g);
+    return `<div class="card"><div class="card-h"><div><div class="card-t">${g}</div><div class="card-s">${list.length} measures</div></div></div>
+      <div class="tw"><table><thead><tr><th>ID</th><th>KPI</th><th>Polarity</th><th>Target</th><th>Actual</th><th>vs target</th><th>RAG</th></tr></thead>
+      <tbody>${list.map(k=>{const v=kpiValue(k),rag=ragOf(v,k.target,k.pol);
+        return `<tr><td><span class="code">${k.id}</span></td><td class="pname">${k.name}</td>
+        <td><span class="pill grey">${k.pol==='higher'?'Higher better':'Lower better'}</span></td>
+        <td class="num">${fmtKPI(k.target,k.fmt)}</td><td class="num"><b>${fmtKPI(v,k.fmt)}</b></td>
+        <td style="min-width:120px"><div class="bar"><i class="${rag==='G'?'good':rag==='A'?'warn':'alert'}" style="width:${Math.min(100,Math.abs(k.pol==='lower'?(k.target/(v||1)*100):(v/(k.target||1)*100)))}%"></i></div></td>
+        <td><span class="pill ${rag==='G'?'good':rag==='A'?'warn':'alert'}">${rag==='G'?'On track':rag==='A'?'Watch':'Breach'}</span></td></tr>`;}).join('')}
+      </tbody></table></div></div>`;}).join('');
+};
+
+/* ═════════ client receivables ═════════ */
+let ARFILT='all';
+SCREENS.receivables=()=>{
+  const a=agg();let bs=activeBookings().map(calc).filter(c=>c.outstanding>0);
+  if(ARFILT==='all')bs=activeBookings().map(calc);
+  if(ARFILT==='paylater')bs=activeBookings().map(calc).filter(c=>c.isPayLater&&c.outstanding>0);
+  if(ARFILT==='delivered')bs=activeBookings().map(calc).filter(c=>c.outstanding>0&&(c.b.status==='Delivered'||c.b.status==='Completed'));
+  return ph('Working capital','Client','receivables',
+   'What clients still owe, driven by each booking’s payment plan. PayLater bookings show as a receivable against the provider — HAWWA expects 100% within 10 days regardless of the client’s instalments.')
+  +ctlBar(true)
+  +`<div class="g4" style="margin-bottom:16px">
+    <div class="stat"><div class="l">Billed (client total)</div><div class="v">${qark(a.clientTotal)}</div><div class="m flat">${a.n} bookings</div></div>
+    <div class="stat"><div class="l">Collected</div><div class="v">${qark(a.collected)}</div><div class="m good">${a.collRate}% collection rate</div></div>
+    <div class="stat"><div class="l">Outstanding</div><div class="v">${qark(a.outstanding)}</div><div class="m ${a.outstanding?'alert':'good'}">to collect</div></div>
+    <div class="stat"><div class="l">PayLater receivable</div><div class="v">${qark(a.paylaterRecv)}</div><div class="m warn">≤ ${POLICY.paylaterDays} days</div></div></div>
+  <div class="fbar">${[['outstanding','Outstanding'],['all','All'],['delivered','Delivered · uncollected'],['paylater','PayLater']].map(([k,l])=>`<button class="chip${ARFILT===k?' on':''}" onclick="ARFILT='${k}';nav('receivables')">${l}</button>`).join('')}</div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Receivables ledger</div>
+    <div class="card-s">${bs.length} shown · each maps to a CRM booking</div></div>
+    <button class="btn sm" onclick="exportView('Export')">Export</button></div>
+    ${dtable('artbl',[{h:'Booking'},{h:'Client'},{h:'Category'},{h:'Plan'},{h:'Client total'},{h:'Collected'},{h:'Outstanding'},{h:'Status'},{h:'',sortable:false}],
+      bs.map(c=>({cells:[
+        cell(`<span class="code">${c.b.id}</span>`,'',c.b.id),
+        cell(`<div class="pname">${c.b.client}</div><div class="pdesc">${c.b.svc}</div>`,'',c.b.client),
+        cell(`<span class="pill grey">${catOf(c.b.cat).name}</span>`,'',catOf(c.b.cat).name),
+        cell(`<span class="pill soul">${PLAN_CODE[c.b.plan]}</span>`,'',c.b.plan),
+        cell(qar(c.clientTotal),'num',c.clientTotal),cell(qar(c.collected),'num',c.collected),
+        cell(c.outstanding?`<b>${qar(c.outstanding)}</b>`:'—','num',c.outstanding),
+        cell(statusPill(c.b.status),'',c.b.status),
+        cell(c.outstanding?`<button class="btn sm" onclick="event.stopPropagation();collectFor('${c.b.id}')">Record collection</button>`:'')]})),
+      {sort:6,dir:'desc',footer:[cell('<b>Total</b>'),cell(''),cell(''),cell(''),cell(`<b>${qar(a.clientTotal)}</b>`,'num'),
+        cell(`<b>${qar(a.collected)}</b>`,'num'),cell(`<b>${qar(a.outstanding)}</b>`,'num'),cell(''),cell('')]})}</div>`;
+};
+function collectFor(id){const b=BOOKINGS.find(x=>x.id===id);b.collectedPct=1.0;
+  const c=calc(b);post(TODAY,'Collection — '+id,[{code:'1000',dr:c.clientTotal},{code:'1100',cr:c.clientTotal}],'Collections');
+  buildNav();nav(CUR);toast('Collection recorded for '+id);}
+
+/* ═════════ vendor settlement ═════════ */
+let APFILT='due';
+SCREENS.payables=()=>{
+  const all=activeBookings().map(calc).filter(c=>c.vendorTotalPay>0);
+  let bs=all.filter(c=>c.vendorOutstanding>0);if(APFILT==='all')bs=all;if(APFILT==='advance')bs=all.filter(c=>!c.b.advPaid);if(APFILT==='balance')bs=all.filter(c=>c.b.advPaid&&!c.b.balPaid);
+  const totPay=all.reduce((a,c)=>a+c.vendorOutstanding,0);
+  const advDue=all.filter(c=>!c.b.advPaid).reduce((a,c)=>a+c.advance,0);
+  const balDue=all.filter(c=>c.b.advPaid&&!c.b.balPaid).reduce((a,c)=>a+c.balance,0);
+  return ph('Working capital','Vendor','settlement',
+   'Vendor payment follows each vendor’s own settlement model (20% advance + 80% on a trigger), not the client’s schedule. Balance becomes payable only when the trigger is met.')
+  +ctlBar(true)
+  +`<div class="g4" style="margin-bottom:16px">
+    <div class="stat"><div class="l">Vendor payable</div><div class="v">${qark(totPay)}</div><div class="m ${totPay?'warn':'good'}">outstanding</div></div>
+    <div class="stat"><div class="l">Advance due</div><div class="v">${qark(advDue)}</div><div class="m flat">20% on confirm</div></div>
+    <div class="stat"><div class="l">Balance due</div><div class="v">${qark(balDue)}</div><div class="m flat">80% on trigger</div></div>
+    <div class="stat"><div class="l">Sales commission</div><div class="v">${qark(all.reduce((a,c)=>a+c.vendorSalesComm,0))}</div><div class="m flat">separate payable</div></div></div>
+  <div class="fbar">${[['due','Outstanding'],['all','All'],['advance','Advance pending'],['balance','Balance pending']].map(([k,l])=>`<button class="chip${APFILT===k?' on':''}" onclick="APFILT='${k}';nav('payables')">${l}</button>`).join('')}</div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Settlement ledger</div>
+    <div class="card-s">${bs.length} bookings · advance + balance tracked separately, sales commission distinct</div></div>
+    <button class="btn sm" onclick="exportView('Export')">Export</button></div>
+    ${dtable('aptbl',[{h:'Booking'},{h:'Vendor'},{h:'Settlement'},{h:'Vendor cost'},{h:'Advance 20%'},{h:'Balance 80%'},{h:'Sales 5%'},{h:'Outstanding'},{h:'',sortable:false}],
+      bs.map(c=>({cells:[
+        cell(`<span class="code">${c.b.id}</span>`,'',c.b.id),
+        cell(`<div class="pname">${c.v.name}</div>`,'',c.v.name),
+        cell(`<span style="font-size:11.5px">${c.v.settle}</span>`,'',c.v.settle),
+        cell(qar(c.vendorCost),'num',c.vendorCost),
+        cell(`${qar(c.advance)} ${c.b.advPaid?'<span class="pill good">✓</span>':'<span class="pill warn">due</span>'}`,'',c.advance),
+        cell(`${qar(c.balance)} ${c.b.balPaid?'<span class="pill good">✓</span>':'<span class="pill grey">pending</span>'}`,'',c.balance),
+        cell(c.vendorSalesComm?qar(c.vendorSalesComm):'—','num',c.vendorSalesComm),
+        cell(c.vendorOutstanding?`<b>${qar(c.vendorOutstanding)}</b>`:'—','num',c.vendorOutstanding),
+        cell(c.vendorOutstanding?`<button class="btn sm" onclick="event.stopPropagation();settleFor('${c.b.id}')">Settle</button>`:'')]})),
+      {sort:7,dir:'desc'})}</div>`;
+};
+function settleFor(id){const b=BOOKINGS.find(x=>x.id===id);b.advPaid=true;b.balPaid=true;
+  const c=calc(b);post(TODAY,'Vendor settlement — '+id,[{code:'2000',dr:c.vendorCost},{code:'1000',cr:c.vendorCost}],'Payables');
+  buildNav();nav(CUR);toast('Vendor settled for '+id);}
+
+/* ═════════ commissions ═════════ */
+SCREENS.commissions=()=>{
+  const bs=activeBookings().map(calc);const vs=bs.filter(c=>c.vendorSalesComm>0);
+  const tot=vs.reduce((a,c)=>a+c.vendorSalesComm,0);
+  const byVendor=(()=>{const m={};vs.forEach(c=>{m[c.v.name]=(m[c.v.name]||0)+c.vendorSalesComm;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);})();
+  return ph('Working capital','Commission','engine',
+   'Vendor sales commission (5%) is earned when the vendor generated the customer, and is kept entirely separate from the vendor’s service cost — a distinct payable in its own right.')
+  +ctlBar(true)
+  +`<div class="g4" style="margin-bottom:16px">
+    <div class="stat"><div class="l">Sales commission</div><div class="v">${qark(tot)}</div><div class="m flat">${vs.length} bookings</div></div>
+    <div class="stat"><div class="l">Vendors earning</div><div class="v">${byVendor.length}</div><div class="m flat">of ${VENDORS.filter(v=>v.salesElig).length} eligible</div></div>
+    <div class="stat"><div class="l">Commission load</div><div class="v">${pc(tot,agg().salesValue)}<small>%</small></div><div class="m ${pc(tot,agg().salesValue)<=7?'good':'warn'}">of GMV</div></div>
+    <div class="stat"><div class="l">Direct / organic</div><div class="v">${bs.length-vs.length}</div><div class="m good">no commission</div></div></div>
+  <div class="g2">
+    <div class="card"><div class="card-h"><div><div class="card-t">Commission by vendor</div>
+      <div class="card-s">Vendors that generated their own bookings</div></div></div>
+      ${byVendor.length?donut(byVendor,tot):'<div class="empty"><b>No vendor-generated bookings</b></div>'}</div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Commission ledger</div>
+      <div class="card-s">Each commission traced to its booking</div></div></div>
+      ${vs.length?vs.slice(0,10).map(c=>`<div class="barrow"><div class="bl" style="width:auto;flex:1">${c.v.name}<div class="pdesc">${c.b.id} · ${c.b.client}</div></div>
+        <div class="bv">${qark(c.vendorSalesComm)}</div></div>`).join(''):'<div class="empty"><b>Nothing this period</b></div>'}</div>
+  </div>`;
+};
+
+/* ── cost-centre computed helpers ── */
+function ccPeriodSpend(cc){const idx=granMonths().map(i=>MONTHS[i]);
+  let ex=EXPENSES.filter(e=>e.cc===cc.id&&idx.includes(monthOf(e.date))&&e.step>=3);
+  if(GRAN==='week')ex=ex.filter(e=>+e.date.slice(-2)<=15);return ex.reduce((a,e)=>a+e.amount,0);}
+function ccAnnualActual(cc){return EXPENSES.filter(e=>e.cc===cc.id&&e.step>=3).reduce((a,e)=>a+e.amount,0)*(12/7);}
+function ccCatSpend(cc,cat){return EXPENSES.filter(e=>e.cc===cc.id&&e.cat===cat&&e.step>=3).reduce((a,e)=>a+e.amount,0);}
+
+/* ═════════ cost centres ═════════ */
+SCREENS.costcenters=()=>{
+  const totSpend=COSTCENTERS.reduce((a,c)=>a+ccPeriodSpend(c),0);
+  const totBudget=COSTCENTERS.reduce((a,c)=>a+c.annual,0);
+  return ph('Cost','Cost','centres',
+   'HAWWA’s operating cost, separate from booking-level vendor cost. Each centre rolls up its own categories — expand one to add a cost to a specific category, or record a transaction against it directly.')
+  +ctlBar(false)
+  +`<div class="g4" style="margin-bottom:16px">
+    <div class="stat"><div class="l">Cost centres</div><div class="v">${COSTCENTERS.length}</div><div class="m flat">+ payroll</div></div>
+    <div class="stat"><div class="l">Spend (period)</div><div class="v">${qark(totSpend)}</div><div class="m flat">${periodLabel()}</div></div>
+    <div class="stat"><div class="l">Annual budget</div><div class="v">${qark(totBudget)}</div><div class="m flat">approved</div></div>
+    <div class="stat"><div class="l">Payroll (period)</div><div class="v">${qark(payrollMonthly())}</div><div class="m flat">People</div></div></div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Cost centre hierarchy</div>
+    <div class="card-s">Click a centre to expand its categories and add costs</div></div>
+    <button class="btn sm pri" onclick="recordTxn()">+ Record transaction</button></div>
+    <div class="tree">
+      <div class="thead" style="cursor:default"><div class="tn" style="font-weight:700;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)">Cost centre / category</div>
+        <div class="tval" style="font-size:9.5px;text-transform:uppercase;color:var(--faint)">Budget/mo</div>
+        <div class="tval" style="font-size:9.5px;text-transform:uppercase;color:var(--faint)">Actual/mo</div>
+        <div class="tval" style="font-size:9.5px;text-transform:uppercase;color:var(--faint)">Annualised</div>
+        <div class="tval" style="font-size:9.5px;text-transform:uppercase;color:var(--faint)">vs budget</div>
+        <div class="tval" style="font-size:9.5px;text-transform:uppercase;color:var(--faint)">Used</div></div>
+      ${COSTCENTERS.map(c=>{const budg=Math.round(c.annual/12),act=ccPeriodSpend(c),ann=ccAnnualActual(c),used=pc(ann,c.annual);
+        return `<div class="tnode" id="tn_${c.id}"><div class="thead" onclick="document.getElementById('tn_${c.id}').classList.toggle('open')">
+          <div class="tn"><svg class="tcar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>${c.name}<span class="pdesc" style="margin:0">· ${c.owner}</span></div>
+          <div class="tval num">${qark(budg)}</div><div class="tval num">${qark(act)}</div>
+          <div class="tval num">${qark(ann)}</div><div class="tval num" style="color:${ann>c.annual?'var(--alert)':'var(--good)'}">${qark(c.annual-ann)}</div>
+          <div class="tval"><span class="pill ${used>100?'alert':used>90?'warn':'good'}">${used}%</span></div></div>
+          <div class="tkids">${c.cats.map(cat=>`<div class="tchild"><div class="tn">${cat}</div>
+            <div class="tval faint">—</div><div class="tval num">${qark(ccCatSpend(c,cat))}</div><div class="tval faint">—</div><div class="tval faint">—</div>
+            <div class="tval"><button class="btn sm" onclick="event.stopPropagation();addCost('${c.id}','${cat.replace(/'/g,"\\'")}')">+ Add cost</button></div></div>`).join('')}</div></div>`;}).join('')}
+    </div></div>
+  <div class="g2">
+    <div class="card"><div class="card-h"><div><div class="card-t">Spend by cost centre</div>
+      <div class="card-s">Period actuals</div></div></div>
+      ${donut(COSTCENTERS.map(c=>[c.name,ccPeriodSpend(c)]).filter(r=>r[1]>0),totSpend)}</div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Monthly operating cost trend</div>
+      <div class="card-s">All centres</div></div></div>
+      ${colChart(MONTHS.map((mo,i)=>[mLabel(i),EXPENSES.filter(e=>monthOf(e.date)===mo&&e.step>=3).reduce((a,e)=>a+e.amount,0)]),qark)}</div>
+  </div>`;
+};
+function addCost(ccId,cat){
+  modal('Add cost — '+ccOf(ccId).name+' · '+cat,'Records an expense transaction against this category',
+   `<div class="frow"><div class="fg"><label class="fl">Payee</label><input class="fi" id="acPayee"></div>
+     <div class="fg"><label class="fl">Amount (QAR)</label><input class="fi" type="number" id="acAmt" value="0"></div></div>
+    <div class="frow"><div class="fg"><label class="fl">Date</label><input class="fi" type="date" id="acDate" value="${TODAY}"></div>
+     <div class="fg"><label class="fl">Method</label><select class="fi" id="acMethod"><option>Bank transfer</option><option>Card</option><option>Cash</option></select></div></div>
+    <div class="fg"><label class="fl">Description</label><input class="fi" id="acDesc"></div>
+    <div class="note" style="margin-bottom:0"><span>ℹ</span><div>This posts a balanced journal entry (expense debit, cash credit) so the general ledger stays in sync.</div></div>`,
+   `<button class="btn" onclick="closeAll()">Cancel</button><button class="btn pri" onclick="doAddCost('${ccId}','${cat.replace(/'/g,"\\'")}')">Record cost</button>`);
+}
+function doAddCost(ccId,cat){
+  const amt=+$('acAmt').value||0;if(!amt){toast('An amount is required');return;}
+  const id='EX-'+String(EXSEQ++).padStart(4,'0');
+  EXPENSES.push({id,date:$('acDate').value||TODAY,cc:ccId,cat,payee:$('acPayee').value||'—',desc:$('acDesc').value||cat,amount:amt,step:3,method:$('acMethod').value});
+  post($('acDate').value||TODAY,cat+' — '+($('acPayee').value||'expense'),[{code:ccToAccount(ccId),dr:amt},{code:'1000',cr:amt}],'Expenses');
+  closeAll();buildNav();nav('costcenters');toast(qar(amt)+' recorded against '+cat);
+}
+
+/* ═════════ transactions (expense workflow + record) ═════════ */
+let TXFILT='all';
+SCREENS.expenses=()=>{
+  const idx=granMonths().map(i=>MONTHS[i]);
+  let list=EXPENSES.filter(e=>GRAN==='year'?true:idx.includes(monthOf(e.date)));
+  if(GRAN==='week')list=list.filter(e=>+e.date.slice(-2)<=15);
+  if(TXFILT!=='all')list=list.filter(e=>String(e.step)===TXFILT);
+  const open=EXPENSES.filter(e=>e.step<3);
+  const totPaid=EXPENSES.filter(e=>e.step>=3&&(GRAN==='year'||idx.includes(monthOf(e.date)))).reduce((a,e)=>a+e.amount,0);
+  return ph('Cost','Transactions','&amp; approvals',
+   'Every operating expense runs through request → approval → invoice → paid, and posts to the ledger the moment it is paid. Record a transaction directly, or advance one through the workflow.')
+  +ctlBar(false)
+  +`<div class="g4" style="margin-bottom:16px">
+    <div class="stat"><div class="l">Transactions</div><div class="v">${list.length}</div><div class="m flat">${periodLabel()}</div></div>
+    <div class="stat"><div class="l">Paid</div><div class="v">${qark(totPaid)}</div><div class="m good">settled</div></div>
+    <div class="stat"><div class="l">Awaiting approval</div><div class="v">${EXPENSES.filter(e=>e.step<1||e.step===0).length}</div><div class="m warn">need sign-off</div></div>
+    <div class="stat"><div class="l">In flight</div><div class="v">${qark(open.reduce((a,e)=>a+e.amount,0))}</div><div class="m flat">committed/pending</div></div></div>
+  <div class="card"><div class="card-h"><div><div class="card-t">The transaction workflow</div>
+    <div class="card-s">Four stages from request to paid — a paid transaction posts a journal entry</div></div></div>
+    <div class="steps">${EXP_STEPS.map((s,i)=>`<div class="step ${i<3?'done':i===3?'active':''}"><div class="dot">${i+1}</div><div class="sl">${s}</div></div>`).join('')}</div></div>
+  <div class="fbar">${[['all','All']].concat(EXP_STEPS.map((s,i)=>[String(i),s])).map(([k,l])=>`<button class="chip${TXFILT===k?' on':''}" onclick="TXFILT='${k}';nav('expenses')">${l}</button>`).join('')}
+    <button class="btn sm pri" style="margin-left:auto" onclick="recordTxn()">+ Record transaction</button></div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Transaction register</div>
+    <div class="card-s">Click Advance to move a transaction through the workflow</div></div>
+    <button class="btn sm" onclick="exportView('Export')">Export</button></div>
+    ${dtable('extbl',[{h:'Ref'},{h:'Date'},{h:'Cost centre'},{h:'Category'},{h:'Payee'},{h:'Description'},{h:'Method'},{h:'Amount'},{h:'Stage'},{h:'',sortable:false}],
+      list.map(e=>({cells:[
+        cell(`<span class="code">${e.id}</span>`,'',e.id),
+        cell(fmtS(e.date),'faint',e.date),
+        cell(`<span class="pill grey">${ccOf(e.cc).name}</span>`,'',ccOf(e.cc).name),
+        cell(`<span style="font-size:12px">${e.cat}</span>`,'',e.cat),
+        cell(`<div class="pname" style="font-size:13px">${e.payee}</div>`,'',e.payee),
+        cell(`<span style="font-size:12.5px">${e.desc}</span>`,'',e.desc),
+        cell(`<span class="pill ${e.method==='Card'?'info':'grey'}">${e.method}</span>`,'',e.method),
+        cell(qar(e.amount),'num',e.amount),
+        cell(`<span class="pill ${e.step>=3?'good':e.step>=1?'warn':'grey'}">${EXP_STEPS[Math.min(e.step,3)]}</span>`,'',e.step),
+        cell(e.step<3?`<button class="btn sm" onclick="event.stopPropagation();advanceExp('${e.id}')">Advance</button>`:'<span class="pill good">Posted</span>')]})),
+      {sort:1,dir:'desc'})}</div>`;
+};
+function advanceExp(id){const e=EXPENSES.find(x=>x.id===id);if(e.step<3){e.step++;
+  if(e.step===3)post(TODAY,e.desc+' — '+e.payee,[{code:ccToAccount(e.cc),dr:e.amount},{code:'1000',cr:e.amount}],'Expenses');}
+  buildNav();nav('expenses');toast(id+' → '+EXP_STEPS[Math.min(e.step,3)]);}
+function recordTxn(){
+  modal('Record a transaction','Adds an operating expense and posts a balanced journal entry',
+   `<div class="frow"><div class="fg"><label class="fl">Cost centre</label><select class="fi" id="rtCC" onchange="rtCats()">${COSTCENTERS.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></div>
+     <div class="fg"><label class="fl">Category</label><select class="fi" id="rtCat">${COSTCENTERS[0].cats.map(c=>`<option>${c}</option>`).join('')}</select></div></div>
+    <div class="frow"><div class="fg"><label class="fl">Payee</label><input class="fi" id="rtPayee"></div>
+     <div class="fg"><label class="fl">Amount (QAR)</label><input class="fi" type="number" id="rtAmt" value="0"></div></div>
+    <div class="frow"><div class="fg"><label class="fl">Date</label><input class="fi" type="date" id="rtDate" value="${TODAY}"></div>
+     <div class="fg"><label class="fl">Method</label><select class="fi" id="rtMethod"><option>Bank transfer</option><option>Card</option><option>Cash</option></select></div></div>
+    <div class="fg"><label class="fl">Description</label><input class="fi" id="rtDesc"></div>
+    <div class="frow"><div class="fg"><label class="fl">Post as</label><select class="fi" id="rtStep"><option value="3">Paid — post to ledger now</option><option value="0">Requested — approve later</option></select></div>
+     <div class="fg" id="rtGL"></div></div>`,
+   `<button class="btn" onclick="closeAll()">Cancel</button><button class="btn pri" onclick="doRecordTxn()">Record transaction</button>`);
+  rtGL();
+}
+function rtCats(){const cc=ccOf($('rtCC').value);$('rtCat').innerHTML=cc.cats.map(c=>`<option>${c}</option>`).join('');rtGL();}
+function rtGL(){const box=$('rtGL');if(!box)return;const code=ccToAccount($('rtCC').value);
+  box.innerHTML=`<label class="fl">Ledger account</label><div class="pname" style="padding:9px 0">${code} · ${acct(code).name}</div>`;}
+function doRecordTxn(){const amt=+$('rtAmt').value||0;if(!amt){toast('An amount is required');return;}
+  const cc=$('rtCC').value,step=+$('rtStep').value;
+  const id='EX-'+String(EXSEQ++).padStart(4,'0');
+  EXPENSES.push({id,date:$('rtDate').value||TODAY,cc,cat:$('rtCat').value,payee:$('rtPayee').value||'—',desc:$('rtDesc').value||$('rtCat').value,amount:amt,step,method:$('rtMethod').value});
+  if(step>=3)post($('rtDate').value||TODAY,($('rtDesc').value||$('rtCat').value)+' — '+($('rtPayee').value||''),[{code:ccToAccount(cc),dr:amt},{code:'1000',cr:amt}],'Expenses');
+  closeAll();buildNav();nav('expenses');toast('Transaction '+id+' recorded');}
+
+/* ═════════ payroll ═════════ */
+SCREENS.payroll=()=>{
+  const monthly=payrollMonthly();
+  const byDept=DEPTS.map(d=>[d,EMPLOYEES.filter(e=>e.dept===d).reduce((a,e)=>a+empGross(e),0)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
+  const run=PAYRUNS.find(r=>r.status==='Draft')||PAYRUNS[PAYRUNS.length-1];
+  return ph('People','Payroll &amp;','salaries',
+   'The salary register — base pay plus housing, transport and other allowances per head, mapped to a department. A monthly payroll run posts the total to accrued payroll and clears it to cash on payment.')
+  +`<div class="g4" style="margin-bottom:16px">
+    <div class="stat"><div class="l">Headcount</div><div class="v">${EMPLOYEES.length}</div><div class="m flat">${EMPLOYEES.filter(e=>e.type==='Full-time').length} full-time</div></div>
+    <div class="stat"><div class="l">Monthly payroll</div><div class="v">${qark(monthly)}</div><div class="m flat">gross</div></div>
+    <div class="stat"><div class="l">Annualised</div><div class="v">${qark(monthly*12)}</div><div class="m flat">gross cost</div></div>
+    <div class="stat"><div class="l">Payroll % of revenue</div><div class="v">${pc(monthly,agg().hawwaRevenue)}<small>%</small></div><div class="m flat">target ≤46%</div></div></div>
+  <div class="alertbar ${run.status==='Draft'?'info':'sage'}">
+    <span class="ab-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.1"/><path d="M3.4 19c.5-3 2.8-4.6 5.6-4.6S14.1 16 14.6 19"/></svg></span>
+    <div class="ab-tx"><b>Payroll run ${run.id}</b> — ${run.status==='Draft'?'draft for '+new Date(run.period+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'})+', '+qar(monthly)+' across '+EMPLOYEES.length+' staff.':'paid '+fmt(run.paid)+'.'}</div>
+    ${run.status==='Draft'?`<button class="ab-btn" onclick="runPayroll('${run.id}')">Run payroll →</button>`:''}</div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Salary register</div>
+    <div class="card-s">Base, allowances and total gross per head — sortable</div></div>
+    <button class="btn sm pri" onclick="newEmployee()">+ Add employee</button></div>
+    ${dtable('paytbl',[{h:'ID'},{h:'Employee'},{h:'Role'},{h:'Department'},{h:'Type'},{h:'Base'},{h:'Housing'},{h:'Transport'},{h:'Gross / month'}],
+      EMPLOYEES.map(e=>({click:`empDetail('${e.id}')`,cells:[
+        cell(`<span class="code">${e.id}</span>`,'',e.id),
+        cell(`<div style="display:flex;align-items:center;gap:10px"><div class="me-av" style="width:30px;height:30px;font-size:11px;flex-shrink:0">${e.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</div><div class="pname">${e.name}</div></div>`,'',e.name),
+        cell(`<span style="font-size:12.5px">${e.role}</span>`,'',e.role),
+        cell(`<span class="pill grey">${e.dept}</span>`,'',e.dept),
+        cell(`<span class="pill ${e.type==='Full-time'?'soul':'warn'}">${e.type}</span>`,'',e.type),
+        cell(qar(e.base),'num',e.base),cell(e.housing?qar(e.housing):'—','num',e.housing),
+        cell(e.transport?qar(e.transport):'—','num',e.transport),
+        cell(`<b>${qar(empGross(e))}</b>`,'num',empGross(e))]})),
+      {sort:8,dir:'desc',footer:[cell('<b>Total</b>'),cell(''),cell(''),cell(''),cell(''),
+        cell(`<b>${qar(EMPLOYEES.reduce((a,e)=>a+e.base,0))}</b>`,'num'),
+        cell(`<b>${qar(EMPLOYEES.reduce((a,e)=>a+e.housing,0))}</b>`,'num'),
+        cell(`<b>${qar(EMPLOYEES.reduce((a,e)=>a+e.transport,0))}</b>`,'num'),
+        cell(`<b>${qar(monthly)}</b>`,'num')]})}</div>
+  <div class="g2">
+    <div class="card"><div class="card-h"><div><div class="card-t">Payroll by department</div>
+      <div class="card-s">Where the salary cost sits</div></div></div>
+      ${donut(byDept,monthly)}</div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Payroll runs</div>
+      <div class="card-s">One run per month, posted to the ledger</div></div></div>
+      ${PAYRUNS.slice().reverse().map(r=>`<div class="barrow"><div class="bl" style="width:auto;flex:1">${new Date(r.period+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'})}
+        <div class="pdesc">${r.id}${r.paid?' · paid '+fmtS(r.paid):''}</div></div>
+        <span class="pill ${r.status==='Paid'?'good':'warn'}">${r.status}</span>
+        <div class="bv">${qark(monthly)}</div></div>`).join('')}</div>
+  </div>`;
+};
+function empDetail(id){const e=EMPLOYEES.find(x=>x.id===id);
+  modal(e.name,e.role+' · '+e.dept,
+   `<div class="kv" style="margin-bottom:16px">
+      <div><span class="fl">Employee ID</span><span class="vv">${e.id}</span></div>
+      <div><span class="fl">Type</span><span class="vv">${e.type}</span></div>
+      <div><span class="fl">Basic salary</span><span class="vv">${qar(e.base)}</span></div>
+      <div><span class="fl">Housing allowance</span><span class="vv">${qar(e.housing)}</span></div>
+      <div><span class="fl">Transport allowance</span><span class="vv">${qar(e.transport)}</span></div>
+      <div><span class="fl">Gross monthly</span><span class="vv">${qar(empGross(e))}</span></div>
+      <div><span class="fl">Settlement IBAN</span><span class="vv">${e.iban}</span></div>
+      <div><span class="fl">Annual gross</span><span class="vv">${qar(empGross(e)*12)}</span></div>
+   </div>
+   <div class="calcbox"><div class="calc-h">Payslip — this month</div>
+     <div class="calcrow"><span>Basic</span><b>${qar(e.base)}</b></div>
+     <div class="calcrow"><span>Housing</span><b>${qar(e.housing)}</b></div>
+     <div class="calcrow"><span>Transport</span><b>${qar(e.transport)}</b></div>
+     <div class="calcrow" style="border-top:var(--line);margin-top:4px;padding-top:8px"><span><b>Net pay</b></span><b style="font-size:16px">${qar(empGross(e))}</b></div></div>`,
+   `<button class="btn" onclick="closeAll()">Close</button><button class="btn pri" onclick="closeAll();toast('Payslip for ${e.name.replace(/'/g,'')} exported')">Export payslip</button>`,true);
+}
+function runPayroll(id){const run=PAYRUNS.find(r=>r.id===id);
+  modal('Run payroll — '+id,new Date(run.period+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'})+' · '+EMPLOYEES.length+' employees',
+   `<div class="calcbox" style="margin-bottom:14px"><div class="calc-h">This run</div>
+     <div class="calcrow"><span>Basic salaries</span><b>${qar(EMPLOYEES.reduce((a,e)=>a+e.base,0))}</b></div>
+     <div class="calcrow"><span>Allowances</span><b>${qar(EMPLOYEES.reduce((a,e)=>a+e.housing+e.transport+e.other,0))}</b></div>
+     <div class="calcrow" style="border-top:var(--line);margin-top:4px;padding-top:8px"><span><b>Total gross</b></span><b style="font-size:16px">${qar(payrollMonthly())}</b></div></div>
+    <div class="note" style="margin-bottom:0"><span>ℹ</span><div>Running payroll posts a journal entry — <b>Payroll & Benefits</b> debited, <b>Cash & Bank</b> credited — and marks the run paid.</div></div>`,
+   `<button class="btn" onclick="closeAll()">Cancel</button><button class="btn gd" onclick="doRunPayroll('${id}')">Run &amp; post ${qark(payrollMonthly())}</button>`);
+}
+function doRunPayroll(id){const run=PAYRUNS.find(r=>r.id===id);run.status='Paid';run.paid=TODAY;
+  post(TODAY,'Payroll run '+id,[{code:'6000',dr:payrollMonthly()},{code:'1000',cr:payrollMonthly()}],'Payroll');
+  closeAll();nav('payroll');toast('Payroll '+id+' run and posted');}
+function newEmployee(){
+  modal('Add employee','Adds to the salary register',
+   `<div class="frow"><div class="fg"><label class="fl">Name</label><input class="fi" id="emN"></div>
+     <div class="fg"><label class="fl">Role</label><input class="fi" id="emR"></div></div>
+    <div class="frow"><div class="fg"><label class="fl">Department</label><select class="fi" id="emD">${DEPTS.map(d=>`<option>${d}</option>`).join('')}</select></div>
+     <div class="fg"><label class="fl">Type</label><select class="fi" id="emT"><option>Full-time</option><option>Part-time</option><option>Contract</option></select></div></div>
+    <div class="frow3"><div class="fg"><label class="fl">Base</label><input class="fi" type="number" id="emB" value="0"></div>
+     <div class="fg"><label class="fl">Housing</label><input class="fi" type="number" id="emH" value="0"></div>
+     <div class="fg"><label class="fl">Transport</label><input class="fi" type="number" id="emTr" value="0"></div></div>`,
+   `<button class="btn" onclick="closeAll()">Cancel</button><button class="btn pri" onclick="doNewEmployee()">Add</button>`);
+}
+function doNewEmployee(){const nm=$('emN').value.trim();if(!nm){toast('A name is required');return;}
+  EMPLOYEES.push({id:'E-'+String(EMPLOYEES.length+1).padStart(2,'0'),name:nm,role:$('emR').value||'—',dept:$('emD').value,type:$('emT').value,base:+$('emB').value||0,housing:+$('emH').value||0,transport:+$('emTr').value||0,other:0,iban:'—'});
+  closeAll();nav('payroll');toast(nm+' added to payroll');}
+
+/* ══ ACCOUNTING SCREENS ══ */
+/* general ledger balances */
+function glBalances(){
+  const bal={};COA.forEach(a=>bal[a.code]=0);
+  JOURNAL.forEach(j=>j.lines.forEach(l=>{if(bal[l.code]===undefined)bal[l.code]=0;bal[l.code]+=(l.dr||0)-(l.cr||0);}));
+  return bal;
+}
+/* signed balance in "natural" terms (positive = normal side) */
+function acctBalance(code){const bal=glBalances()[code]||0;const a=acct(code);return bal*(DEBIT_NORMAL[a.type]);}
+
+/* ═════════ journal entries ═════════ */
+SCREENS.journal=()=>{
+  const idx=granMonths().map(i=>MONTHS[i]);
+  let list=JOURNAL.filter(j=>GRAN==='year'?true:idx.includes(monthOf(j.date)));
+  const totDr=JOURNAL.reduce((a,j)=>a+j.lines.reduce((x,l)=>x+(l.dr||0),0),0);
+  return ph('Accounting','Journal','entries',
+   'Double-entry journal. Every booking, collection, settlement, expense and payroll run posts a balanced entry — total debits equal total credits — which is what makes the statements trustworthy.')
+  +ctlBar(false)
+  +`<div class="g4" style="margin-bottom:16px">
+    <div class="stat"><div class="l">Entries</div><div class="v">${JOURNAL.length}</div><div class="m flat">all time</div></div>
+    <div class="stat"><div class="l">This period</div><div class="v">${list.length}</div><div class="m flat">${periodLabel()}</div></div>
+    <div class="stat"><div class="l">Posted value</div><div class="v">${qark(totDr)}</div><div class="m flat">total debits</div></div>
+    <div class="stat"><div class="l">Unbalanced</div><div class="v">${JOURNAL.filter(j=>!j.balanced).length}</div><div class="m ${JOURNAL.some(j=>!j.balanced)?'alert':'good'}">${JOURNAL.some(j=>!j.balanced)?'review':'all balanced'}</div></div></div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Journal</div>
+    <div class="card-s">Click an entry to see its debit and credit lines</div></div>
+    <button class="btn sm pri" onclick="newJournal()">+ New entry</button></div>
+    ${dtable('jetbl',[{h:'Entry'},{h:'Date'},{h:'Memo'},{h:'Source'},{h:'Lines'},{h:'Debit'},{h:'Credit'},{h:'Balanced'}],
+      list.slice().reverse().map(j=>{const dr=j.lines.reduce((a,l)=>a+(l.dr||0),0),cr=j.lines.reduce((a,l)=>a+(l.cr||0),0);
+        return {click:`journalDetail('${j.id}')`,cells:[
+          cell(`<span class="code">${j.id}</span>`,'',j.id),
+          cell(fmtS(j.date),'faint',j.date),
+          cell(`<div class="pname" style="font-size:13px">${j.memo}</div>`,'',j.memo),
+          cell(`<span class="pill grey">${j.src}</span>`,'',j.src),
+          cell(j.lines.filter(l=>l.dr||l.cr).length,'num',j.lines.length),
+          cell(qar(dr),'num',dr),cell(qar(cr),'num',cr),
+          cell(j.balanced?'<span class="pill good">✓</span>':'<span class="pill alert">off</span>','',j.balanced?1:0)]};}),
+      {sort:1,dir:'desc'})}</div>`;
+};
+function journalDetail(id){const j=JOURNAL.find(x=>x.id===id);
+  const dr=j.lines.reduce((a,l)=>a+(l.dr||0),0),cr=j.lines.reduce((a,l)=>a+(l.cr||0),0);
+  modal('Journal '+j.id,j.memo+' · '+fmt(j.date)+' · '+j.src,
+   `<div class="tw"><table style="min-width:auto"><thead><tr><th>Account</th><th>Debit</th><th>Credit</th></tr></thead>
+    <tbody>${j.lines.filter(l=>l.dr||l.cr).map(l=>`<tr><td><span class="code">${l.code}</span> ${acct(l.code)?acct(l.code).name:''}</td>
+      <td class="num">${l.dr?qar(l.dr):'—'}</td><td class="num">${l.cr?qar(l.cr):'—'}</td></tr>`).join('')}
+      <tr class="tfoot"><td>Total</td><td class="num">${qar(dr)}</td><td class="num">${qar(cr)}</td></tr></tbody></table></div>
+    <div class="note ${j.balanced?'sage':'alert'}" style="margin-top:14px"><span>${j.balanced?'✓':'⚠'}</span><div>${j.balanced?'Balanced — debits equal credits.':'Out of balance by '+qar(Math.abs(dr-cr))+'.'}</div></div>`,
+   `<button class="btn pri" onclick="closeAll()">Close</button>`,true);
+}
+function newJournal(){
+  modal('New journal entry','Manual double-entry — debit and credit must balance',
+   `<div class="frow"><div class="fg"><label class="fl">Date</label><input class="fi" type="date" id="njDate" value="${TODAY}"></div>
+     <div class="fg"><label class="fl">Memo</label><input class="fi" id="njMemo"></div></div>
+    <div class="frow"><div class="fg"><label class="fl">Debit account</label><select class="fi" id="njDr">${COA.map(a=>`<option value="${a.code}">${a.code} · ${a.name}</option>`).join('')}</select></div>
+     <div class="fg"><label class="fl">Credit account</label><select class="fi" id="njCr">${COA.map(a=>`<option value="${a.code}"${a.code==='1000'?' selected':''}>${a.code} · ${a.name}</option>`).join('')}</select></div></div>
+    <div class="fg"><label class="fl">Amount (QAR)</label><input class="fi" type="number" id="njAmt" value="0"></div>`,
+   `<button class="btn" onclick="closeAll()">Cancel</button><button class="btn pri" onclick="doNewJournal()">Post entry</button>`);
+}
+function doNewJournal(){const amt=+$('njAmt').value||0;if(!amt){toast('An amount is required');return;}
+  const dr=$('njDr').value,cr=$('njCr').value;if(dr===cr){toast('Debit and credit accounts must differ');return;}
+  post($('njDate').value||TODAY,$('njMemo').value||'Manual entry',[{code:dr,dr:amt},{code:cr,cr:amt}],'Manual');
+  closeAll();buildNav();nav('journal');toast('Journal entry posted');}
+
+/* ═════════ general ledger ═════════ */
+let GLACCT='1000';
+SCREENS.ledger=()=>{
+  const bal=glBalances();
+  const entries=JOURNAL.flatMap(j=>j.lines.filter(l=>l.code===GLACCT&&(l.dr||l.cr)).map(l=>({j,l})));
+  let running=0;const rows=entries.map(({j,l})=>{running+=(l.dr||0)-(l.cr||0);return {j,l,running};});
+  const a=acct(GLACCT);
+  return ph('Accounting','General','ledger',
+   'The running record for any account. Choose an account to see every posting against it and its running balance — the audit trail behind every figure on the statements.')
+  +`<div class="fbar" style="margin-bottom:16px">
+    <span class="fl" style="margin-right:4px">Account</span>
+    <select class="fi" style="max-width:340px" onchange="GLACCT=this.value;nav('ledger')">
+      ${COA.map(x=>`<option value="${x.code}"${x.code===GLACCT?' selected':''}>${x.code} · ${x.name}</option>`).join('')}</select>
+    <button class="btn sm" style="margin-left:auto" onclick="exportView('Export')">Export</button></div>
+  <div class="g3" style="margin-bottom:16px">
+    <div class="stat"><div class="l">${a.name}</div><div class="v" style="font-size:20px">${a.code}</div><div class="m flat" style="text-transform:capitalize">${a.type}</div></div>
+    <div class="stat"><div class="l">Postings</div><div class="v">${entries.length}</div><div class="m flat">to this account</div></div>
+    <div class="stat"><div class="l">Balance</div><div class="v">${qark(Math.abs(acctBalance(GLACCT)))}</div><div class="m ${acctBalance(GLACCT)>=0?'good':'alert'}">${DEBIT_NORMAL[a.type]>0?(bal[GLACCT]>=0?'debit':'credit'):(bal[GLACCT]<=0?'credit':'debit')}</div></div></div>
+  <div class="card"><div class="card-h"><div><div class="card-t">${a.code} · ${a.name}</div>
+    <div class="card-s">Every posting, with running balance</div></div></div>
+    <div class="tw"><table><thead><tr><th>Entry</th><th>Date</th><th>Memo</th><th>Debit</th><th>Credit</th><th>Running balance</th></tr></thead>
+    <tbody>${rows.length?rows.map(({j,l,running})=>`<tr class="clk" onclick="journalDetail('${j.id}')"><td><span class="code">${j.id}</span></td>
+      <td class="faint">${fmtS(j.date)}</td><td>${j.memo}</td>
+      <td class="num">${l.dr?qar(l.dr):'—'}</td><td class="num">${l.cr?qar(l.cr):'—'}</td>
+      <td class="num"><b>${qar(Math.abs(running))} ${running>=0?'Dr':'Cr'}</b></td></tr>`).join('')
+      :'<tr><td colspan="6"><div class="empty"><b>No postings</b>Nothing has hit this account yet.</div></td></tr>'}</tbody></table></div></div>`;
+};
+
+/* ═════════ trial balance ═════════ */
+SCREENS.trial=()=>{
+  const bal=glBalances();
+  const rows=COA.map(a=>{const b=bal[a.code]||0;return {a,dr:b>0?b:0,cr:b<0?-b:0};}).filter(r=>r.dr||r.cr);
+  const totDr=rows.reduce((s,r)=>s+r.dr,0),totCr=rows.reduce((s,r)=>s+r.cr,0);
+  return ph('Accounting','Trial','balance',
+   'The proof that the books balance. Every account’s net position, split into debit and credit columns — the two totals must be equal, and they are.')
+  +`<div class="g3" style="margin-bottom:16px">
+    <div class="stat"><div class="l">Total debits</div><div class="v">${qark(totDr)}</div><div class="m flat">Dr</div></div>
+    <div class="stat"><div class="l">Total credits</div><div class="v">${qark(totCr)}</div><div class="m flat">Cr</div></div>
+    <div class="stat"><div class="l">Difference</div><div class="v">${qark(Math.abs(totDr-totCr))}</div><div class="m ${Math.abs(totDr-totCr)<1?'good':'alert'}">${Math.abs(totDr-totCr)<1?'in balance':'review'}</div></div></div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Trial balance</div>
+    <div class="card-s">As at ${fmt(TODAY)}</div></div>
+    <button class="btn sm" onclick="exportView('Export')">Export</button></div>
+    <div class="tw"><table><thead><tr><th>Code</th><th>Account</th><th>Type</th><th>Debit</th><th>Credit</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr class="clk" onclick="GLACCT='${r.a.code}';nav('ledger')"><td><span class="code">${r.a.code}</span></td>
+      <td class="pname">${r.a.name}</td><td><span class="pill grey" style="text-transform:capitalize">${r.a.type}</span></td>
+      <td class="num">${r.dr?qar(r.dr):'—'}</td><td class="num">${r.cr?qar(r.cr):'—'}</td></tr>`).join('')}
+      <tr class="tfoot"><td></td><td>Total</td><td></td><td class="num">${qar(totDr)}</td><td class="num">${qar(totCr)}</td></tr></tbody></table></div></div>`;
+};
+
+/* ═════════ financial statements ═════════ */
+let STMT='pnl';
+SCREENS.statements=()=>{
+  return ph('Accounting','Financial','statements',
+   'The Income Statement and Balance Sheet, drawn straight from the general ledger. These are the accounts as an accountant or auditor would read them — every line traces back to a journal entry.')
+  +`<div class="seg" style="max-width:360px;margin-bottom:16px">
+    <button class="${STMT==='pnl'?'on':''}" onclick="STMT='pnl';nav('statements')">Income statement</button>
+    <button class="${STMT==='bs'?'on':''}" onclick="STMT='bs';nav('statements')">Balance sheet</button></div>`
+  +(STMT==='pnl'?stmtPnl():stmtBS());
+};
+function stmtPnl(){
+  const b=glBalances();const val=code=>Math.abs(b[code]||0);
+  const income=COA.filter(a=>a.type==='income');
+  const expense=COA.filter(a=>a.type==='expense');
+  const totInc=income.reduce((s,a)=>s+val(a.code),0);
+  const totExp=expense.reduce((s,a)=>s+val(a.code),0);
+  const netP=totInc-totExp;
+  const row=(l,amt,cls,sub)=>`<div class="pnl-row ${sub||''}"><div class="lbl">${l}</div><div class="amt ${cls||''}">${amt<0?'('+qar(-amt)+')':qar(amt)}</div><div class="pct">${pc(Math.abs(amt),totInc)}%</div></div>`;
+  return `<div class="card"><div class="card-h"><div><div class="card-t">Income statement</div>
+    <div class="card-s">From the general ledger · all periods to ${fmt(TODAY)}</div></div>
+    <button class="btn sm" onclick="exportView('Export')">Export</button></div>
+    <div class="pnl">
+      <div class="pnl-row head"><div class="lbl">Income</div><div class="amt"></div><div class="pct"></div></div>
+      ${income.map(a=>row(a.name,val(a.code),'faint','sub')).join('')}
+      ${row('Total income',totInc,'','total')}
+      <div class="pnl-row head"><div class="lbl">Expenses</div><div class="amt"></div><div class="pct"></div></div>
+      ${expense.map(a=>row(a.name,-val(a.code),'','sub')).join('')}
+      ${row('Total expenses',-totExp,'','total')}
+      <div class="pnl-row grand"><div class="lbl">Net profit</div><div class="amt">${qar(netP)}</div><div class="pct">${pc(netP,totInc)}%</div></div>
+    </div></div>`;
+}
+function stmtBS(){
+  const b=glBalances();const val=code=>b[code]||0;
+  const assets=COA.filter(a=>a.type==='asset');
+  const liabs=COA.filter(a=>a.type==='liability');
+  const equity=COA.filter(a=>a.type==='equity');
+  const totA=assets.reduce((s,a)=>s+val(a.code),0);
+  const totL=liabs.reduce((s,a)=>s+(-val(a.code)),0);
+  /* net profit rolls into equity */
+  const income=COA.filter(a=>a.type==='income').reduce((s,a)=>s+Math.abs(val(a.code)),0);
+  const expense=COA.filter(a=>a.type==='expense').reduce((s,a)=>s+Math.abs(val(a.code)),0);
+  const netP=income-expense;
+  const totE=equity.reduce((s,a)=>s+(-val(a.code)),0)+netP;
+  const row=(l,amt,cls,sub)=>`<div class="pnl-row ${sub||''}"><div class="lbl">${l}</div><div class="amt ${cls||''}">${qar(amt)}</div><div class="pct"></div></div>`;
+  return `<div class="g2">
+    <div class="card"><div class="card-h"><div><div class="card-t">Assets</div><div class="card-s">What HAWWA owns</div></div></div>
+      <div class="pnl">${assets.filter(a=>val(a.code)).map(a=>row(a.name,val(a.code),'faint','sub')).join('')}
+        ${row('Total assets',totA,'','total')}</div></div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Liabilities &amp; equity</div><div class="card-s">What HAWWA owes and owns</div></div></div>
+      <div class="pnl">
+        <div class="pnl-row head"><div class="lbl">Liabilities</div><div class="amt"></div><div class="pct"></div></div>
+        ${liabs.filter(a=>-val(a.code)).map(a=>row(a.name,-val(a.code),'','sub')).join('')}
+        ${row('Total liabilities',totL,'','total')}
+        <div class="pnl-row head"><div class="lbl">Equity</div><div class="amt"></div><div class="pct"></div></div>
+        ${equity.filter(a=>-val(a.code)).map(a=>row(a.name,-val(a.code),'','sub')).join('')}
+        ${row('Retained earnings (net profit)',netP,'','sub')}
+        ${row('Total equity',totE,'','total')}
+        <div class="pnl-row grand" style="background:linear-gradient(150deg,#EAF2FC,#EFF5E9)"><div class="lbl">Liabilities + equity</div><div class="amt" style="color:var(--pd)">${qar(totL+totE)}</div><div class="pct"></div></div>
+      </div></div>
+  </div>
+  <div class="note ${Math.abs(totA-(totL+totE))<2?'sage':'warn'}"><span>${Math.abs(totA-(totL+totE))<2?'✦':'⚠'}</span><div>Assets of <b>${qark(totA)}</b> ${Math.abs(totA-(totL+totE))<2?'equal':'vs'} liabilities plus equity of <b>${qark(totL+totE)}</b> — the balance sheet ${Math.abs(totA-(totL+totE))<2?'balances':'is being reconciled'}.</div></div>`;
+}
+
+/* ═════════ cash flow ═════════ */
+function cashSeries(){
+  return MONTHS.map(mo=>{const bs=BOOKINGS.filter(b=>b.status!=='Cancelled'&&monthOf(b.date)===mo).map(calc);
+    const cin=bs.reduce((a,c)=>a+c.collected,0);
+    const vendorOut=bs.reduce((a,c)=>a+c.vendorPaid,0);
+    const opOut=payrollMonthly()+periodOpMonth(mo);
+    return {m:mo,in:cin,out:vendorOut+opOut,vendorOut,opOut};});
+}
+SCREENS.cashflow=()=>{
+  const cf=cashSeries();const labels=cf.map((c,i)=>mLabel(i));
+  let run=1800000;const closing=cf.map(c=>{run=run+c.in-c.out;return run;});
+  const totIn=cf.reduce((a,c)=>a+c.in,0),totOut=cf.reduce((a,c)=>a+c.out,0);
+  return ph('Cash','Cash','flow',
+   'Cash actually collected from bookings against cash actually paid to vendors and operating costs. Because collections and settlement follow different schedules, this shows the real cash timing — not accrual profit.')
+  +ctlBar(false)
+  +`<div class="g4" style="margin-bottom:16px">
+    <div class="stat"><div class="l">Cash in</div><div class="v">${qark(totIn)}</div><div class="m good">collections</div></div>
+    <div class="stat"><div class="l">Cash out</div><div class="v">${qark(totOut)}</div><div class="m flat">vendor + opex</div></div>
+    <div class="stat"><div class="l">Net cash flow</div><div class="v">${qark(totIn-totOut)}</div><div class="m ${totIn-totOut>=0?'good':'alert'}">${totIn-totOut>=0?'generative':'burn'}</div></div>
+    <div class="stat"><div class="l">Closing balance</div><div class="v">${qark(closing[closing.length-1])}</div><div class="m flat">latest</div></div></div>
+  <div class="g2">
+    <div class="card"><div class="card-h"><div><div class="card-t">Cash in vs out</div><div class="card-s">Per month</div></div></div>
+      ${stackChart(labels.map((l,j)=>[l,cf[j].out,cf[j].in]))}</div>
+    <div class="card"><div class="card-h"><div><div class="card-t">Closing cash balance</div><div class="card-s">Carried forward</div></div></div>
+      ${smoothLine([{name:'Closing balance',data:closing}],labels)}</div>
+  </div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Monthly cash statement</div>
+    <div class="card-s">Vendor payments and operating cost split out</div></div>
+    <button class="btn sm" onclick="exportView('Export')">Export</button></div>
+    <div class="tw"><table><thead><tr><th>Month</th><th>Opening</th><th>Collections</th><th>Vendor paid</th><th>Operating</th><th>Net</th><th>Closing</th></tr></thead>
+    <tbody>${cf.map((c,j)=>{const open=j===0?1800000:closing[j-1],net=c.in-c.out;
+      return `<tr><td class="pname">${new Date(c.m+'-01').toLocaleDateString('en-GB',{month:'long'})}</td>
+      <td class="num">${qar(open)}</td><td class="num" style="color:var(--good)">${qar(c.in)}</td>
+      <td class="num" style="color:var(--alert)">(${qar(c.vendorOut)})</td><td class="num" style="color:var(--alert)">(${qar(c.opOut)})</td>
+      <td class="num"><b style="color:${net>=0?'var(--good)':'var(--alert)'}">${qar(net)}</b></td><td class="num"><b>${qar(closing[j])}</b></td></tr>`;}).join('')}
+      <tr class="tfoot"><td>Total</td><td class="num">—</td><td class="num">${qar(totIn)}</td>
+        <td class="num">(${qar(cf.reduce((a,c)=>a+c.vendorOut,0))})</td><td class="num">(${qar(cf.reduce((a,c)=>a+c.opOut,0))})</td>
+        <td class="num"><b>${qar(totIn-totOut)}</b></td><td class="num"><b>${qar(closing[closing.length-1])}</b></td></tr></tbody></table></div></div>`;
+};
+
+/* ═════════ cash forecast ═════════ */
+SCREENS.forecast=()=>{
+  const bs=activeBookings().map(calc);
+  const expColl=bs.reduce((a,c)=>a+c.outstanding,0);
+  const expVendor=bs.reduce((a,c)=>a+c.vendorOutstanding,0);
+  const expExp=EXPENSES.filter(e=>e.step<3).reduce((a,e)=>a+e.amount,0);
+  const monthlyOpex=payrollMonthly()+periodOpMonth('2026-08');
+  const bank=(()=>{let r=1800000;cashSeries().forEach(c=>r+=c.in-c.out);return r;})();
+  const buckets=[
+    {d:'30 days',coll:Math.round(expColl*0.7),vend:Math.round(expVendor*0.6),op:monthlyOpex+expExp},
+    {d:'60 days',coll:Math.round(expColl*0.25),vend:Math.round(expVendor*0.3),op:monthlyOpex},
+    {d:'90 days',coll:Math.round(expColl*0.05),vend:Math.round(expVendor*0.1),op:monthlyOpex}
+  ];
+  let run=bank;const proj=buckets.map(b=>{run=run+b.coll-b.vend-b.op;return run;});
+  return ph('Cash','Cash','forecast',
+   'A rolling 30/60/90-day view from expected collections, vendor settlements due and operating cost. It answers the one question that matters for runway: will there be enough cash when each payment falls due?')
+  +`<div class="g4" style="margin-bottom:16px">
+    <div class="stat"><div class="l">Bank balance</div><div class="v">${qark(bank)}</div><div class="m flat">today</div></div>
+    <div class="stat"><div class="l">Expected collections</div><div class="v">${qark(expColl)}</div><div class="m good">receivable</div></div>
+    <div class="stat"><div class="l">Vendor payments due</div><div class="v">${qark(expVendor)}</div><div class="m warn">payable</div></div>
+    <div class="stat"><div class="l">90-day projected</div><div class="v">${qark(proj[2])}</div><div class="m ${proj[2]>=bank?'good':'warn'}">closing cash</div></div></div>
+  <div class="card"><div class="card-h"><div><div class="card-t">30 / 60 / 90-day projection</div>
+    <div class="card-s">Projected closing cash after each window</div></div></div>
+    ${colChart([['Now',bank],...buckets.map((b,i)=>[b.d,proj[i]])],qark)}</div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Forecast detail</div>
+    <div class="card-s">Inflows and outflows by window</div></div>
+    <button class="btn sm" onclick="exportView('Export')">Export</button></div>
+    <div class="tw"><table><thead><tr><th>Window</th><th>Opening</th><th>Expected collections</th><th>Vendor payments</th><th>Operating cost</th><th>Net</th><th>Projected closing</th></tr></thead>
+    <tbody>${buckets.map((b,i)=>{const open=i===0?bank:proj[i-1],net=b.coll-b.vend-b.op;
+      return `<tr><td class="pname">${b.d}</td><td class="num">${qar(open)}</td>
+      <td class="num" style="color:var(--good)">${qar(b.coll)}</td><td class="num" style="color:var(--alert)">(${qar(b.vend)})</td>
+      <td class="num" style="color:var(--alert)">(${qar(b.op)})</td><td class="num"><b style="color:${net>=0?'var(--good)':'var(--alert)'}">${qar(net)}</b></td>
+      <td class="num"><b>${qar(proj[i])}</b></td></tr>`;}).join('')}</tbody></table></div>
+    <div class="note ${proj[2]>=bank?'sage':'warn'}"><span>${proj[2]>=bank?'✦':'⚠'}</span><div>Projected 90-day closing cash of <b>${qark(proj[2])}</b> ${proj[2]>=bank?'keeps HAWWA cash-generative through the window':'is below today’s balance — watch settlement timing'}.</div></div></div>`;
+};
+
+/* ═════════ master data ═════════ */
+const MASTER=[
+ {n:'Chart of Accounts',c:COA.length,d:'GL account structure',s:'Active',go:"nav('trial')"},
+ {n:'Service Categories',c:CATS.length,d:'Mirrors the CRM vendor taxonomy',s:'Active'},
+ {n:'Cost Centres',c:COSTCENTERS.length,d:'Operating cost centres and categories',s:'Active',go:"nav('costcenters')"},
+ {n:'Vendors',c:VENDORS.length,d:'Care vendor master + commercial terms',s:'Active'},
+ {n:'Vendor Settlement Terms',c:VENDORS.length,d:'Advance/balance % and trigger',s:'Active',go:"nav('payables')"},
+ {n:'Client Payment Plans',c:Object.keys(PLAN_CODE).length,d:'Full · 30/70 · PayLater · Custom',s:'Active'},
+ {n:'Employees',c:EMPLOYEES.length,d:'Salary register',s:'Active',go:"nav('payroll')"},
+ {n:'Payroll Runs',c:PAYRUNS.length,d:'Monthly close calendar',s:'Active',go:"nav('payroll')"},
+ {n:'Tax Rules',c:1,d:'Qatar — no VAT currently; structure ready',s:'Ready'},
+ {n:'Payment Methods',c:3,d:'Card · Bank transfer · PayLater',s:'Active'},
+ {n:'Payment Gateways',c:2,d:'Card gateway · PayLater provider',s:'Active'},
+ {n:'Revenue Recognition Rules',c:3,d:'On activation / delivery / completion',s:'Ready'},
+ {n:'Approval Matrix',c:4,d:'Who approves what, by amount',s:'Active'},
+ {n:'Fiscal Periods',c:12,d:'Monthly close calendar',s:'Active'},
+ {n:'Bank Accounts',c:2,d:'Operating and client-money accounts',s:'Active'},
+ {n:'Currency & Exchange',c:1,d:'QAR base; multi-currency ready',s:'Active'}
+];
+SCREENS.masterdata=()=>{
+  return ph('Configuration','Finance','master data',
+   'The configuration behind the portal. Commercial terms, settlement triggers, payment plans, the chart of accounts, tax and approval rules all live here as editable master data.')
+  +`<div class="g4" style="margin-bottom:16px">
+    <div class="stat"><div class="l">Master tables</div><div class="v">${MASTER.length}</div><div class="m flat">configurable</div></div>
+    <div class="stat"><div class="l">Active</div><div class="v">${MASTER.filter(m=>m.s==='Active').length}</div><div class="m good">live</div></div>
+    <div class="stat"><div class="l">Ready</div><div class="v">${MASTER.filter(m=>m.s==='Ready').length}</div><div class="m info">to switch on</div></div>
+    <div class="stat"><div class="l">GL accounts</div><div class="v">${COA.length}</div><div class="m flat">chart of accounts</div></div></div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Configuration catalogue</div>
+    <div class="card-s">Click a linked table to open it</div></div>
+    <button class="btn sm" onclick="exportView('Export')">Export</button></div>
+    ${dtable('mdtbl',[{h:'#'},{h:'Master table'},{h:'Description'},{h:'Records'},{h:'Status'},{h:'',sortable:false}],
+      MASTER.map((m,i)=>({click:m.go||'',cells:[
+        cell(`<span class="code">${String(i+1).padStart(2,'0')}</span>`,'',i+1),
+        cell(`<div class="pname">${m.n}</div>`,'',m.n),
+        cell(`<span style="font-size:12.5px;color:var(--muted)">${m.d}</span>`,'',m.d),
+        cell(m.c,'num',m.c),
+        cell(`<span class="pill ${m.s==='Active'?'good':m.s==='Ready'?'info':'warn'}">${m.s}</span>`,'',m.s),
+        cell(m.go?'<span class="pill soul">Open →</span>':'<span class="pdesc">Config portal</span>')]})),
+      {sort:0,dir:'asc'})}</div>
+  <div class="card"><div class="card-h"><div><div class="card-t">Chart of accounts</div>
+    <div class="card-s">The account structure behind every journal entry</div></div></div>
+    <div class="tw"><table><thead><tr><th>Code</th><th>Account</th><th>Type</th><th>Balance</th></tr></thead>
+    <tbody>${COA.map(a=>`<tr class="clk" onclick="GLACCT='${a.code}';nav('ledger')"><td><span class="code">${a.code}</span></td>
+      <td class="pname">${a.name}</td><td><span class="pill grey" style="text-transform:capitalize">${a.type}</span></td>
+      <td class="num">${qar(Math.abs(glBalances()[a.code]||0))}</td></tr>`).join('')}</tbody></table></div></div>`;
+};
+
+/* ═════════ global search ═════════ */
+function gindex(){
+  const ix=[];const add=(t,id,name,desc,go)=>ix.push({t,id,name:String(name),desc:String(desc),go});
+  BOOKINGS.slice(0,400).forEach(b=>{const c=calc(b);add('Booking',b.id,b.client,catOf(b.cat).name+' · '+qar(b.base),()=>{ARFILT='all';nav('receivables');});});
+  VENDORS.forEach(v=>add('Vendor',v.id,v.name,catOf(v.cat).name+' · '+Math.round(v.margin*100)+'% margin',()=>nav('payables')));
+  CATS.forEach(c=>add('Category',c.id,c.name,'service category',()=>{setCat(c.id);nav('revenue');}));
+  EMPLOYEES.forEach(e=>add('Employee',e.id,e.name,e.role,()=>empDetail(e.id)));
+  COSTCENTERS.forEach(c=>add('Cost centre',c.id,c.name,c.owner,()=>nav('costcenters')));
+  EXPENSES.forEach(e=>add('Transaction',e.id,e.desc,ccOf(e.cc).name+' · '+qar(e.amount),()=>nav('expenses')));
+  COA.forEach(a=>add('Account',a.code,a.name,a.type,()=>{GLACCT=a.code;nav('ledger');}));
+  KPIS.forEach(k=>add('KPI',k.id,k.name,k.grp,()=>nav('kpis')));
+  NAV.forEach(g=>g[1].forEach(i=>add('Screen',i[0],i[1],g[0],()=>nav(i[0]))));
+  return ix;
+}
+let GSRES=[],GSSEL=0;
+function gsRank(r,q){const n=r.name.toLowerCase(),i=r.id.toLowerCase(),d=r.desc.toLowerCase();
+  if(i===q)return 0;if(n===q)return 1;if(n.startsWith(q))return 2;if(i.startsWith(q))return 3;if(n.includes(q))return 4;if(d.includes(q))return 5;return 99;}
+function hl(s,q){const t=cesc(s),i=t.toLowerCase().indexOf(q);return i<0?t:t.slice(0,i)+'<mark>'+t.slice(i,i+q.length)+'</mark>'+t.slice(i+q.length);}
+function gsearch(v){const q=(v||'').trim().toLowerCase(),box=$('gres');
+  if(q.length<2){box.classList.remove('on');box.innerHTML='';GSRES=[];return;}
+  GSRES=gindex().map(r=>({...r,rk:gsRank(r,q)})).filter(r=>r.rk<99).sort((a,b)=>a.rk-b.rk||a.name.localeCompare(b.name)).slice(0,14);GSSEL=0;
+  if(!GSRES.length){box.innerHTML=`<div class="empty" style="padding:22px 16px"><b>Nothing matches “${cesc(v)}”</b>Search covers bookings, vendors, categories, employees, transactions, accounts and KPIs.</div>`;box.classList.add('on');return;}
+  let out='',last='';
+  GSRES.forEach((r,i)=>{if(r.t!==last){out+=`<div class="ggrp">${r.t}</div>`;last=r.t;}
+    out+=`<button class="gitem${i===GSSEL?' sel':''}" data-i="${i}" onclick="gsGo(${i})">
+      <div style="min-width:0"><div class="gn">${hl(r.name,q)}</div><div class="gd">${hl(r.desc,q)}</div></div>
+      <span class="gt">${cesc(r.id)}</span></button>`;});
+  box.innerHTML=out;box.classList.add('on');}
+function gsGo(i){const r=GSRES[i];if(!r)return;gsClose();const el=$('gq');if(el)el.value='';r.go();}
+function gsClose(){const b=$('gres');if(b){b.classList.remove('on');b.innerHTML='';}GSRES=[];}
+function gsMark(){document.querySelectorAll('#gres .gitem').forEach(el=>el.classList.toggle('sel',+el.dataset.i===GSSEL));
+  const sel=document.querySelector('#gres .gitem.sel');if(sel&&sel.scrollIntoView)sel.scrollIntoView({block:'nearest'});}
+function gskey(ev){if(ev.key==='Escape'){gsClose();ev.target.blur();return;}if(!GSRES.length)return;
+  if(ev.key==='ArrowDown'){ev.preventDefault();GSSEL=(GSSEL+1)%GSRES.length;gsMark();}
+  else if(ev.key==='ArrowUp'){ev.preventDefault();GSSEL=(GSSEL-1+GSRES.length)%GSRES.length;gsMark();}
+  else if(ev.key==='Enter'){ev.preventDefault();gsGo(GSSEL);}}
+document.addEventListener('click',e=>{if(!e.target.closest('.gwrap'))gsClose();});
+document.addEventListener('keydown',e=>{
+  if((e.key==='/'||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'))
+     &&document.activeElement&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)){
+    e.preventDefault();const el=$('gq');if(el)el.focus();}});
+
+/* ═════════ shared ═════════ */
+function modal(t,s,b,f,wide){$('mT').textContent=t;$('mS').innerHTML=s;$('mB').innerHTML=b;
+  $('mF').innerHTML=f||'<button class="btn pri" onclick="closeAll()">Close</button>';
+  $('mdl').classList.toggle('wide',!!wide);$('ov').classList.add('on');}
+function closeAll(){$('ov').classList.remove('on');}
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeAll();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();});
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2900);}
+
+function toggleSide(){document.body.classList.toggle('side-off');try{localStorage.setItem('hawwaFin3Side',document.body.classList.contains('side-off')?'0':'1');}catch(e){}}
+function initSide(){const narrow=window.innerWidth<1100;let want=null;try{want=localStorage.getItem('hawwaFin3Side');}catch(e){}
+  document.body.classList.toggle('side-off',want!==null?want==='0':narrow);}
+function autoCloseSide(){if(window.innerWidth<1100)document.body.classList.add('side-off');}
+
+function countUp(){if(!PHANIM||!window.requestAnimationFrame)return;
+  document.querySelectorAll('#main .stat .v, #main .mcard .v, #main .share-tot b, #main .gv').forEach(el=>{
+    if(el.dataset.cu)return;
+    const node=[...el.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.nodeValue));if(!node)return;
+    const m=String(node.nodeValue).match(/^(\D*?)([\d,]+(?:\.\d+)?)(.*)$/);if(!m)return;
+    const target=parseFloat(m[2].replace(/,/g,''));if(!isFinite(target)||target===0)return;
+    const dec=(m[2].split('.')[1]||'').length,grp=m[2].indexOf(',')>=0;el.dataset.cu='1';
+    const fmtv=v=>grp?v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}):(dec?v.toFixed(dec):String(Math.round(v)));
+    const t0=(performance&&performance.now?performance.now():Date.now()),dur=800;
+    const tick=now=>{const p=Math.min(1,((now||Date.now())-t0)/dur),e=1-Math.pow(1-p,3);
+      node.nodeValue=m[1]+fmtv(target*e)+m[3];if(p<1)requestAnimationFrame(tick);else node.nodeValue=m[1]+fmtv(target)+m[3];};
+    node.nodeValue=m[1]+fmtv(0)+m[3];requestAnimationFrame(tick);});}
+
+const ICO={coin:'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.2v9.6"/><path d="M14.6 9.6c0-1.1-1.1-1.8-2.6-1.8s-2.6.7-2.6 1.9c0 2.5 5.2 1.3 5.2 3.8 0 1.2-1.1 1.9-2.6 1.9s-2.6-.7-2.6-1.8"/>',
+  wallet:'<rect x="3" y="6.2" width="18" height="12.6" rx="3"/><path d="M3 10.2h11.6"/><circle cx="17.4" cy="13.4" r="1.15" fill="currentColor" stroke="none"/>',
+  trend:'<path d="M3.4 16.8 9 11.2l3.6 3.6 7.4-7.4"/><path d="M15.4 7.4H20v4.6"/>',
+  users:'<circle cx="9" cy="8" r="3.1"/><path d="M3.4 19c.5-3 2.8-4.6 5.6-4.6S14.1 16 14.6 19"/><path d="M16.2 6.2a3 3 0 0 1 0 5.6"/><path d="M17.6 14.6c2 .6 3.2 2.1 3.5 4.4"/>',
+  inbox:'<rect x="3.4" y="4.4" width="17.2" height="15.2" rx="3"/><path d="M3.4 13.6h4.2l1.4 2.4h6l1.4-2.4h4.2"/>',
+  alert:'<path d="M12 4.6 21 19.4H3Z"/><path d="M12 10.2v3.6"/><circle cx="12" cy="16.6" r="1" fill="currentColor" stroke="none"/>',
+  cal:'<rect x="3.4" y="5.6" width="17.2" height="15" rx="3"/><path d="M3.4 10.4h17.2"/><path d="M8.4 3.4v4M15.6 3.4v4"/>',
+  cash:'<path d="M4 7h9a4 4 0 0 1 0 8H8"/><path d="M7 4 4 7l3 3"/><path d="M17 20l3-3-3-3"/>',
+  node:'<circle cx="12" cy="5.6" r="2.4"/><circle cx="5.6" cy="18.4" r="2.4"/><circle cx="18.4" cy="18.4" r="2.4"/><path d="M12 8v4M12 12H6.4a1 1 0 0 0-1 1v3M12 12h5.6a1 1 0 0 1 1 1v3"/>',
+  hand:'<path d="M6 12V7.5a1.5 1.5 0 0 1 3 0V11m0-1V6.5a1.5 1.5 0 0 1 3 0V11m0-.5V7a1.5 1.5 0 0 1 3 0v5.5a6 6 0 0 1-6 6H9a5 5 0 0 1-3.5-1.5L3 15.5"/>',
+  book:'<path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 0-3 3Z"/><path d="M5 4.5v15"/>',
+  receipt:'<path d="M5 3.5h14v17l-2.3-1.4-2.3 1.4-2.4-1.4L9.6 20l-2.3-1.4L5 20Z"/><path d="M8.5 8h7M8.5 12h7"/>'};
+const TINT={soul:['#F1EFFB','#6A6EDC'],sage:['#EFF5E9','#6B8F4E'],amber:['#F7F1E4','#A88237'],blue:['#EAF2FC','#4E86C4'],rose:['#FBEDF0','#C4657E'],grey:['#F3F2F9','#7C7B92']};
+const ICORULES=[
+  [/overdue|over budget|breach|alert|burn|awaiting|payable|due|unbalanced|difference/i,'alert','rose'],
+  [/sales|revenue|contribution|margin|fee|take|collected|profit|income|credit/i,'coin','sage'],
+  [/opex|cost|spend|budget|payroll|salary|transaction|paid|debit/i,'wallet','amber'],
+  [/ratio|rate|dso|growth|net|per fte|balance|posted|value/i,'trend','sage'],
+  [/receivable|outstanding|billed|paylater|window|projected|bank/i,'inbox','blue'],
+  [/head|employee|department/i,'users','soul'],
+  [/centre|center|account|table|entries|entry|postings/i,'node','soul'],
+  [/vendor|settlement|commission/i,'hand','rose'],
+  [/month|period|day/i,'cal','amber']
+];
+function statIcon(label){for(const[re,ic,tn]of ICORULES)if(re.test(label))return[ic,tn];return['node','grey'];}
+function polish(){document.querySelectorAll('.stat').forEach(el=>{if(el.querySelector('.ico'))return;
+    const l=el.querySelector('.l');if(!l)return;const[ic,tn]=statIcon(l.textContent||'');const[bg,fg]=TINT[tn];
+    const d=document.createElement('div');d.className='ico';d.setAttribute('aria-hidden','true');d.style.background=bg;d.style.color=fg;
+    d.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+(ICO[ic]||ICO.node)+'</svg>';
+    el.insertBefore(d,el.firstChild);});}
+
+initSide();buildNav();nav('exec');
+</script>
+</body>
+</html>

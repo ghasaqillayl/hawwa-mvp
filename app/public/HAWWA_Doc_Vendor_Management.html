@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="hawwa-module" content="doc">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6E75FF">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<script src="assets/hawwa-core.js"></script>
+<script src="assets/hawwa-domain.js"></script>
+<script src="assets/hawwa-world.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAWWA · Vendor Management — the complete business document</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--p:#6E75FF;--pd:#565DE6;--haze:#C3C6FF;--ink:#2A2A3C;--muted:#7C7B92;--faint:#A3A2B8;
+--surface:#fff;--alt:#F1EFFB;--line-c:#E7E5F2;--line:1px solid #E7E5F2;--line-soft:1px solid #EFEDF7;
+--good:#6E9A4A;--good-l:#F0F6E8;--info:#4E86C4;--info-l:#EAF2FC;--warn:#C08A2E;--warn-l:#FAF3E6;
+--alert:#C4657E;--alert-l:#FBEDF0;--grey-l:#F1F1F5;--mono:'JetBrains Mono',ui-monospace,monospace;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Manrope',system-ui,sans-serif;font-size:14px;line-height:1.65;color:var(--ink);
+background:linear-gradient(180deg,#F6F7FE,#FCFBFF 40%,#fff)}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:500;letter-spacing:-.01em;color:var(--pd)}
+a{color:var(--p);text-decoration:none}a:hover{text-decoration:underline}
+
+.shell{display:grid;grid-template-columns:264px 1fr;max-width:1560px;margin:0 auto}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:24px 16px 40px;
+border-right:var(--line);background:rgba(255,255,255,.62);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:0 6px}
+.bm{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,var(--p),var(--pd));display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bm svg{width:18px;height:18px;stroke:#fff;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bt{font-family:'Playfair Display',serif;font-size:16px;font-weight:600;color:var(--pd);line-height:1.1}
+.bt span{display:block;font-size:8.4px;letter-spacing:.2em;text-transform:uppercase;color:var(--haze);font-weight:700;font-family:'Manrope';margin-top:3px}
+.toc a{display:block;padding:6px 11px;border-radius:9px;font-size:12.1px;color:var(--muted);font-weight:600;margin-bottom:1px;transition:.15s}
+.toc a:hover,.toc a.on{background:var(--alt);color:var(--p);text-decoration:none}
+.toc .g{font-size:9.6px;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);font-weight:800;margin:14px 11px 5px}
+.find{width:100%;border:var(--line);border-radius:10px;padding:8px 11px;font:600 12.5px 'Manrope';color:var(--ink);background:#fff;margin-bottom:6px;outline:none}
+.find:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(110,117,255,.14)}
+.findnote{font-size:11px;color:var(--faint);padding:0 11px 4px}
+
+.main{padding:38px 40px 100px;min-width:0}
+@media(max-width:1000px){.shell{grid-template-columns:1fr}.side{display:none}.main{padding:24px 16px 70px}}
+
+.cover{background:linear-gradient(150deg,#ECEAFB,#EEF4FC 60%,#F2F7ED);border-radius:22px;padding:34px 36px;margin-bottom:30px;box-shadow:0 8px 30px rgba(0,0,0,.03)}
+.kick{font-family:'Caveat',cursive;font-size:23px;color:var(--p)}
+.cover h1{font-size:34px;line-height:1.18;margin:4px 0 12px;max-width:25ch}
+.cover p{color:var(--muted);max-width:76ch}
+.meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--muted)}
+.meta b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-top:20px}
+.st{background:rgba(255,255,255,.72);border-radius:12px;padding:11px 13px}
+.st b{font-family:'Playfair Display',serif;font-size:22px;color:var(--pd);display:block;line-height:1.1}
+.st span{font-size:10.4px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+
+section{margin-bottom:42px;scroll-margin-top:16px}
+.snum{font-family:'Caveat',cursive;font-size:21px;color:var(--p);display:block}
+h2{font-size:25px;margin-bottom:6px}h3{font-size:17.5px;margin:24px 0 8px}
+h4{font-family:'Manrope';font-size:14.5px;font-weight:700;margin:16px 0 6px;color:var(--ink)}
+p{margin-bottom:11px;max-width:82ch}ul,ol{margin:0 0 12px 20px}li{margin-bottom:6px;max-width:80ch}
+.lead{color:var(--muted);margin-bottom:16px;max-width:80ch}
+
+.board{background:#fff;border:var(--line);border-radius:18px;padding:16px 16px 10px;margin:14px 0 6px;
+box-shadow:0 14px 44px rgba(42,42,60,.06);overflow-x:auto}
+.board svg{min-width:1060px;display:block}
+.cap{font-size:12px;color:var(--muted);margin:2px 0 20px;display:flex;gap:8px;align-items:baseline}
+.cap b{color:var(--pd);font-family:'Playfair Display',serif;font-size:14px;font-weight:600}
+
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12.4px;background:#fff;border:var(--line);border-radius:14px;overflow:hidden}
+th{background:var(--alt);text-align:left;padding:9px 12px;font-size:11.2px;font-weight:700;color:var(--pd);border-bottom:var(--line)}
+td{padding:9px 12px;border-bottom:var(--line-soft);vertical-align:top}tr:last-child td{border-bottom:none}
+tr.hide{display:none}
+code,.tag{font-family:var(--mono);font-size:11.2px;background:var(--alt);color:var(--pd);padding:2px 6px;border-radius:5px}
+.tag{display:inline-block;margin:1px 2px 1px 0}
+td .id{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--pd);white-space:nowrap}
+.mod td:first-child,table.rules td:first-child{white-space:nowrap;width:86px}
+
+.callout{border-left:3px solid var(--p);background:var(--alt);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0;font-size:13px}
+.callout.warn{border-color:var(--warn);background:var(--warn-l)}
+.callout.alert{border-color:var(--alert);background:var(--alert-l)}
+.callout.good{border-color:var(--good);background:var(--good-l)}
+.callout.info{border-color:var(--info);background:var(--info-l)}
+.callout b:first-child{display:block;margin-bottom:2px}
+
+.pill{display:inline-block;font-size:9.6px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.pill.v{background:var(--good-l);color:var(--good)}.pill.t{background:var(--info-l);color:var(--info)}
+.pill.c{background:var(--alert-l);color:var(--alert)}.pill.g{background:var(--warn-l);color:var(--warn)}
+.pill.d{background:var(--grey-l);color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:10px 0 6px;font-size:12px;color:var(--muted)}
+.key{display:inline-flex;align-items:center;gap:7px}
+.key i{width:24px;height:14px;border-radius:4px;display:inline-block;border:1.5px solid var(--pd);background:#fff}
+.key i.dec{transform:rotate(45deg);width:13px;height:13px;border-radius:2px}
+.key i.term{border-radius:8px;background:#EDEBFA}
+.key i.dash{border-style:dashed}.key i.back{border-color:var(--alert);background:var(--alert-l)}
+
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:10px;margin:14px 0}
+.stg{background:#fff;border:var(--line);border-radius:14px;padding:12px 14px}
+.stg b{display:block;font-size:12.6px;color:var(--pd)}
+.stg span{font-size:11.5px;color:var(--muted);display:block;margin-top:2px}
+.stg em{font-family:'Caveat',cursive;font-size:17px;color:var(--haze);font-style:normal}
+
+.cf{border:1px solid #F0D5DD;border-left:4px solid var(--alert);border-radius:12px;background:#fff;padding:15px 17px;margin:13px 0}
+.cf .ch{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.cf .ch h4{margin:0;font-size:15px}
+.cf .id2{font-family:var(--mono);font-size:11px;color:var(--alert);font-weight:700}
+.cf .why{font-size:12.7px;color:var(--muted);margin:7px 0}
+.cf .rec{background:var(--good-l);border-radius:9px;padding:9px 12px;font-size:12.6px;margin-top:8px}
+.cf .rec b{color:var(--good)}
+.cf .confirm{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.cf .confirm input[type=text]{border:var(--line);border-radius:8px;padding:6px 9px;font:600 12px 'Manrope';min-width:190px}
+.cf .confirm label{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:var(--ink)}
+.cf.done{border-left-color:var(--good);border-color:#D8E8CB}.cf.done .id2{color:var(--good)}
+.cf.q{border-left-color:var(--warn);border-color:#EFE0C4}.cf.q .id2{color:var(--warn)}
+
+.check li{list-style:none;padding-left:26px;position:relative}
+.check li::before{content:'';position:absolute;left:2px;top:6px;width:13px;height:13px;border:1.6px solid var(--haze);border-radius:4px}
+.foot{margin-top:46px;padding-top:16px;border-top:var(--line);font-size:11.5px;color:var(--faint);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media print{.side{display:none}.shell{grid-template-columns:1fr}.main{padding:0}
+.board{break-inside:avoid;box-shadow:none}.board svg{min-width:0}section{break-inside:avoid-page}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+  <div class="brand">
+    <div class="bm"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 5a5.5 5.5 0 019.5 7c-2.5 4.5-9.5 9-9.5 9z"/></svg></div>
+    <div class="bt">HAWWA<span>Vendor · master doc</span></div>
+  </div>
+  <input class="find" id="find" placeholder="Filter rules, tables, decisions…" aria-label="Filter">
+  <div class="findnote" id="findnote">Try BR-VF-13, payout, CF-16, cover ceiling.</div>
+  <nav class="toc" id="toc">
+    <div class="g">Orientation</div>
+    <a href="#read">0 · How to read this</a>
+    <a href="#life">1 · The vendor lifecycle</a>
+    <a href="#record">2 · The vendor record</a>
+    <div class="g">Becoming a vendor</div>
+    <a href="#reg">3 · Registration &amp; the 8 forms</a>
+    <a href="#families">3b · What differs by family</a>
+    <a href="#verify">4 · Verification &amp; evaluation</a>
+    <a href="#golive">5 · Contracting &amp; go-live</a>
+    <a href="#manual">6 · Running it on files today</a>
+    <div class="g">Working as a vendor</div>
+    <a href="#assign">7 · Staff assignment rules</a>
+    <a href="#deliver">8 · Delivery, verification, payout</a>
+    <a href="#portal">9 · The vendor portal</a>
+    <a href="#replace">10 · Replacements</a>
+    <a href="#cancel">11 · Cancellations</a>
+    <a href="#quality">12 · Compliance &amp; quality</a>
+    <div class="g">Money &amp; dependencies</div>
+    <a href="#money">13 · Vendor money reference</a>
+    <a href="#deps">14 · Interdependencies</a>
+    <div class="g">Decisions</div>
+    <a href="#decisions">15 · Decision register</a>
+    <a href="#accept">16 · Acceptance checklist</a>
+  </nav>
+</aside>
+<main class="main">
+<div class="cover">
+  <span class="kick">Everything vendor, in one place</span>
+  <h1>Vendor management: from first contact to the money in their account.</h1>
+  <p>One document for the whole vendor domain — how a vendor registers and is evaluated, what goes live and when, how people are assigned to mothers, what happens when someone cannot come, how cancellations land, and exactly where the payout appears and when it moves. Eight swimlane diagrams, every governing rule named, and the decisions still open marked as blocking.</p>
+  <div class="meta">
+    <span><b>Companion to</b> Integration &amp; Development Note v2</span>
+    <span><b>Supersedes</b> the two separate vendor workflow files</span>
+    <span><b>Scope</b> the 8 registration forms · Services Management · Master Calendar · Vendor portal · Finance · Configuration</span>
+  </div>
+  <div class="stats">
+    <div class="st"><b>8</b><span>swimlanes</span></div>
+    <div class="st"><b>52</b><span>vendor rules</span></div>
+    <div class="st"><b>8</b><span>blocking conflicts</span></div>
+    <div class="st"><b>7</b><span>new questions</span></div>
+    <div class="st"><b>6</b><span>archetypes</span></div>
+  </div>
+</div>
+
+<section id="read">
+  <span class="snum">Section 0</span>
+  <h2>How to read this</h2>
+  <p class="lead">Diagrams first, rules underneath. In every swimlane, actors are columns and time runs downward — so a box that changes column is a hand-off, and every hand-off is a place where work can stall.</p>
+  <div class="legend">
+    <span class="key"><i></i> a step someone performs</span>
+    <span class="key"><i class="dec"></i> a decision</span>
+    <span class="key"><i class="term"></i> start or milestone</span>
+    <span class="key"><i class="dash"></i> supplies or informs</span>
+    <span class="key"><i class="back"></i> return path — work goes back</span>
+  </div>
+  <p>The monospaced line inside each box is the rule that governs it. <span class="tag">BR-VF-02</span> is the permutation engine in the registration form; <span class="tag">BR-SM-13</span> is vendor evaluation; <span class="tag">VG-001..004</span> are Configuration's hard gates; <span class="tag">catalogue:filed</span> is an event on the bus. Any of these can be opened in the development note for the detail behind the box.</p>
+  <div class="legend">
+    <span class="pill v">Verified</span><span>the rule is enforced in the files today</span>
+    <span class="pill t">Target</span><span>required by the design, not built yet</span>
+    <span class="pill c">Conflict</span><span>two sources disagree — do not build</span>
+    <span class="pill g">Question</span><span>no answer exists anywhere; a decision is needed</span>
+  </div>
+  <div class="callout info"><b>Two files are missing from the drop</b> The Vendor Portal and Operations Portal prototypes are referenced by the Admin Landing and the calendar bridge but were not supplied. Section 9 therefore specifies the vendor portal rather than describing it, and anything attributed to Operations is a target to verify when those files arrive.</div>
+</section>
+
+<section id="life">
+  <span class="snum">Section 1</span>
+  <h2>The vendor lifecycle</h2>
+  <p class="lead">Fourteen stages, of which the first eight happen once and the last six repeat for as long as the vendor works with HAWWA.</p>
+  <div class="stages">
+    <div class="stg"><em>one</em><b>Register</b><span>Prices every permutation, declares its terms</span></div>
+    <div class="stg"><em>two</em><b>Verify</b><span>Hard gates before anything is scored</span></div>
+    <div class="stg"><em>three</em><b>Evaluate</b><span>Seven weighted dimensions, per category</span></div>
+    <div class="stg"><em>four</em><b>Decide</b><span>Approve, conditional, or send back</span></div>
+    <div class="stg"><em>five</em><b>Contract</b><span>Commission and payout term on the record</span></div>
+    <div class="stg"><em>six</em><b>Publish</b><span>Offers go Live one at a time</span></div>
+    <div class="stg"><em>seven</em><b>Train</b><span>Staff deployed; capacity becomes real</span></div>
+    <div class="stg"><em>eight</em><b>Go live</b><span>Eligible for allocation</span></div>
+    <div class="stg"><em>nine</em><b>Be assigned</b><span>People attached to plan lines</span></div>
+    <div class="stg"><em>ten</em><b>Deliver</b><span>Sessions marked in the portal</span></div>
+    <div class="stg"><em>eleven</em><b>Be verified</b><span>HAWWA confirms; money is released</span></div>
+    <div class="stg"><em>twelve</em><b>Be paid</b><span>Settled within ten business days</span></div>
+    <div class="stg"><em>thirteen</em><b>Substitute</b><span>Cover, replacement, cancellation</span></div>
+    <div class="stg"><em>fourteen</em><b>Be measured</b><span>Ratings earned, documents watched</span></div>
+  </div>
+  <div class="callout"><b>Three principles everything else follows from</b>
+  <p style="margin:8px 0 0"><b>One · the vendor supplies capacity, HAWWA holds the relationship.</b> The vendor declares who it has and when they are free. HAWWA decides who goes where, because only HAWWA sees the mother's whole plan. A vendor may propose; it does not allocate.</p>
+  <p style="margin:6px 0 0"><b>Two · a named person is a promise.</b> When she chose a specific person, that choice is part of what she bought. Nobody may swap them without asking her — not the vendor, not Operations.</p>
+  <p style="margin:6px 0 0"><b>Three · money follows verification, not delivery.</b> A vendor marking a session delivered moves it to <i>Awaiting HAWWA</i>. Only verification releases money. This is the rule vendors will argue about most, and the one that makes escrow meaningful.</p></div>
+</section>
+
+<section id="record">
+  <span class="snum">Section 2</span>
+  <h2>The vendor record — what the platform holds</h2>
+  <p class="lead">Everything below is written by one owner and read by everyone else. Where a value is duplicated in the files today, the "single source" column says where it must live after integration.</p>
+  <table class="rules">
+    <thead><tr><th>Block</th><th>Contents</th><th>Written by</th><th>Single source</th></tr></thead>
+    <tbody>
+      <tr><td><b>Identity</b></td><td>VN-id, legal name, trading name, CR number, trade licence and establishment card numbers, contacts, service families filed</td><td>Registration form</td><td><code>hawwa.vendors</code></td></tr>
+      <tr><td><b>Status</b></td><td>submitted · in review · approved · conditional · suspended · withdrawn</td><td>Services Management</td><td><code>vendors.status</code></td></tr>
+      <tr><td><b>Commercial</b></td><td>commission rate (default, introductory with expiry, or negotiated with reason), PayLater opt-in, affiliate opt-in, management-fee exposure (none — client side)</td><td>Vendor Management, founder approval for variations</td><td><code>vendors.commissionPct</code></td></tr>
+      <tr><td><b>Payout term</b></td><td>advance %, balance trigger, settlement days, any approved variation from the standard 20 / 80 / 10 days</td><td>Vendor Management</td><td><code>vendors.payoutTerm</code> — structured, not free text</td></tr>
+      <tr><td><b>Coverage</b></td><td>areas served, travel included or per distance band, band fees, pinned base location, contact periods</td><td>Registration form</td><td><code>vendors.coverage</code></td></tr>
+      <tr><td><b>Catalogue</b></td><td>filed offers (permutations), packages, bundles, each with its own status</td><td>Form files; approved by Services Management</td><td><code>hawwa.catalogue</code></td></tr>
+      <tr><td><b>People</b></td><td>staff with service map, languages, nationality, hours per day, days per week, training status, deployed flag, photo, documents</td><td>Form, then Services Management</td><td><code>hawwa.staff</code></td></tr>
+      <tr><td><b>Compliance</b></td><td>every document with expiry and state (current, soon, lapsed); the four hard gates</td><td>Vendor, verified by Vendor Management</td><td><code>vendors.documents</code></td></tr>
+      <tr><td><b>Quality</b></td><td>onboarding score per category, rolling rating from delivery reviews, substitution rate, complaints</td><td>Services Management, CRM</td><td><code>vendors.evaluation</code> + derived</td></tr>
+      <tr><td><b>Money position</b></td><td>advance paid, earned awaiting verification, released, paid — per plan and in total</td><td>Finance</td><td><code>hawwa.ledger</code></td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>The payout term is free text today</b> Finance holds strings like "20/80 before sessions" and "Full on delivery". Until it becomes a structure — advance percentage, balance trigger, settlement days — no settlement can be automated and every payment run is manual. This is <span class="tag">CR-12</span> in the development note.</div>
+</section>
+
+<section id="reg">
+  <span class="snum">Section 3</span>
+  <h2>Registration — the eight forms</h2>
+  <p class="lead">One filing per service family. A vendor offering massage and caregiving files twice and is evaluated twice. This is the only stage where catalogue content is created; everything afterwards is a check on what was declared here.</p>
+  <div class="board"><svg viewBox="0 0 1282 1264" width="100%" role="img" aria-label="Vendor onboarding — stage 1, registration and filing" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="1196" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Vendor</text>
+<rect x="272" y="54" width="238" height="1196" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">HAWWA Vendor Management</text>
+<rect x="518" y="54" width="238" height="1196" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Services Management</text>
+<text x="637.0" y="41" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">(system)</text>
+<rect x="764" y="54" width="238" height="1196" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Operations &amp; Training</text>
+<rect x="1010" y="54" width="238" height="1196" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance &amp; Configuration</text>
+<path d="M395.0 148.0 V174.0 H149.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M1133.0 264.0 V290.0 H149.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="619.0" y="273.0" width="44.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="641.0" y="285.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">feeds</text>
+<path d="M149.0 264.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 380.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 496.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 612.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 728.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 844.0 V896.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 960.0 V1012.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 1076.0 V1102.0 H641.0 V1128.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 1192.0 V1160.0 H887.0 V1128.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="291.0" y="82.0" width="208" height="68" rx="34.0" fill="#565DE6" opacity=".14" stroke="#565DE6" stroke-width="1.6"/>
+<text x="395.0" y="102.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Vendor identified or</text>
+<text x="395.0" y="116.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">applies; VN-ID assigned,</text>
+<text x="395.0" y="130.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">family confirmed</text>
+<rect x="1029.0" y="191.0" width="208" height="82" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="1029.0" y="191.0" width="4" height="82" rx="2" fill="#B85E77"/>
+<text x="1133.0" y="209.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Configuration supplies the</text>
+<text x="1133.0" y="223.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">form: lookups, rates,</text>
+<text x="1133.0" y="237.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">checklists, T&amp;C</text>
+<text x="1133.0" y="264.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">CR-06</text>
+<rect x="45.0" y="198.0" width="208" height="68" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="198.0" width="4" height="68" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="216.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Receives the registration</text>
+<text x="149.0" y="230.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">form for its service family</text>
+<text x="149.0" y="257.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-VF-01</text>
+<rect x="45.0" y="307.0" width="208" height="82" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="307.0" width="4" height="82" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="325.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Completes 13 sections;</text>
+<text x="149.0" y="339.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">saves a draft JSON at each</text>
+<text x="149.0" y="353.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">sitting</text>
+<text x="149.0" y="380.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-VF-19</text>
+<rect x="45.0" y="423.0" width="208" height="82" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="423.0" width="4" height="82" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="441.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Prices every permutation:</text>
+<text x="149.0" y="455.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">technique x focus x</text>
+<text x="149.0" y="469.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">duration x mode</text>
+<text x="149.0" y="496.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-VF-02</text>
+<rect x="45.0" y="539.0" width="208" height="82" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="539.0" width="4" height="82" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="557.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Builds packages and bundles</text>
+<text x="149.0" y="571.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">with session counts and</text>
+<text x="149.0" y="585.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">discounts</text>
+<text x="149.0" y="612.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-VF-03</text>
+<rect x="45.0" y="655.0" width="208" height="82" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="655.0" width="4" height="82" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="673.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Declares transport, scope,</text>
+<text x="149.0" y="687.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">safety screening, intake</text>
+<text x="149.0" y="701.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">questions</text>
+<text x="149.0" y="728.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-VF-06/08</text>
+<rect x="45.0" y="771.0" width="208" height="82" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="771.0" width="4" height="82" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="789.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Declares terms: PayLater</text>
+<text x="149.0" y="803.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">opt-in, affiliate opt-in,</text>
+<text x="149.0" y="817.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">payment schedule</text>
+<text x="149.0" y="844.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-VF-13/15/16</text>
+<rect x="45.0" y="887.0" width="208" height="82" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="887.0" width="4" height="82" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="905.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Uploads documents with</text>
+<text x="149.0" y="919.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">expiry dates; staff roster</text>
+<text x="149.0" y="933.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">and service map</text>
+<text x="149.0" y="960.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-VF-10/11</text>
+<rect x="45.0" y="1010.0" width="208" height="68" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="1010.0" width="4" height="68" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="1028.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Signs declaration and T&amp;C;</text>
+<text x="149.0" y="1042.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">submits the filing</text>
+<text x="149.0" y="1069.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-VF-18</text>
+<rect x="537.0" y="1119.0" width="208" height="82" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="537.0" y="1119.0" width="4" height="82" rx="2" fill="#4E86C4"/>
+<text x="641.0" y="1137.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Filing lands in</text>
+<text x="641.0" y="1151.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Registrations; vendor</text>
+<text x="641.0" y="1165.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">status = submitted</text>
+<text x="641.0" y="1192.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">catalogue:filed</text>
+<rect x="783.0" y="1126.0" width="208" height="68" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="1126.0" width="4" height="68" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="1144.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Action item raised:</text>
+<text x="887.0" y="1158.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">evaluate vendor filing</text>
+<text x="887.0" y="1185.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">R6</text>
+</svg></div>
+  <div class="cap"><b>A.</b> The vendor does nearly all the work. Configuration feeds the form its lookups, rates and checklists.</div>
+
+  <h3>The rules the form enforces</h3>
+  <table class="rules">
+    <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="id">BR-VF-01</td><td>Thirteen sections; progress computed over roughly 22 required signals; a filing under 80 % asks for confirmation before submitting.</td><td><span class="tag">SECTIONS</span> <span class="tag">computeProgress()</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-VF-02</td><td><b>The permutation engine.</b> A service block is one technique for one care type. Rows are that block's focuses × durations, minus excluded combinations. An offer exists where a unit price is entered for a mode. Each row carries its own eligibility, days, shifts and repeat cadence. Multi-select in one block never leaks into another.</td><td><span class="tag">blockRows()</span> <span class="tag">offers()</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-VF-03</td><td>Packages = one offer × sessions × (1 − discount). Bundles = the sum of offers × quantities × (1 − discount). Discounts preset at 0 / 5 / 10 / 15 / 20 %.</td><td><span class="tag">pkgValue()</span> <span class="tag">bundleValue()</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-VF-04</td><td>Commission shown per unit, package and bundle: 12 % of value, plus 3 % more on PayLater bookings, with HAWWA absorbing 3 %. "The client pays the same price either way."</td><td><span class="tag">recalcBreakdown()</span></td><td><span class="pill c">CF-02 · CF-06</span></td></tr>
+      <tr><td class="id">BR-VF-05</td><td>Listing visibility per block: care plan only, instant booking only, or both. Instant requires a minimum notice in hours, and a slot shown must be honoured.</td><td><span class="tag">BOOKING_MODES</span></td><td><span class="pill c">CF-14</span></td></tr>
+      <tr><td class="id">BR-VF-06</td><td>Safety screening is mandatory per block: a pre-treatment check, a stated action when a check is positive, and a medical-clearance policy where the technique or focus requires one.</td><td><span class="tag">CONTRA</span> <span class="tag">needsClearance()</span></td><td><span class="pill c">CF-17</span></td></tr>
+      <tr><td class="id">BR-VF-07</td><td>Client intake questions per block, with at least two options on any choice question, plus an optional pre-session contact whose purpose must be stated.</td><td><span class="tag">asksOf()</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-VF-08</td><td>Transport is included, or a fee per distance band across eight bands with a pinned base location.</td><td><span class="tag">DIST_BANDS</span> <span class="tag">transportOk()</span></td><td><span class="pill c">CR-16</span></td></tr>
+      <tr><td class="id">BR-VF-09</td><td>Seven contact periods across the day including overnight; service shifts use the same windows, with caregiving and household adding overnight.</td><td><span class="tag">CONTACT_PERIODS</span> <span class="tag">SHIFTS</span></td><td><span class="pill c">CR-03</span></td></tr>
+      <tr><td class="id">BR-VF-10</td><td>At least one staff member, each mapped to the services they may deliver; monthly capacity = hours/day × days/week × 4 ÷ session length.</td><td><span class="tag">recalcCapacity()</span></td><td><span class="pill c">CR-15</span></td></tr>
+      <tr><td class="id">BR-VF-11</td><td>CR, trade licence and establishment card numbers required; every licence, certificate, insurance or clearance needs an expiry date or "does not expire"; an expired file blocks submission. Two client references minimum.</td><td><span class="tag">ATTACH_ITEMS</span> <span class="tag">expiryRule()</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-VF-12</td><td>Quality, training and onboarding checklists confirmed in full, plus three readiness clauses: nominate staff for HAWWA training, training is mandatory before deployment, staff available within 10 days of notice.</td><td><span class="tag">GROUP_DEFS</span> <span class="tag">READINESS</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-VF-13</td><td><b>Payment schedule.</b> Standard 20 % on booking, 80 % on delivery, settled within 10 business days of completion. A vendor may request full payment before delivery (100 / 75 / 50 %) with a reason, a justification of at least 40 characters, and an acknowledgement that the standard schedule applies until HAWWA confirms otherwise in writing.</td><td><span class="tag">payterms</span></td><td><span class="pill c">CF-05 · CR-12</span></td></tr>
+      <tr><td class="id">BR-VF-14</td><td>If the client cancels, the vendor refunds the advance "per the cancellation policy" — a policy that does not exist in any file.</td><td><span class="tag">§7</span></td><td><span class="pill c">CF-16</span></td></tr>
+      <tr><td class="id">BR-VF-15</td><td>PayLater visibility is an opt-in: yes means the vendor's offerings are shown to PayLater clients with 3 % deducted on those bookings only; no means hidden from them, nothing deducted.</td><td><span class="tag">paylater.optin</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-VF-16</td><td>Affiliate opt-in: 5 % on the sum of the <i>other</i> services a referred client books, never on the vendor's own service.</td><td><span class="tag">affiliate.optin</span></td><td><span class="pill c">CF-09</span></td></tr>
+      <tr><td class="id">BR-VF-17</td><td>Commission is due on anything arranged, customised or managed through HAWWA; a client may continue directly with the vendor, with no care plan, no verified assignment, no records and no payment protection.</td><td><span class="tag">§7</span></td><td><span class="pill c">CF-08</span></td></tr>
+      <tr><td class="id">BR-VF-18</td><td>Demand-led scaling: allocations grow with performance, availability and declared capacity; no over-commitment beyond safe capacity. Declaration needs signatory name, designation, date and acknowledgement.</td><td><span class="tag">§12</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-VF-19</td><td>Submission produces a complete JSON, downloadable and re-importable, with legacy key migration. <b>Target:</b> write to the store and emit <code>catalogue:filed</code>, keeping the download as "my copy".</td><td><span class="tag">buildSubmission()</span></td><td><span class="pill t">Target</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="families">
+  <span class="snum">Section 3b</span>
+  <h2>What differs by family</h2>
+  <p class="lead">One engine, eight vocabularies. These are the axes that multiply into offers, and they are the reason the catalogue cannot be a flat price list.</p>
+  <table>
+    <thead><tr><th>Form</th><th>Care types</th><th>Technique / service list</th><th>Durations</th><th>Modes</th><th>Family-specific</th></tr></thead>
+    <tbody>
+      <tr><td><b>Massage &amp; Body Works</b></td><td>Postpartum · Prenatal · Baby &amp; infant · General wellness</td><td>10 techniques including Swedish, Ayurvedic, Thai, traditional postpartum, belly binding, hammam, herbal compress, steam bath</td><td>30 · 45 · 60 · 90 · 120 min</td><td>In-home · At venue</td><td>Clearance triggers per technique and focus</td></tr>
+      <tr><td><b>Caregiving</b></td><td>Postpartum mother · Newborn · Mother &amp; baby · Twins · Training</td><td>Day care · Night care · Traditional postpartum · Live-in · Nanny training; clinical: maternity nurse, NICU nurse, post-caesarean nursing, midwifery visit</td><td>4 · 6 · 8 · 10 · 12 h; live-in 24 h</td><td>Client's home · Facility · Online</td><td>Clinical vs non-clinical levels · live-out / live-in · day presets 1 / 6 / 12 / 18 / 24 / 28</td></tr>
+      <tr><td><b>Postpartum Meals</b></td><td>Mother's recovery · Family · Both · Antenatal · Therapeutic</td><td>Full-day plan · Lunch &amp; dinner · Single meal · Confinement soups · Snacks · À la carte</td><td>1–5 meals/day</td><td>Delivered · Collected</td><td>Per-person or whole-household basis · menu cycles · 12 cuisines · presets 7 / 14 / 21 / 30 / 40</td></tr>
+      <tr><td><b>Lactation Support</b></td><td>Antenatal · Postpartum · Ongoing &amp; weaning · Education</td><td>Initial consult · Follow-up · Education · Pumping &amp; storage · Return-to-work · Weaning</td><td>30 · 45 · 60 · 90 · 120 min</td><td>In-home · Clinic · Online</td><td>1:1 or group · IBCLC certification</td></tr>
+      <tr><td><b>Emotional Wellbeing</b></td><td>Antenatal · Postpartum · Ongoing · Loss · Education</td><td>Assessment · Follow-up counselling · Standalone · Wellbeing class · Couples · Return-to-work</td><td>30 · 45 · 60 · 90 min</td><td>In-home · Clinic · Secure video</td><td>Nine screening tools and who administers them · escalation protocol · QCHP licence</td></tr>
+      <tr><td><b>Movement &amp; Exercise</b></td><td>Prenatal · Early postnatal · Ongoing · Mum &amp; baby · Programme</td><td>Assessment · Pilates mat · Reformer · Yoga · Low-impact strength · Mobility · Mum &amp; baby · Walking</td><td>30 · 45 · 60 · 75 · 90 min</td><td>In-home · Studio · Live online · Outdoor</td><td>Equipment and who supplies it · first aid and CPR</td></tr>
+      <tr><td><b>Relaxation &amp; Breathwork</b></td><td>Antenatal · Postpartum · Ongoing · Programme</td><td>Assessment · Guided breathwork · Body scan · Visualisation · Sleep-focused · Restorative rest</td><td>20 · 30 · 45 · 60 · 90 min</td><td>In-home · Venue · Virtual</td><td>Group basis · contraindications</td></tr>
+      <tr><td><b>Household Assistance</b></td><td>Postpartum · General · Training</td><td>Cleaning · Cooking · Cooking support · Nanny for siblings · Housekeeping training · Food-safety training</td><td>4 · 6 · 8 · 10 · 12 h; live-in 24 h</td><td>Client supplies · Vendor supplies</td><td>Cook and cook-support mutually exclusive · residence types · food-handling certificates</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>"Mode" is not one thing</b> It means delivery place for six families, delivery or collection for meals, and who supplies consumables for household. The catalogue needs two attributes — delivery mode and supply mode — not one. <span class="tag">CR-04</span></div>
+</section>
+<section id="verify">
+  <span class="snum">Section 4</span>
+  <h2>Verification, evaluation and the decision</h2>
+  <p class="lead">Gates first, score second. A filing that fails a gate is not scored at all — there is no point evaluating the pricing of a vendor who cannot be contracted.</p>
+  <div class="board"><svg viewBox="0 0 1282 1032" width="100%" role="img" aria-label="Vendor onboarding — stage 2, verification, evaluation and decision" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="964" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Vendor</text>
+<rect x="272" y="54" width="238" height="964" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">HAWWA Vendor Management</text>
+<rect x="518" y="54" width="238" height="964" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Services Management</text>
+<text x="637.0" y="41" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">(system)</text>
+<rect x="764" y="54" width="238" height="964" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Operations &amp; Training</text>
+<rect x="1010" y="54" width="238" height="964" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance &amp; Configuration</text>
+<path d="M641.0 148.0 V174.0 H395.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 264.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 394.0 V413.0 H149.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="259.0" y="396.0" width="26.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="272.0" y="408.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">No</text>
+<path d="M45.0 464.0 H12 V232.0 H291.0" fill="none" stroke="#C4657E" stroke-width="1.6"  marker-end="url(#ahr)"/>
+<rect x="-19.0" y="337.0" width="62.0" height="17" rx="8" fill="#fff" stroke="#C4657E" stroke-width="1"/>
+<text x="12" y="349.0" text-anchor="middle" font-size="10" font-weight="800" fill="#C4657E">resubmit</text>
+<path d="M395.0 394.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="379.0" y="454.0" width="32.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="395.0" y="466.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Yes</text>
+<path d="M1133.0 496.0 V522.0 H395.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="733.0" y="505.0" width="62.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="764.0" y="517.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">criteria</text>
+<path d="M395.0 612.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 742.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="379.0" y="744.0" width="32.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="395.0" y="756.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">75+</text>
+<path d="M395.0 742.0 V761.0 H887.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="619.0" y="744.0" width="44.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="641.0" y="756.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">60-74</text>
+<path d="M395.0 742.0 V819.0 H149.0 V896.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="256.0" y="802.0" width="32.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="272.0" y="814.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">&lt;60</text>
+<path d="M991.0 812.0 H1242 V580.0 H499.0" fill="none" stroke="#C4657E" stroke-width="1.6"  marker-end="url(#ahr)"/>
+<rect x="1211.0" y="685.0" width="62.0" height="17" rx="8" fill="#fff" stroke="#C4657E" stroke-width="1"/>
+<text x="1242" y="697.0" text-anchor="middle" font-size="10" font-weight="800" fill="#C4657E">re-score</text>
+<rect x="537.0" y="84.0" width="208" height="64" rx="32.0" fill="#4E86C4" opacity=".14" stroke="#4E86C4" stroke-width="1.6"/>
+<text x="641.0" y="104.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Filing in the Registrations</text>
+<text x="641.0" y="118.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">queue</text>
+<rect x="291.0" y="191.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="191.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="395.0" y="209.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Verify hard gates: trade</text>
+<text x="395.0" y="223.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">licence, public liability,</text>
+<text x="395.0" y="237.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">police clearance, NDA</text>
+<text x="395.0" y="264.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">VG-001..004</text>
+<path d="M395.0 302.0 L499.0 348.0 L395.0 394.0 L291.0 348.0 Z" fill="#fff" stroke="#565DE6" stroke-width="1.8"/>
+<text x="395.0" y="351.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Gates met?</text>
+<rect x="45.0" y="430.0" width="208" height="68" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="430.0" width="4" height="68" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="448.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Supplies the missing or</text>
+<text x="149.0" y="462.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">expired document</text>
+<text x="149.0" y="489.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-VF-11</text>
+<rect x="291.0" y="539.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="539.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="395.0" y="557.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Score the filing on seven</text>
+<text x="395.0" y="571.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">weighted dimensions, per</text>
+<text x="395.0" y="585.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">category</text>
+<text x="395.0" y="612.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">BR-SM-13</text>
+<rect x="1029.0" y="430.0" width="208" height="68" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="1029.0" y="430.0" width="4" height="68" rx="2" fill="#B85E77"/>
+<text x="1133.0" y="448.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Configuration supplies the</text>
+<text x="1133.0" y="462.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">criteria and the bands</text>
+<text x="1133.0" y="489.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">EVALCRIT</text>
+<path d="M395.0 650.0 L499.0 696.0 L395.0 742.0 L291.0 696.0 Z" fill="#fff" stroke="#565DE6" stroke-width="1.8"/>
+<text x="395.0" y="699.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Which band?</text>
+<rect x="291.0" y="771.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="771.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="395.0" y="789.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Approved · proceed to</text>
+<text x="395.0" y="803.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">commercial terms (score 75</text>
+<text x="395.0" y="817.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">or above)</text>
+<text x="395.0" y="844.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">VBANDS</text>
+<rect x="783.0" y="771.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="771.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="789.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Conditional · improvement</text>
+<text x="887.0" y="803.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">plan agreed, then re-scored</text>
+<text x="887.0" y="817.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">(60 to 74)</text>
+<text x="887.0" y="844.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">VBANDS</text>
+<rect x="45.0" y="887.0" width="208" height="82" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="887.0" width="4" height="82" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="905.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Sent back with written</text>
+<text x="149.0" y="919.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">reasons (below 60); may</text>
+<text x="149.0" y="933.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">refile</text>
+<text x="149.0" y="960.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-SM-03</text>
+</svg></div>
+  <div class="cap"><b>B.</b> Two decisions, three outcomes. The conditional path is a loop back to scoring, not an outcome of its own.</div>
+  <table>
+    <thead><tr><th>Decision</th><th>Test</th><th>Outcomes</th><th>Owner</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td><b>Gates met?</b></td><td>Trade licence valid · public liability insurance current · police clearance for every named staff member · signed NDA and non-circumvention</td><td><b>Yes</b> → score the filing<br><b>No</b> → returned for the missing item; the filing waits, it is not rejected</td><td>Vendor Management</td><td><span class="tag">VG-001..004</span></td></tr>
+      <tr><td><b>Which band?</b></td><td>Weighted score: company 15 · scope 20 · pricing 15 · quality assurance 20 · contract 10 · training 10 · documents 10</td><td><b>75+</b> approve · <b>60–74</b> conditional with an improvement plan, then re-scored · <b>below 60</b> sent back with written reasons; may refile</td><td>Vendor Management</td><td><span class="tag">VBANDS</span> <span class="tag">BR-SM-13</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout alert"><b>CF-20 · two vendor scores exist</b> Services Management scores seven registration dimensions; Configuration holds its own criteria and bands. Recommendation: one onboarding score using Configuration's criteria and bands, and a separate rolling quality rating driven only by delivery reviews. Until confirmed, a vendor can be approved on one score and flagged on the other.</div>
+</section>
+
+<section id="golive">
+  <span class="snum">Section 5</span>
+  <h2>Contracting, publication and go-live</h2>
+  <p class="lead">Approval is not go-live. Between them sit the commercial terms, offer-by-offer publication, and training — an approved vendor with untrained staff cannot receive an allocation.</p>
+  <div class="board"><svg viewBox="0 0 1282 1380" width="100%" role="img" aria-label="Vendor onboarding — stage 3, contracting, publication and go-live" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="1312" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Vendor</text>
+<rect x="272" y="54" width="238" height="1312" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">HAWWA Vendor Management</text>
+<rect x="518" y="54" width="238" height="1312" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Services Management</text>
+<text x="637.0" y="41" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">(system)</text>
+<rect x="764" y="54" width="238" height="1312" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Operations &amp; Training</text>
+<rect x="1010" y="54" width="238" height="1312" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance &amp; Configuration</text>
+<path d="M395.0 148.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 264.0 V290.0 H149.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 380.0 V406.0 H641.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 264.0 V290.0 H1133.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<path d="M641.0 496.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 612.0 V638.0 H887.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 728.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 844.0 V870.0 H641.0 V896.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 960.0 V1012.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 960.0 V986.0 H887.0 V1012.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<path d="M641.0 1076.0 V1128.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="616.0" y="1085.0" width="50.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="641.0" y="1097.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">lapsed</text>
+<path d="M641.0 1192.0 V1218.0 H149.0 V1244.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M45.0 1276.0 H12 V928.0 H537.0" fill="none" stroke="#C4657E" stroke-width="1.6"  marker-end="url(#ahr)"/>
+<rect x="-22.0" y="1091.0" width="68.0" height="17" rx="8" fill="#fff" stroke="#C4657E" stroke-width="1"/>
+<text x="12" y="1103.0" text-anchor="middle" font-size="10" font-weight="800" fill="#C4657E">reinstate</text>
+<rect x="291.0" y="84.0" width="208" height="64" rx="32.0" fill="#565DE6" opacity=".14" stroke="#565DE6" stroke-width="1.6"/>
+<text x="395.0" y="104.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Approved filing</text>
+<rect x="291.0" y="191.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="191.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="395.0" y="209.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Commercial terms set on the</text>
+<text x="395.0" y="223.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">vendor record: commission,</text>
+<text x="395.0" y="237.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">intro rate, payout term</text>
+<text x="395.0" y="264.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">CF-06 · CR-12</text>
+<rect x="45.0" y="314.0" width="208" height="68" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="314.0" width="4" height="68" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="332.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Signs the agreement and the</text>
+<text x="149.0" y="346.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">commercial annex</text>
+<text x="149.0" y="373.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-VF-13</text>
+<rect x="1029.0" y="300.0" width="208" height="96" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="1029.0" y="300.0" width="4" height="96" rx="2" fill="#B85E77"/>
+<text x="1133.0" y="318.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Finance registers payout</text>
+<text x="1133.0" y="332.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">term, commission and</text>
+<text x="1133.0" y="346.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">PayLater flag; payable</text>
+<text x="1133.0" y="360.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">account opened</text>
+<text x="1133.0" y="387.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">R7 · COA 2000</text>
+<rect x="537.0" y="430.0" width="208" height="68" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="537.0" y="430.0" width="4" height="68" rx="2" fill="#4E86C4"/>
+<text x="641.0" y="448.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Offers approved one at a</text>
+<text x="641.0" y="462.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">time; each becomes Live</text>
+<text x="641.0" y="489.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">BR-SM-03</text>
+<rect x="537.0" y="532.0" width="208" height="96" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="537.0" y="532.0" width="4" height="96" rx="2" fill="#4E86C4"/>
+<text x="641.0" y="550.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Sub-service goes Live on</text>
+<text x="641.0" y="564.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">its first approved offer;</text>
+<text x="641.0" y="578.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">visible in the care plan</text>
+<text x="641.0" y="592.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">filters</text>
+<text x="641.0" y="619.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">BR-SM-02</text>
+<rect x="783.0" y="662.0" width="208" height="68" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="662.0" width="4" height="68" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="680.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Staff onboarding and HAWWA</text>
+<text x="887.0" y="694.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">training completed</text>
+<text x="887.0" y="721.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">BR-VF-12</text>
+<rect x="783.0" y="771.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="771.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="789.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Staff marked deployed;</text>
+<text x="887.0" y="803.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">capacity computed from</text>
+<text x="887.0" y="817.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">named people</text>
+<text x="887.0" y="844.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">BR-SM-07</text>
+<rect x="537.0" y="896.0" width="208" height="64" rx="32.0" fill="#4E86C4" opacity=".14" stroke="#4E86C4" stroke-width="1.6"/>
+<text x="641.0" y="916.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Vendor live · eligible for</text>
+<text x="641.0" y="930.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">allocation</text>
+<rect x="783.0" y="1010.0" width="208" height="68" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="1010.0" width="4" height="68" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="1028.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Delivery ratings feed the</text>
+<text x="887.0" y="1042.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">rolling vendor rating</text>
+<text x="887.0" y="1069.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">BR-SM-08</text>
+<rect x="537.0" y="1010.0" width="208" height="68" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="537.0" y="1010.0" width="4" height="68" rx="2" fill="#4E86C4"/>
+<text x="641.0" y="1028.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Document expiry watch: 90 /</text>
+<text x="641.0" y="1042.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">60 / 30 day alerts</text>
+<text x="641.0" y="1069.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">doc:expiring</text>
+<rect x="537.0" y="1126.0" width="208" height="68" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="537.0" y="1126.0" width="4" height="68" rx="2" fill="#4E86C4"/>
+<text x="641.0" y="1144.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Lapse suspends allocation</text>
+<text x="641.0" y="1158.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">until renewed</text>
+<text x="641.0" y="1185.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">BR-COMPLY-01</text>
+<rect x="45.0" y="1242.0" width="208" height="68" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="1242.0" width="4" height="68" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="1260.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Renews the document;</text>
+<text x="149.0" y="1274.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">suspension lifted</text>
+<text x="149.0" y="1301.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-SM-09</text>
+</svg></div>
+  <div class="cap"><b>C.</b> The compliance loop at the foot never closes: a lapsed document suspends a live vendor exactly as it blocks a new one.</div>
+  <h4>Publication is per offer, not per vendor</h4>
+  <p>Each priced permutation is approved individually. A sub-service becomes visible in the care plan on its <b>first</b> approved offer, so a vendor can be live for 60 minutes and pending for 90. This is deliberate — it lets a sound offer reach mothers while a questionable price is discussed — but it means "approved" and "live" are different states, and your register needs both.</p>
+  <table>
+    <thead><tr><th>What goes live</th><th>Where it appears</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>Approved offer</td><td>Care plan filters, client portal "Explore", the vendor's own catalogue view</td><td><span class="tag">BR-SM-03</span></td></tr>
+      <tr><td>Sub-service</td><td>Selectable once its first offer is Live</td><td><span class="tag">BR-SM-02</span></td></tr>
+      <tr><td>Commission, payout term, PayLater flag</td><td>Finance vendor record; every settlement reads it, never the platform default</td><td><span class="tag">CF-06</span> <span class="tag">CR-12</span></td></tr>
+      <tr><td>Deployed staff</td><td>The calendar assignment pool; capacity computed from named people, never a headcount</td><td><span class="tag">BR-SM-07</span></td></tr>
+    </tbody>
+  </table>
+  <h4>Who does what, and by when</h4>
+  <table>
+    <thead><tr><th>Step</th><th>Does the work</th><th>Decides</th><th>Target time</th></tr></thead>
+    <tbody>
+      <tr><td>Send the form, assign the ID</td><td>Vendor Management</td><td>Vendor Management</td><td>same day</td></tr>
+      <tr><td>Complete and submit the filing</td><td>Vendor</td><td>Vendor</td><td><span class="pill g">to confirm</span> 10 working days</td></tr>
+      <tr><td>Verify gates and documents</td><td>Vendor Management</td><td>Vendor Management</td><td><span class="pill g">to confirm</span> 3 working days</td></tr>
+      <tr><td>Score the filing</td><td>Vendor Management</td><td>Vendor Management; founder for conditional or reject</td><td><span class="pill g">to confirm</span> 5 working days</td></tr>
+      <tr><td>Agree commission and payout term</td><td>Vendor Management</td><td><b>Founder</b> for any variation</td><td>—</td></tr>
+      <tr><td>Approve offers</td><td>Services Management</td><td>Vendor Management</td><td>2 working days per batch</td></tr>
+      <tr><td>Training and deployment</td><td>Operations</td><td>Operations</td><td>within 10 days of notice <span class="tag">BR-VF-12</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>No onboarding service level exists</b> These target times are proposals to react to. Once agreed they belong in Configuration, so the Operations queue can age an item and escalate it.</div>
+</section>
+
+<section id="manual">
+  <span class="snum">Section 6</span>
+  <h2>Running it on files until the platform exists</h2>
+  <p class="lead">The registration forms already export and re-import a complete filing, so the whole of sections 3 to 5 can run without a backend. Only the queue and the register are substituted.</p>
+  <div class="board"><svg viewBox="0 0 1282 1496" width="100%" role="img" aria-label="Vendor onboarding as it runs today, on files" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="1428" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Vendor</text>
+<rect x="272" y="54" width="238" height="1428" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">HAWWA reviewer</text>
+<rect x="518" y="54" width="238" height="1428" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Shared drive (files)</text>
+<rect x="764" y="54" width="238" height="1428" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Vendor register (sheet)</text>
+<rect x="1010" y="54" width="238" height="1428" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Founder / Finance</text>
+<path d="M395.0 148.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 264.0 V290.0 H149.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 380.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M149.0 496.0 V522.0 H641.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 612.0 V580.0 H887.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 612.0 V638.0 H395.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 728.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 844.0 V896.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 974.0 V993.0 H149.0 V1012.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="259.0" y="976.0" width="26.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="272.0" y="988.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">No</text>
+<path d="M45.0 1044.0 H12 V696.0 H291.0" fill="none" stroke="#C4657E" stroke-width="1.6"  marker-end="url(#ahr)"/>
+<rect x="-22.0" y="859.0" width="68.0" height="17" rx="8" fill="#fff" stroke="#C4657E" stroke-width="1"/>
+<text x="12" y="871.0" text-anchor="middle" font-size="10" font-weight="800" fill="#C4657E">re-review</text>
+<path d="M395.0 974.0 V1051.0 H1133.0 V1128.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="748.0" y="1034.0" width="32.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="764.0" y="1046.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Yes</text>
+<path d="M1133.0 1192.0 V1218.0 H887.0 V1244.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 1308.0 V1360.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 1308.0 V1334.0 H641.0 V1360.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="291.0" y="84.0" width="208" height="64" rx="32.0" fill="#565DE6" opacity=".14" stroke="#565DE6" stroke-width="1.6"/>
+<text x="395.0" y="104.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Vendor qualified; VN-ID</text>
+<text x="395.0" y="118.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">assigned in the register</text>
+<rect x="291.0" y="191.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="191.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="395.0" y="209.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Sends the form file for</text>
+<text x="395.0" y="223.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">that family, with the ID to</text>
+<text x="395.0" y="237.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">use</text>
+<text x="395.0" y="264.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">email</text>
+<rect x="45.0" y="307.0" width="208" height="82" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="307.0" width="4" height="82" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="325.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Fills the form; exports the</text>
+<text x="149.0" y="339.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">JSON at the end of each</text>
+<text x="149.0" y="353.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">sitting</text>
+<text x="149.0" y="380.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">Save button</text>
+<rect x="45.0" y="430.0" width="208" height="68" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="430.0" width="4" height="68" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="448.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Signs, stamps and returns</text>
+<text x="149.0" y="462.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">the JSON plus the documents</text>
+<text x="149.0" y="489.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-VF-18</text>
+<rect x="537.0" y="539.0" width="208" height="82" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="537.0" y="539.0" width="4" height="82" rx="2" fill="#4E86C4"/>
+<text x="641.0" y="557.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Filed as /vendors/VN-07/</text>
+<text x="641.0" y="571.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">with the JSON and the</text>
+<text x="641.0" y="585.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">documents</text>
+<text x="641.0" y="612.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">one folder per vendor</text>
+<rect x="783.0" y="539.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="539.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="557.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Row added: ID, family, date</text>
+<text x="887.0" y="571.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">received, status =</text>
+<text x="887.0" y="585.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">submitted</text>
+<text x="887.0" y="612.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">register</text>
+<rect x="291.0" y="655.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="655.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="395.0" y="673.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Opens the JSON in the form</text>
+<text x="395.0" y="687.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">to review it; checks gates</text>
+<text x="395.0" y="701.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">and expiry dates</text>
+<text x="395.0" y="728.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">import</text>
+<rect x="291.0" y="778.0" width="208" height="68" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="778.0" width="4" height="68" rx="2" fill="#565DE6"/>
+<text x="395.0" y="796.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Scores the seven dimensions</text>
+<text x="395.0" y="810.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">on the evaluation sheet</text>
+<text x="395.0" y="837.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">BR-SM-13</text>
+<path d="M395.0 882.0 L499.0 928.0 L395.0 974.0 L291.0 928.0 Z" fill="#fff" stroke="#565DE6" stroke-width="1.8"/>
+<text x="395.0" y="931.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Decision recorded?</text>
+<rect x="45.0" y="1010.0" width="208" height="68" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="45.0" y="1010.0" width="4" height="68" rx="2" fill="#B98A3E"/>
+<text x="149.0" y="1028.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Corrects and returns a new</text>
+<text x="149.0" y="1042.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">JSON version</text>
+<text x="149.0" y="1069.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">v2, v3 ...</text>
+<rect x="1029.0" y="1119.0" width="208" height="82" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="1029.0" y="1119.0" width="4" height="82" rx="2" fill="#B85E77"/>
+<text x="1133.0" y="1137.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Commission, payout term and</text>
+<text x="1133.0" y="1151.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">any variation agreed and</text>
+<text x="1133.0" y="1165.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">signed</text>
+<text x="1133.0" y="1192.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">CF-06 · CR-12</text>
+<rect x="783.0" y="1235.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="1235.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="1253.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Register updated: approved,</text>
+<text x="887.0" y="1267.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">terms, live date, document</text>
+<text x="887.0" y="1281.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">expiry dates</text>
+<text x="887.0" y="1308.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">register</text>
+<rect x="783.0" y="1351.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="783.0" y="1351.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="887.0" y="1369.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Monthly check of the expiry</text>
+<text x="887.0" y="1383.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">column; vendor chased</text>
+<text x="887.0" y="1397.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">before lapse</text>
+<text x="887.0" y="1424.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">BR-COMPLY-01</text>
+<rect x="537.0" y="1351.0" width="208" height="82" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="537.0" y="1351.0" width="4" height="82" rx="2" fill="#4E86C4"/>
+<text x="641.0" y="1369.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Approved JSONs kept as the</text>
+<text x="641.0" y="1383.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">migration set for the</text>
+<text x="641.0" y="1397.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">platform</text>
+<text x="641.0" y="1424.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">import later</text>
+</svg></div>
+  <div class="cap"><b>D.</b> Every box maps to one in diagrams A to C. The work does not change — only where the record lives.</div>
+  <h4>The four things that make these files migratable later</h4>
+  <ol>
+    <li><b>An ID before anything else.</b> Assign <code>VN-01</code>, <code>VN-02</code> in the register and give it to the vendor with the form, so every file carries it from the start.</li>
+    <li><b>One folder per vendor</b> — <code>/vendors/VN-07/</code> with the JSON, the signed PDF and the documents. Name files <code>VN-07_massage_2026-09-02.json</code>; a resubmission is a new dated file, never an overwrite.</li>
+    <li><b>The register is the queue.</b> ID, family, date received, gate check, score, decision, decided by, terms agreed, live date, document expiry dates. It becomes the Registrations screen and the Compliance screen.</li>
+    <li><b>Approved JSONs are the migration set</b> — imported when the catalogue is built, rather than retyped.</li>
+  </ol>
+  <div class="callout good"><b>What this buys you</b> Ten real filings will settle CF-01 better than any meeting: you will see whether vendors think in permutations or packages, whether payment variations are common, and whether the seven evaluation dimensions genuinely separate a strong vendor from a weak one.</div>
+</section>
+
+<section id="assign">
+  <span class="snum">Section 7</span>
+  <h2>Assigning a person to a plan line</h2>
+  <p class="lead">Assignment happens when the plan is confirmed, not when the first session arrives — a held date with nobody attached is not a booking.</p>
+  <div class="board"><svg viewBox="0 0 1282 1264" width="100%" role="img" aria-label="Staff assignment" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="1196" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Mother</text>
+<rect x="272" y="54" width="238" height="1196" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">HAWWA Operations</text>
+<rect x="518" y="54" width="238" height="1196" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Calendar &amp; Services</text>
+<text x="637.0" y="41" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">(system)</text>
+<rect x="764" y="54" width="238" height="1196" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Vendor portal</text>
+<rect x="1010" y="54" width="238" height="1196" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance</text>
+<path d="M641.0 148.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 278.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="625.0" y="280.0" width="32.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="641.0" y="292.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Yes</text>
+<path d="M641.0 278.0 V355.0 H887.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="751.0" y="338.0" width="26.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="764.0" y="350.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">No</text>
+<path d="M887.0 496.0 V580.0 H641.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 380.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 612.0 V638.0 H641.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<path d="M641.0 728.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 858.0 V877.0 H395.0 V896.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="505.0" y="860.0" width="26.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="518.0" y="872.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">No</text>
+<path d="M291.0 928.0 H12 V696.0 H537.0" fill="none" stroke="#C4657E" stroke-width="1.6"  marker-end="url(#ahr)"/>
+<rect x="-13.0" y="801.0" width="50.0" height="17" rx="8" fill="#fff" stroke="#C4657E" stroke-width="1"/>
+<text x="12" y="813.0" text-anchor="middle" font-size="10" font-weight="800" fill="#C4657E">re-run</text>
+<path d="M641.0 858.0 V1012.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="625.0" y="918.0" width="32.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="641.0" y="930.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Yes</text>
+<path d="M641.0 1076.0 V1102.0 H887.0 V1128.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 1076.0 V1102.0 H149.0 V1128.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="537.0" y="82.0" width="208" height="68" rx="34.0" fill="#4E86C4" opacity=".14" stroke="#4E86C4" stroke-width="1.6"/>
+<text x="641.0" y="102.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Plan line confirmed:</text>
+<text x="641.0" y="116.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">service, vendor, days,</text>
+<text x="641.0" y="130.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">cadence, staff choice</text>
+<path d="M641.0 186.0 L745.0 232.0 L641.0 278.0 L537.0 232.0 Z" fill="#fff" stroke="#4E86C4" stroke-width="1.8"/>
+<text x="641.0" y="235.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Did she name a person?</text>
+<rect x="537.0" y="314.0" width="208" height="68" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="537.0" y="314.0" width="4" height="68" rx="2" fill="#4E86C4"/>
+<text x="641.0" y="332.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">That person is locked for</text>
+<text x="641.0" y="346.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">the whole line window</text>
+<text x="641.0" y="373.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">BR-MC-03</text>
+<rect x="783.0" y="430.0" width="208" height="68" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="783.0" y="430.0" width="4" height="68" rx="2" fill="#B98A3E"/>
+<text x="887.0" y="448.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Vendor proposes a person</text>
+<text x="887.0" y="462.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">from its deployed staff</text>
+<text x="887.0" y="489.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-VF-10</text>
+<rect x="291.0" y="539.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="539.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="395.0" y="557.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">HAWWA allocates from the</text>
+<text x="395.0" y="571.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">eligible bench if the</text>
+<text x="395.0" y="585.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">vendor does not</text>
+<text x="395.0" y="612.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">bestMatches()</text>
+<rect x="537.0" y="655.0" width="208" height="82" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="537.0" y="655.0" width="4" height="82" rx="2" fill="#4E86C4"/>
+<text x="641.0" y="673.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Eligibility filter: same</text>
+<text x="641.0" y="687.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">vendor, category, service</text>
+<text x="641.0" y="701.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">map, deployed, free</text>
+<text x="641.0" y="728.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">BR-SM-07</text>
+<path d="M641.0 766.0 L745.0 812.0 L641.0 858.0 L537.0 812.0 Z" fill="#fff" stroke="#4E86C4" stroke-width="1.8"/>
+<text x="641.0" y="808.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Capacity and</text>
+<text x="641.0" y="822.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">availability clear?</text>
+<rect x="291.0" y="887.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="887.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="395.0" y="905.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Conflict raised as an</text>
+<text x="395.0" y="919.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">action item; bench checked</text>
+<text x="395.0" y="933.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">before anyone is moved</text>
+<text x="395.0" y="960.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">R6</text>
+<rect x="537.0" y="1003.0" width="208" height="82" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="537.0" y="1003.0" width="4" height="82" rx="2" fill="#4E86C4"/>
+<text x="641.0" y="1021.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Sessions written: held,</text>
+<text x="641.0" y="1035.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">then scheduled on</text>
+<text x="641.0" y="1049.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">activation</text>
+<text x="641.0" y="1076.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">SCH-001/002</text>
+<rect x="783.0" y="1119.0" width="208" height="82" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="783.0" y="1119.0" width="4" height="82" rx="2" fill="#B98A3E"/>
+<text x="887.0" y="1137.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Vendor sees its own</text>
+<text x="887.0" y="1151.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">schedule and who is</text>
+<text x="887.0" y="1165.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">assigned</text>
+<text x="887.0" y="1192.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">scope vendor:id</text>
+<rect x="45.0" y="1126.0" width="208" height="68" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="45.0" y="1126.0" width="4" height="68" rx="2" fill="#B85E77"/>
+<text x="149.0" y="1144.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">She sees who is coming, and</text>
+<text x="149.0" y="1158.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">when</text>
+<text x="149.0" y="1185.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">scope client:id</text>
+</svg></div>
+  <div class="cap"><b>E1.</b> Two entry paths — she named someone, or she left it to the vendor — converging on one eligibility filter.</div>
+  <h3>The eligibility rules, in the order they apply</h3>
+  <table class="rules">
+    <thead><tr><th>#</th><th>Rule</th><th>Why it exists</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>Same vendor.</b> A staff member belongs to one vendor and may only take that vendor's lines.</td><td>Commission, insurance and liability sit on the vendor, not the individual.</td><td><span class="tag">BR-MC-03</span></td></tr>
+      <tr><td>2</td><td><b>Service map, not just family.</b> A therapist cleared for Swedish massage is not automatically cleared for belly binding.</td><td>Declared by the vendor at registration.</td><td><span class="tag">BR-VF-10</span></td></tr>
+      <tr><td>3</td><td><b>Deployed.</b> Training complete. An onboarded but untrained person is not in the pool.</td><td>The vendor accepted this as a readiness clause.</td><td><span class="tag">DEPLOY</span></td></tr>
+      <tr><td>4</td><td><b>Free for the whole window</b>, not merely for the first session, because a lock spans first session to last.</td><td>Stops a two-month caregiving line collapsing in week three.</td><td><span class="tag">BR-MC-03</span></td></tr>
+      <tr><td>5</td><td><b>Availability precedence:</b> rest day → HAWWA booking → external booking or leave → pre-birth hold → available. First match wins.</td><td>A vendor's outside work is real; it just ranks below an existing HAWWA commitment.</td><td><span class="tag">AVAILPREC</span></td></tr>
+      <tr><td>6</td><td><b>Capacity caps per person per day:</b> caregiving 1, household 1–2 by hours, cleaning or cooking 2, massage 3, lactation 3, mindfulness 3, kitchen 40 meal plans; six working days, kitchen seven.</td><td>Capacity comes from named people, never a headcount.</td><td><span class="tag">CAPRULES</span></td></tr>
+      <tr><td>7</td><td><b>Preference ranking:</b> language first, then her stated preferences (gender, nationality, cuisine), then rating, then fewest carers already on this mother.</td><td>Continuity matters more to a postpartum mother than optimal utilisation.</td><td><span class="tag">bestMatches()</span></td></tr>
+      <tr><td>8</td><td><b>Spacing:</b> pack sessions 3–5 days apart; a resident carer has a weekly rest day with a named relief.</td><td>Clinical sense and labour practice both.</td><td><span class="tag">SCH-009/010</span></td></tr>
+    </tbody>
+  </table>
+  <h3>Named person versus vendor-allocated</h3>
+  <table>
+    <thead><tr><th></th><th>She named a person</th><th>She left it to the vendor</th></tr></thead>
+    <tbody>
+      <tr><td><b>At confirmation</b></td><td>That person is locked for the line window immediately</td><td>The line is held; a person is attached before the first session</td></tr>
+      <tr><td><b>Who proposes</b></td><td>Nobody — the choice is made</td><td>The vendor, from its deployed staff; HAWWA allocates if the vendor does not respond</td></tr>
+      <tr><td><b>To change the person</b></td><td>Ask her first, always</td><td>Vendor proposes, Operations approves, she is told</td></tr>
+      <tr><td><b>If nobody is free</b></td><td>Conflict raised; a different window or a different vendor — she decides</td><td>Cover from the bench, or the session moves</td></tr>
+      <tr><td><b>Price effect</b></td><td>None today</td><td>None</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="deliver">
+  <span class="snum">Section 8</span>
+  <h2>Delivery, verification and where the payout appears</h2>
+  <p class="lead">The payout accrues per verified unit, becomes payable on completion, and settles within ten business days. The portal shows all three states separately, because earned and paid are weeks apart.</p>
+  <div class="board"><svg viewBox="0 0 1282 1380" width="100%" role="img" aria-label="Delivery, verification and payout" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="1312" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Mother</text>
+<rect x="272" y="54" width="238" height="1312" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">HAWWA Operations</text>
+<rect x="518" y="54" width="238" height="1312" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Calendar &amp; Services</text>
+<text x="637.0" y="41" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">(system)</text>
+<rect x="764" y="54" width="238" height="1312" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Vendor portal</text>
+<rect x="1010" y="54" width="238" height="1312" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance</text>
+<path d="M887.0 148.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 264.0 V290.0 H641.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 380.0 V406.0 H395.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 496.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 626.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="382.0" y="628.0" width="26.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="395.0" y="640.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">No</text>
+<path d="M291.0 696.0 H12 V464.0 H291.0" fill="none" stroke="#C4657E" stroke-width="1.6"  marker-end="url(#ahr)"/>
+<rect x="-22.0" y="569.0" width="68.0" height="17" rx="8" fill="#fff" stroke="#C4657E" stroke-width="1"/>
+<text x="12" y="581.0" text-anchor="middle" font-size="10" font-weight="800" fill="#C4657E">re-verify</text>
+<path d="M395.0 626.0 V703.0 H1133.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="748.0" y="686.0" width="32.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="764.0" y="698.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Yes</text>
+<path d="M1133.0 844.0 V896.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M1133.0 960.0 V1012.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M1133.0 1076.0 V1128.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M1133.0 1192.0 V1218.0 H887.0 V1244.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="783.0" y="84.0" width="208" height="64" rx="32.0" fill="#B98A3E" opacity=".14" stroke="#B98A3E" stroke-width="1.6"/>
+<text x="887.0" y="104.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Session day: the vendor</text>
+<text x="887.0" y="118.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">delivers</text>
+<rect x="783.0" y="198.0" width="208" height="68" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="783.0" y="198.0" width="4" height="68" rx="2" fill="#B98A3E"/>
+<text x="887.0" y="216.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Marks the session delivered</text>
+<text x="887.0" y="230.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">in the portal</text>
+<text x="887.0" y="257.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">session:delivered</text>
+<rect x="537.0" y="314.0" width="208" height="68" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="537.0" y="314.0" width="4" height="68" rx="2" fill="#4E86C4"/>
+<text x="641.0" y="332.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Status becomes Awaiting</text>
+<text x="641.0" y="346.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">HAWWA, not Verified</text>
+<text x="641.0" y="373.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">SESSST</text>
+<rect x="291.0" y="423.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="423.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="395.0" y="441.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Operations verifies, or her</text>
+<text x="395.0" y="455.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">confirmation stands in</text>
+<text x="395.0" y="469.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">where configured</text>
+<text x="395.0" y="496.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">BR-OP-03</text>
+<path d="M395.0 534.0 L499.0 580.0 L395.0 626.0 L291.0 580.0 Z" fill="#fff" stroke="#565DE6" stroke-width="1.8"/>
+<text x="395.0" y="583.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Verified?</text>
+<rect x="291.0" y="655.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="655.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="395.0" y="673.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Not verified: investigated</text>
+<text x="395.0" y="687.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">as a complaint; nothing is</text>
+<text x="395.0" y="701.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">released</text>
+<text x="395.0" y="728.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">CRM tickets</text>
+<rect x="1029.0" y="778.0" width="208" height="68" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="1029.0" y="778.0" width="4" height="68" rx="2" fill="#6E9A4A"/>
+<text x="1133.0" y="796.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Verification releases that</text>
+<text x="1133.0" y="810.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">unit of the vendor balance</text>
+<text x="1133.0" y="837.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">BR-ESCROW-01</text>
+<rect x="1029.0" y="887.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="1029.0" y="887.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="1133.0" y="905.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">The archetype decides the</text>
+<text x="1133.0" y="919.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">unit: session, resident</text>
+<text x="1133.0" y="933.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">day, whole pack, delivery</text>
+<text x="1133.0" y="960.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">ARCH</text>
+<rect x="1029.0" y="1003.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="1029.0" y="1003.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="1133.0" y="1021.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Balance accrues against the</text>
+<text x="1133.0" y="1035.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">vendor payout, net of</text>
+<text x="1133.0" y="1049.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">commission</text>
+<text x="1133.0" y="1076.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">BR-SM-01</text>
+<rect x="1029.0" y="1126.0" width="208" height="68" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="1029.0" y="1126.0" width="4" height="68" rx="2" fill="#6E9A4A"/>
+<text x="1133.0" y="1144.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Settled within 10 business</text>
+<text x="1133.0" y="1158.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">days of plan completion</text>
+<text x="1133.0" y="1185.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">FEES.settleDays</text>
+<rect x="783.0" y="1235.0" width="208" height="82" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="783.0" y="1235.0" width="4" height="82" rx="2" fill="#B98A3E"/>
+<text x="887.0" y="1253.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Portal earnings move:</text>
+<text x="887.0" y="1267.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">earned, released, paid,</text>
+<text x="887.0" y="1281.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">with a statement</text>
+<text x="887.0" y="1308.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">own payouts</text>
+</svg></div>
+  <div class="cap"><b>E2.</b> The vendor's mark and HAWWA's verification are two different events. Money hangs off the second.</div>
+  <h3>The four money states</h3>
+  <table>
+    <thead><tr><th>State</th><th>Means</th><th>Changes when</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><b>Advance paid</b></td><td>20 % of the vendor payout for the line</td><td>The client's deposit clears — subject to CF-05</td><td><span class="tag">FEES.advancePct</span></td></tr>
+      <tr><td><b>Earned, awaiting verification</b></td><td>Delivered and marked, not yet verified. Visible, not payable.</td><td>On the vendor's own mark</td><td><span class="tag">SESSST</span></td></tr>
+      <tr><td><b>Released</b></td><td>Verified units, payable, sitting in the balance</td><td>On HAWWA verification</td><td><span class="tag">BR-ESCROW-01</span></td></tr>
+      <tr><td><b>Paid</b></td><td>Transferred, with a settlement reference and a statement line</td><td>Payment run, within 10 business days of plan completion</td><td><span class="tag">FEES.settleDays</span></td></tr>
+    </tbody>
+  </table>
+  <h3>The unit of release depends on the archetype</h3>
+  <table>
+    <thead><tr><th>Archetype</th><th>Example</th><th>One verified unit is</th><th>Release pattern</th></tr></thead>
+    <tbody>
+      <tr><td><b>Session</b></td><td>Massage, lactation, counselling, movement</td><td>One attended session</td><td>Accrues session by session; settles on plan completion</td></tr>
+      <tr><td><b>Hourly</b></td><td>Day care, cleaning, cooking</td><td>One service day</td><td>Per verified day, capped at the monthly service-day count</td></tr>
+      <tr><td><b>Resident</b></td><td>Live-in care</td><td>One resident day, with a weekly welfare check</td><td>Config D1 proposes 20 % on placement, 80 % at block end — <b>open</b></td></tr>
+      <tr><td><b>Pack</b></td><td>An 8-week course</td><td>The pack completes only when every session is verified</td><td>Nothing releases mid-pack as written — see Q3</td></tr>
+      <tr><td><b>Team</b></td><td>Deep clean, two-person visits</td><td>One visit, signed off by the team lead</td><td>Per visit</td></tr>
+      <tr><td><b>Fulfilment</b></td><td>Meal delivery</td><td>Delivery confirmation replaces verification</td><td>Per delivery; commission model open at Config D2</td></tr>
+    </tbody>
+  </table>
+  <div class="callout alert"><b>Blocked by CF-05 and CF-02</b> The advance trigger and who carries the PayLater cost are both unresolved. Until they are, the "Advance paid" state cannot be implemented and the commission line may be wrong by three points on PayLater bookings.</div>
+</section>
+
+<section id="portal">
+  <span class="snum">Section 9</span>
+  <h2>The vendor portal, screen by screen</h2>
+  <p class="lead">A working tool, not a mirror of the admin system. The governing rule is data separation: the vendor sees what delivery requires and what it is owed, and nothing about the mother's commercial relationship with HAWWA.</p>
+  <table>
+    <thead><tr><th>Screen</th><th>Shows</th><th>May</th><th>May not</th></tr></thead>
+    <tbody>
+      <tr><td><b>Today</b></td><td>Today's sessions with client first name, area, address, time, service, notes; anything awaiting a response</td><td>Mark delivered · add a delivery note</td><td>See the plan value, or which other vendors are on the plan</td></tr>
+      <tr><td><b>Schedule</b></td><td>The shared calendar scoped to this vendor — day, week, month</td><td>Request a move · block time for external work or leave</td><td>Move or cancel directly; a change is a request <span class="tag">Config D12</span></td></tr>
+      <tr><td><b>My staff</b></td><td>Its own people, service map, training status, deployment, assignments</td><td>Add a person · update availability · propose a substitute</td><td>Assign anyone to a specific mother without approval</td></tr>
+      <tr><td><b>My catalogue</b></td><td>Filed offers with status — pending, live, sent back — at vendor-side rates</td><td>Request a change · file a new offer</td><td>Edit a live price directly; changes take 30 days' notice, new bookings only <span class="tag">PAY-021</span></td></tr>
+      <tr><td><b>Earnings</b></td><td>The four money states, per plan and per session; commission as a deduction; downloadable statement</td><td>Download statements · query a figure</td><td>See client price, management fee, plan total, or PayLater status <span class="tag">BR-DATA-01</span></td></tr>
+      <tr><td><b>Compliance</b></td><td>Its documents with expiry dates and 90 / 60 / 30 day warnings</td><td>Upload a renewal</td><td>Receive new allocations once a required document has lapsed <span class="tag">BR-COMPLY-01</span></td></tr>
+      <tr><td><b>Quality</b></td><td>Rolling rating, the dimensions behind it, substitution rate, complaints raised</td><td>Respond to a complaint</td><td>See feedback text where it identifies her</td></tr>
+    </tbody>
+  </table>
+  <div class="callout info"><b>The portal has no calendar of its own</b> Every view above is the shared calendar component with scope <code>vendor:{id}</code>. That is rule R5 in the development note, and it is what stops the vendor's screen and Operations' screen ever disagreeing.</div>
+</section>
+<section id="replace">
+  <span class="snum">Section 10</span>
+  <h2>Replacements and substitutions</h2>
+  <p class="lead">The most common real-world event, and the one where the platform either protects the mother's experience or quietly erodes it.</p>
+  <div class="board"><svg viewBox="0 0 1282 1148" width="100%" role="img" aria-label="Replacement and substitution" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="1080" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Mother</text>
+<rect x="272" y="54" width="238" height="1080" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">HAWWA Operations</text>
+<rect x="518" y="54" width="238" height="1080" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Calendar &amp; Services</text>
+<text x="637.0" y="41" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">(system)</text>
+<rect x="764" y="54" width="238" height="1080" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Vendor portal</text>
+<rect x="1010" y="54" width="238" height="1080" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance</text>
+<path d="M641.0 148.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 278.0 V297.0 H149.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="379.0" y="280.0" width="32.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="395.0" y="292.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Yes</text>
+<path d="M641.0 278.0 V355.0 H887.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="751.0" y="338.0" width="26.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="764.0" y="350.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">No</text>
+<path d="M149.0 380.0 V406.0 H887.0 V432.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 496.0 V522.0 H395.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 612.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 742.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="382.0" y="744.0" width="26.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="395.0" y="756.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">No</text>
+<path d="M395.0 742.0 V819.0 H641.0 V896.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="502.0" y="802.0" width="32.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="518.0" y="814.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Yes</text>
+<path d="M395.0 844.0 V870.0 H641.0 V896.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 960.0 V986.0 H887.0 V1012.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 960.0 V986.0 H149.0 V1012.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="537.0" y="82.0" width="208" height="68" rx="34.0" fill="#4E86C4" opacity=".14" stroke="#4E86C4" stroke-width="1.6"/>
+<text x="641.0" y="102.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Trigger: illness, leave,</text>
+<text x="641.0" y="116.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">decline, conflict, birth</text>
+<text x="641.0" y="130.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">drift, or she asks</text>
+<path d="M641.0 186.0 L745.0 232.0 L641.0 278.0 L537.0 232.0 Z" fill="#fff" stroke="#4E86C4" stroke-width="1.8"/>
+<text x="641.0" y="228.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Was this person named</text>
+<text x="641.0" y="242.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">by her?</text>
+<rect x="45.0" y="300.0" width="208" height="96" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="45.0" y="300.0" width="4" height="96" rx="2" fill="#B85E77"/>
+<text x="149.0" y="318.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Asked first: keep them,</text>
+<text x="149.0" y="332.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">someone else same vendor,</text>
+<text x="149.0" y="346.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">another vendor, or talk to</text>
+<text x="149.0" y="360.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">me</text>
+<text x="149.0" y="387.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">BR-CL-04</text>
+<rect x="783.0" y="423.0" width="208" height="82" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="783.0" y="423.0" width="4" height="82" rx="2" fill="#B98A3E"/>
+<text x="887.0" y="441.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Vendor proposes cover from</text>
+<text x="887.0" y="455.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">its own deployed staff,</text>
+<text x="887.0" y="469.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">before the gap</text>
+<text x="887.0" y="496.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-SUB-01</text>
+<rect x="291.0" y="539.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="539.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="395.0" y="557.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Cover checked: eligible,</text>
+<text x="395.0" y="571.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">free, and inside the cover</text>
+<text x="395.0" y="585.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">ceiling</text>
+<text x="395.0" y="612.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">SCH-005</text>
+<path d="M395.0 650.0 L499.0 696.0 L395.0 742.0 L291.0 696.0 Z" fill="#fff" stroke="#565DE6" stroke-width="1.8"/>
+<text x="395.0" y="699.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Cover found?</text>
+<rect x="291.0" y="771.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="771.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="395.0" y="789.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">No cover: the session is</text>
+<text x="395.0" y="803.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">moved, or cancelled with</text>
+<text x="395.0" y="817.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">the reason recorded</text>
+<text x="395.0" y="844.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">R6</text>
+<rect x="537.0" y="887.0" width="208" height="82" rx="12" fill="#fff" stroke="#4E86C4" stroke-width="1.5"/>
+<rect x="537.0" y="887.0" width="4" height="82" rx="2" fill="#4E86C4"/>
+<text x="641.0" y="905.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Calendar rewritten; the</text>
+<text x="641.0" y="919.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">lock moves with the</text>
+<text x="641.0" y="933.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">sessions</text>
+<text x="641.0" y="960.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#4E86C4" letter-spacing=".02em">rebuild()</text>
+<rect x="783.0" y="1010.0" width="208" height="68" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="783.0" y="1010.0" width="4" height="68" rx="2" fill="#B98A3E"/>
+<text x="887.0" y="1028.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Vendor portal shows the new</text>
+<text x="887.0" y="1042.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">assignment</text>
+<text x="887.0" y="1069.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">calendar:changed</text>
+<rect x="45.0" y="1010.0" width="208" height="68" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="45.0" y="1010.0" width="4" height="68" rx="2" fill="#B85E77"/>
+<text x="149.0" y="1028.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">She is told who is coming</text>
+<text x="149.0" y="1042.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">instead, and when</text>
+<text x="149.0" y="1069.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">calendar:changed</text>
+</svg></div>
+  <div class="cap"><b>E3.</b> The first question is never "who is free" — it is "did she choose this person".</div>
+  <table>
+    <thead><tr><th>Trigger</th><th>Notice</th><th>Path</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>Staff illness or emergency</td><td>Same day</td><td>Vendor proposes cover before the gap; Operations approves; she is told with the reason</td><td><span class="tag">BR-SUB-01</span></td></tr>
+      <tr><td>Planned leave</td><td>12 hours minimum</td><td>Availability block entered by the vendor; the bench is re-ranked before the session</td><td><span class="tag">BKG-016</span></td></tr>
+      <tr><td>Vendor declines an assignment</td><td>On assignment</td><td>Reason recorded against the vendor; another person or vendor sought</td><td><span class="tag">BR-SM-12</span></td></tr>
+      <tr><td>Staff conflict — two overlapping locks</td><td>At allocation</td><td>Bench checked first; a conflict survives only when nobody else is free, then becomes an action item</td><td><span class="tag">BR-MC-03</span></td></tr>
+      <tr><td>Birth lands away from the due date</td><td>At birth confirmation</td><td>Per line: keep the lock, move to the birth date, or reassign — Operations decides with her</td><td><span class="tag">BR-MC-04</span></td></tr>
+      <tr><td>She asks for someone else</td><td>Any time</td><td>Change request: keep them, change times, someone else at the same vendor, a different vendor, or talk to me first</td><td><span class="tag">BR-CL-04</span></td></tr>
+    </tbody>
+  </table>
+  <p><b>The cover ceiling.</b> No more than 30 % of a line's sessions may be delivered by cover rather than the assigned person. Past that, continuity has been lost and the line should be reassigned properly or discussed with her — a substitution rate is a quality signal, not a scheduling detail, and it belongs on the vendor's quality screen.</p>
+</section>
+
+<section id="cancel">
+  <span class="snum">Section 11</span>
+  <h2>Cancellations</h2>
+  <div class="board"><svg viewBox="0 0 1282 1148" width="100%" role="img" aria-label="Cancellation" xmlns="http://www.w3.org/2000/svg" font-family="Manrope, system-ui, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#A6A4C4"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C4657E"/></marker></defs>
+<rect x="26" y="54" width="238" height="1080" rx="16" fill="#FCEFF2" opacity=".55"/>
+<rect x="26" y="10" width="238" height="38" rx="12" fill="#B85E77" opacity=".92"/>
+<text x="145.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Mother</text>
+<rect x="272" y="54" width="238" height="1080" rx="16" fill="#F2F0FC" opacity=".55"/>
+<rect x="272" y="10" width="238" height="38" rx="12" fill="#565DE6" opacity=".92"/>
+<text x="391.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">HAWWA Operations</text>
+<rect x="518" y="54" width="238" height="1080" rx="16" fill="#EBF3FC" opacity=".55"/>
+<rect x="518" y="10" width="238" height="38" rx="12" fill="#4E86C4" opacity=".92"/>
+<text x="637.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Calendar &amp; Services</text>
+<text x="637.0" y="41" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">(system)</text>
+<rect x="764" y="54" width="238" height="1080" rx="16" fill="#FBF4E8" opacity=".55"/>
+<rect x="764" y="10" width="238" height="38" rx="12" fill="#B98A3E" opacity=".92"/>
+<text x="883.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Vendor portal</text>
+<rect x="1010" y="54" width="238" height="1080" rx="16" fill="#F1F7E9" opacity=".55"/>
+<rect x="1010" y="10" width="238" height="38" rx="12" fill="#6E9A4A" opacity=".92"/>
+<text x="1129.0" y="28" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" letter-spacing=".02em">Finance</text>
+<path d="M641.0 148.0 V200.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M641.0 278.0 V297.0 H149.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="379.0" y="280.0" width="32.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="395.0" y="292.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Her</text>
+<path d="M641.0 278.0 V297.0 H887.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="739.0" y="280.0" width="50.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="764.0" y="292.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">Vendor</text>
+<path d="M641.0 278.0 V297.0 H395.0 V316.0" fill="none" stroke="#A6A4C4" stroke-width="1.6" stroke-dasharray='5 4' marker-end="url(#ah)"/>
+<rect x="490.0" y="280.0" width="56.0" height="17" rx="8" fill="#fff" stroke="#A6A4C4" stroke-width="1"/>
+<text x="518.0" y="292.0" text-anchor="middle" font-size="10" font-weight="800" fill="#A6A4C4">No-show</text>
+<path d="M149.0 380.0 V464.0 H395.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M887.0 380.0 V464.0 H395.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 380.0 V548.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M395.0 612.0 V638.0 H1133.0 V664.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M1133.0 728.0 V780.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M1133.0 844.0 V896.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<path d="M1133.0 960.0 V986.0 H887.0 V1012.0" fill="none" stroke="#A6A4C4" stroke-width="1.6"  marker-end="url(#ah)"/>
+<rect x="537.0" y="84.0" width="208" height="64" rx="32.0" fill="#4E86C4" opacity=".14" stroke="#4E86C4" stroke-width="1.6"/>
+<text x="641.0" y="104.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">A session or a plan is</text>
+<text x="641.0" y="118.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">cancelled</text>
+<path d="M641.0 186.0 L745.0 232.0 L641.0 278.0 L537.0 232.0 Z" fill="#fff" stroke="#4E86C4" stroke-width="1.8"/>
+<text x="641.0" y="235.0" text-anchor="middle" font-size="11.6" font-weight="700" fill="#2A2A3C">Cancelled by whom?</text>
+<rect x="45.0" y="314.0" width="208" height="68" rx="12" fill="#fff" stroke="#B85E77" stroke-width="1.5"/>
+<rect x="45.0" y="314.0" width="4" height="68" rx="2" fill="#B85E77"/>
+<text x="149.0" y="332.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">By her: inside or outside</text>
+<text x="149.0" y="346.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">the 24 hour cut-off</text>
+<text x="149.0" y="373.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B85E77" letter-spacing=".02em">BKG-007</text>
+<rect x="783.0" y="314.0" width="208" height="68" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="783.0" y="314.0" width="4" height="68" rx="2" fill="#B98A3E"/>
+<text x="887.0" y="332.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">By the vendor: reason</text>
+<text x="887.0" y="346.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">recorded against its record</text>
+<text x="887.0" y="373.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">BR-SM-12</text>
+<rect x="291.0" y="314.0" width="208" height="68" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="314.0" width="4" height="68" rx="2" fill="#565DE6"/>
+<text x="395.0" y="332.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">No-show: 15 minute grace,</text>
+<text x="395.0" y="346.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">then recorded</text>
+<text x="395.0" y="373.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">BKG-009</text>
+<rect x="291.0" y="539.0" width="208" height="82" rx="12" fill="#fff" stroke="#565DE6" stroke-width="1.5"/>
+<rect x="291.0" y="539.0" width="4" height="82" rx="2" fill="#565DE6"/>
+<text x="395.0" y="557.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Calendar released; the</text>
+<text x="395.0" y="571.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">staff lock lifts for that</text>
+<text x="395.0" y="585.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">window</text>
+<text x="395.0" y="612.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#565DE6" letter-spacing=".02em">rebuild()</text>
+<rect x="1029.0" y="655.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="1029.0" y="655.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="1133.0" y="673.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Money follows the</text>
+<text x="1133.0" y="687.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">cancellation policy, both</text>
+<text x="1133.0" y="701.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">sides</text>
+<text x="1133.0" y="728.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">BR-SPLIT-03</text>
+<rect x="1029.0" y="778.0" width="208" height="68" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="1029.0" y="778.0" width="4" height="68" rx="2" fill="#6E9A4A"/>
+<text x="1133.0" y="796.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Vendor advance recoverable</text>
+<text x="1133.0" y="810.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">where the plan is cancelled</text>
+<text x="1133.0" y="837.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">BR-VF-14</text>
+<rect x="1029.0" y="887.0" width="208" height="82" rx="12" fill="#fff" stroke="#6E9A4A" stroke-width="1.5"/>
+<rect x="1029.0" y="887.0" width="4" height="82" rx="2" fill="#6E9A4A"/>
+<text x="1133.0" y="905.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Refund or wallet credit to</text>
+<text x="1133.0" y="919.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">her within the refund</text>
+<text x="1133.0" y="933.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">window</text>
+<text x="1133.0" y="960.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#6E9A4A" letter-spacing=".02em">PAY-013/014</text>
+<rect x="783.0" y="1003.0" width="208" height="82" rx="12" fill="#fff" stroke="#B98A3E" stroke-width="1.5"/>
+<rect x="783.0" y="1003.0" width="4" height="82" rx="2" fill="#B98A3E"/>
+<text x="887.0" y="1021.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">Portal shows the cancelled</text>
+<text x="887.0" y="1035.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">session and its effect on</text>
+<text x="887.0" y="1049.0" text-anchor="middle" font-size="11.6" font-weight="600" fill="#2A2A3C">earnings</text>
+<text x="887.0" y="1076.0" text-anchor="middle" font-size="9.4" font-weight="700" font-family="JetBrains Mono, monospace" fill="#B98A3E" letter-spacing=".02em">own payouts</text>
+</svg></div>
+  <div class="cap"><b>E4.</b> Three sources, one calendar consequence, and a money consequence that is not yet written down.</div>
+  <table>
+    <thead><tr><th>Case</th><th>Calendar</th><th>Vendor money</th><th>Her money</th></tr></thead>
+    <tbody>
+      <tr><td>She cancels a session outside 24 hours</td><td>Session released; the lock keeps the rest of the line</td><td>Nothing earned for that session</td><td>Session credited back to the plan</td></tr>
+      <tr><td>She cancels inside 24 hours</td><td>Session released</td><td><span class="pill c">undefined</span> — compensated for a held slot?</td><td><span class="pill c">undefined</span> — session forfeited?</td></tr>
+      <tr><td>She cancels the whole plan</td><td>All holds and locks released</td><td>Advance recoverable "per the cancellation policy"</td><td>Refund or wallet credit within the refund window</td></tr>
+      <tr><td>The vendor cancels a session</td><td>Cover sought; if none, the session moves</td><td>Nothing earned; reason on the record</td><td>No charge; she is told</td></tr>
+      <tr><td>The vendor withdraws from a plan</td><td>Line re-sourced at the same or better terms</td><td>Advance recoverable; quality impact</td><td>No change to her price</td></tr>
+      <tr><td>She is not there (no-show)</td><td>15 minutes grace, then recorded</td><td><span class="pill c">undefined</span> — the vendor travelled and waited</td><td><span class="pill c">undefined</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout alert"><b>CF-16 · this table cannot be completed</b> Three of six cases have no answer anywhere in the drop, while the vendor forms make the vendor promise a refund "per the cancellation policy" that does not exist. This is the highest-value hour of decision-making available: it settles late cancellation, no-shows, vendor withdrawal and plan cancellation at once, and unblocks both this domain and the Finance build.</div>
+</section>
+
+<section id="quality">
+  <span class="snum">Section 12</span>
+  <h2>Compliance and quality, for the life of the relationship</h2>
+  <table class="rules">
+    <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="id">BR-SM-08</td><td>Ratings are earned, never entered: staff rating is the mean of their reviews; vendor rating is its staff weighted by delivered volume; sub-service and category ratings roll up from deliverers.</td><td><span class="tag">recomputeRatings()</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-SM-09</td><td>Every licence and certificate has a state — current, soon, lapsed. A lapsed licence means the people under it are unlicensed until renewed.</td><td><span class="tag">docState()</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-COMPLY-01</td><td>A compliance lapse suspends allocation: existing sessions continue, no new ones are assigned, until the renewal lands.</td><td><span class="tag">ENFORCE</span></td><td><span class="pill t">Target</span></td></tr>
+      <tr><td class="id">BR-SM-12</td><td>HAWWA maintains the vendor record from its own side because the portal is not always current; every change is audited with before, after and reason. A price change creates a new version rather than overwriting.</td><td><span class="tag">audit()</span> <span class="tag">PRICEHIST</span></td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td class="id">BR-SM-13</td><td>The opening evaluation score becomes the rolling quality rating, moved by live performance.</td><td><span class="tag">rollingScore()</span></td><td><span class="pill c">CF-20</span></td></tr>
+      <tr><td class="id">BR-VF-18</td><td>Allocation volume grows with performance, availability and declared capacity, and is contingent on punctuality, hygiene and satisfaction.</td><td><span class="tag">§12</span></td><td><span class="pill t">Target — needs the KPI feed</span></td></tr>
+      <tr><td class="id">BR-CLIN-01</td><td>No clinical claim appears in HAWWA material, whatever a clinical vendor is licensed to do.</td><td><span class="tag">ENFORCE</span></td><td><span class="pill t">Target</span></td></tr>
+      <tr><td class="id">BR-DATA-01</td><td>Vendor data separation: the vendor never sees the client's commercial position, and never sees health data.</td><td><span class="tag">ENFORCE</span></td><td><span class="pill c">Q4 — wording</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>Suspension needs a human path</b> Automatic suspension on a lapsed document is correct, but a vendor mid-plan with a mother who trusts their carer is a delicate situation. Recommend: suspension blocks <i>new</i> allocation automatically, and an Operations action item decides what happens to sessions already scheduled.</div>
+</section>
+
+<section id="money">
+  <span class="snum">Section 13</span>
+  <h2>Vendor money — one reference</h2>
+  <p class="lead">Every figure that touches a vendor, in the order it is calculated, with the rule and the current disagreement noted against each.</p>
+  <table class="rules">
+    <thead><tr><th>#</th><th>Step</th><th>Value</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Line value</td><td>The vendor's own rate × sessions, less any discount the vendor itself declared on that package</td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td>2</td><td>HAWWA commission</td><td>The rate on <i>that vendor's</i> record — default 12 %, introductory 10 %, or negotiated — never the global constant</td><td><span class="pill c">CF-06</span></td></tr>
+      <tr><td>3</td><td>PayLater uplift</td><td>3 further points from the vendor where the vendor opted in and the booking was financed; HAWWA absorbs 3</td><td><span class="pill c">CF-02</span></td></tr>
+      <tr><td>4</td><td>Vendor payout</td><td>Line value − commission − PayLater uplift</td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td>5</td><td>Management fee</td><td>3 % charged to the <i>client</i> on top, as a separate transaction. Never touches the vendor's figure.</td><td><span class="pill c">CF-03</span></td></tr>
+      <tr><td>6</td><td>HAWWA promotional discount</td><td>Reduces HAWWA's margin only; the vendor is paid on the undiscounted line</td><td><span class="pill c">CF-07</span></td></tr>
+      <tr><td>7</td><td>Advance</td><td>20 % of the vendor payout, released when the client's deposit clears</td><td><span class="pill c">CF-05</span></td></tr>
+      <tr><td>8</td><td>Balance accrual</td><td>Per verified unit, by archetype (section 8)</td><td><span class="pill c">Q3 for packs</span></td></tr>
+      <tr><td>9</td><td>Settlement</td><td>Within 10 business days of plan completion, with a reference and a statement</td><td><span class="pill v">Verified</span></td></tr>
+      <tr><td>10</td><td>Vendor as affiliate</td><td>5 % of the <i>other</i> services a client it referred books</td><td><span class="pill c">CF-09</span></td></tr>
+      <tr><td>11</td><td>Cancellation adjustment</td><td>Advance recoverable; late cancellation and no-show compensation undefined</td><td><span class="pill c">CF-16</span></td></tr>
+    </tbody>
+  </table>
+  <h4>How it posts in the ledger</h4>
+  <table>
+    <thead><tr><th>Event</th><th>Posting</th></tr></thead>
+    <tbody>
+      <tr><td>Session verified — revenue recognised</td><td>Dr 1100 AR Clients · Cr 4100 Client service fees · Cr 4000 Vendor margin · Cr 2000 AP Vendors</td></tr>
+      <tr><td>Vendor advance released</td><td>Dr 2000 AP Vendors · Cr 1000 Cash</td></tr>
+      <tr><td>Vendor balance settled</td><td>Dr 2000 AP Vendors · Cr 1000 Cash</td></tr>
+      <tr><td>Vendor affiliate commission accrued</td><td>Dr 5150 Affiliate &amp; partner commission · Cr 2100 Commissions payable</td></tr>
+      <tr><td>Gateway or PayLater provider fee</td><td>Dr 5200 Gateway fees · Cr 1000 Cash</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b>Account 5150 does not exist yet</b> The chart of accounts has vendor sales commission but no affiliate or partner commission line, and Finance covers only six of the eight service categories. Both are listed as CF-19 in the development note.</div>
+</section>
+
+<section id="deps">
+  <span class="snum">Section 14</span>
+  <h2>Interdependencies</h2>
+  <p class="lead">Every step in sections 7 to 13 consumes something another module owns. This is why the vendor portal cannot be built first.</p>
+  <table>
+    <thead><tr><th>Step</th><th>Needs from</th><th>Specifically</th></tr></thead>
+    <tbody>
+      <tr><td>Register and publish</td><td>Configuration</td><td>Lookups, rates, checklists, catalogue vocabulary, evaluation criteria and bands</td></tr>
+      <tr><td></td><td>Services Management</td><td>Registrations queue, evaluation, per-offer approval, the four-level catalogue</td></tr>
+      <tr><td>Assign a person</td><td>Care plan</td><td>The line with its staff choice, days, cadence, window and eligibility rule</td></tr>
+      <tr><td></td><td>Services Management</td><td>Deployed staff with service map, and declared capacity</td></tr>
+      <tr><td></td><td>Configuration</td><td>Availability precedence, capacity caps, hold window, spacing</td></tr>
+      <tr><td>Lock and schedule</td><td>Master Calendar</td><td>The single session store — holds on confirmation, sessions on activation</td></tr>
+      <tr><td>Show it to the vendor</td><td>Master Calendar</td><td>The shared component with vendor scope, not a copy</td></tr>
+      <tr><td>Mark delivered</td><td>Configuration</td><td>The session status vocabulary, including "Awaiting HAWWA"</td></tr>
+      <tr><td>Verify</td><td>Operations portal</td><td>The verification queue, fed by the action-item stream</td></tr>
+      <tr><td>Release and settle</td><td>Finance</td><td>The vendor's structured payout term and commission rate; archetype release units; payment run</td></tr>
+      <tr><td>Replace</td><td>Client portal · CRM</td><td>Her change requests and the record of what she was asked; complaints and feedback feeding the rating</td></tr>
+      <tr><td>Cancel</td><td>Configuration</td><td>The cancellation policy — <b>does not exist</b></td></tr>
+    </tbody>
+  </table>
+  <div class="callout good"><b>Build order implied</b> Configuration (archetypes, statuses, capacity, precedence, cancellation policy) → Master Calendar as the single store with scoped views → Operations verification queue → Finance release and settlement → vendor portal screens on top of all four. Building the portal first produces a screen with nothing true behind it.</div>
+</section>
+
+<section id="decisions">
+  <span class="snum">Section 15</span>
+  <h2>Decision register — nothing here should be built until confirmed</h2>
+  <p class="lead">Eight conflicts carried from the development note, and seven new questions this domain raises. Tick a box and enter who confirmed; the state is kept in this browser so a reviewer can work through the list.</p>
+
+  <div class="cf" data-id="V-CF-01"><div class="ch"><h4>Which catalogue model is canonical?</h4><span class="id2">CF-01</span></div>
+    <div class="why">The forms build permutations (technique × focus × duration × mode); Services Management holds sub-services with bases and hour bands; Configuration uses a third identifier scheme. Section 5 is rebuilt if this goes the other way.</div>
+    <div class="rec"><b>Recommend</b> the forms are the truth; the catalogue offer stores the full permutation and derives bases from packages. Delete the second registration form embedded in Services Management.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="V-CF-02"><div class="ch"><h4>Who carries the PayLater cost?</h4><span class="id2">CF-02</span></div>
+    <div class="why">The forms promise the client pays nothing extra with 3 % from the vendor and 3 % from HAWWA; the care plan currently charges the client 3 % more; Configuration and Finance give two further answers. Every commission figure on a financed booking depends on this.</div>
+    <div class="rec"><b>Recommend</b> vendor 3 %, HAWWA 3 %, client price unchanged — and remove the client uplift in the care plan. Confirm the provider's actual fee first.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="V-CF-05"><div class="ch"><h4>When does the vendor advance release?</h4><span class="id2">CF-05</span></div>
+    <div class="why">The forms say on booking; Services Management says at activation after the deposit clears; the escrow rule read literally allows no advance at all. This is the first number a vendor will ask about.</div>
+    <div class="rec"><b>Recommend</b> advance on the client's deposit clearing; balance per verified unit; reword the escrow rule to cover the balance only.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="V-CF-06"><div class="ch"><h4>Is commission a constant or a vendor property?</h4><span class="id2">CF-06</span></div>
+    <div class="why">The forms show 12 % to every vendor; Services Management supports overrides and introductory rates; Finance holds 12–16 % per vendor; Configuration adds a 10 % introductory rate at admin discretion.</div>
+    <div class="rec"><b>Recommend</b> the rate lives on the vendor record with an expiry and an audit reason; the form shows the configured default and states that a negotiated rate is annexed to the contract.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="V-CF-08"><div class="ch"><h4>Non-circumvention: prohibited, or permitted without protection?</h4><span class="id2">CF-08</span></div>
+    <div class="why">The forms tell vendors a client may continue directly and HAWWA does not restrict it; Configuration makes a signed non-circumvention a hard onboarding gate. Vendors have read one position and would be gated on the other.</div>
+    <div class="rec"><b>Recommend</b> a legal decision first, then align the form text and the gate — for example non-circumvention for the plan period plus a defined tail.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="V-CF-09"><div class="ch"><h4>Vendor-referred clients — 5 %, 0 %, or both?</h4><span class="id2">CF-09</span></div>
+    <div class="why">Three rules coexist: the forms give the vendor 5 % on the client's other services; Finance pays 5 % to a sales-eligible vendor on its own booking; Configuration sets HAWWA commission to 0 % where the vendor brought the client.</div>
+    <div class="rec"><b>Recommend</b> one set: reduced or nil HAWWA commission on the vendor's own line, 5 % affiliate commission on other vendors' lines, and drop the third rule.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="V-CF-13"><div class="ch"><h4>One session status vocabulary</h4><span class="id2">CF-13</span></div>
+    <div class="why">The calendar has scheduled and done; Configuration adds "Awaiting HAWWA"; the missing portals used five states. The vendor's mark, the verification queue and the money trigger all read this field.</div>
+    <div class="rec"><b>Recommend</b> held · scheduled · delivered · verified · moved · cancelled · no-show, with recognition on verified.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="V-CF-16"><div class="ch"><h4>The cancellation and refund policy</h4><span class="id2">CF-16</span></div>
+    <div class="why">Referenced by the vendor's signed terms, by the refund window, by the 24-hour cut-off and by the no-show grace — and defined nowhere. Half of section 11 cannot be built without it.</div>
+    <div class="rec"><b>Recommend</b> write it this week as Configuration parameters: client cancellation tiers before and after activation, vendor decline consequence, no-show treatment, and what happens to the advance.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <div class="cf" data-id="V-CF-20"><div class="ch"><h4>One vendor score or two?</h4><span class="id2">CF-20</span></div>
+    <div class="why">Services Management scores seven registration dimensions; Configuration holds separate criteria and bands. A vendor can be approved on one and flagged on the other.</div>
+    <div class="rec"><b>Recommend</b> one onboarding score on Configuration's criteria and bands, and a separate rolling rating driven only by delivery reviews.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div></div>
+
+  <h3>New questions this domain raises</h3>
+
+  <div class="cf q" data-id="V-Q1"><div class="ch"><h4>Is naming a specific person a premium?</h4><span class="id2">Q1</span></div>
+    <div class="why">Nothing charges for it, though it is the most operationally expensive thing a mother can ask — it removes all substitution flexibility for the whole line.</div>
+    <div class="rec"><b>Recommend</b> free at launch; measure how often it is used and revisit.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="V-Q2"><div class="ch"><h4>How long does the vendor have to name a person?</h4><span class="id2">Q2</span></div>
+    <div class="why">HAWWA allocates if the vendor does not respond, but no deadline exists, so nothing can be automated.</div>
+    <div class="rec"><b>Recommend</b> 48 hours from plan activation, then Operations allocates and the vendor is informed. Needs a Configuration parameter.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="V-Q3"><div class="ch"><h4>Does a pack really release nothing until it completes?</h4><span class="id2">Q3</span></div>
+    <div class="why">Read literally, an 8-week course pays the vendor nothing until session sixteen is verified — a hard cash-flow ask of a small vendor.</div>
+    <div class="rec"><b>Recommend</b> accrue per verified session; treat pack completion as the settlement trigger, not the accrual trigger.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="V-Q4"><div class="ch"><h4>Does "no price" include the vendor's own price?</h4><span class="id2">Q4</span></div>
+    <div class="why">Data separation is written to stop a vendor seeing what HAWWA charges the mother. It cannot mean the vendor may not see what it is owed — that would make the Earnings screen impossible.</div>
+    <div class="rec"><b>Recommend</b> state it precisely: the vendor sees its own rate, commission and payout; it never sees client price, management fee, plan total, discounts or PayLater status.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="V-Q5"><div class="ch"><h4>What happens at the 30 % cover ceiling?</h4><span class="id2">Q5</span></div>
+    <div class="why">Configuration sets the ceiling but says nothing about the consequence of reaching it.</div>
+    <div class="rec"><b>Recommend</b> flag the line to Operations, offer her a permanent reassignment, and show the substitution rate on the vendor's quality screen.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="V-Q6"><div class="ch"><h4>Unused sessions at pack expiry</h4><span class="id2">Q6</span></div>
+    <div class="why">A pack expires eight weeks from its start; nothing says whether remaining sessions are forfeited, extended or refunded.</div>
+    <div class="rec"><b>Recommend</b> one extension on request, then wallet credit.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+
+  <div class="cf q" data-id="V-Q7"><div class="ch"><h4>Who verifies — Operations, or her confirmation?</h4><span class="id2">Q7</span></div>
+    <div class="why">If a person at HAWWA must verify every session, verification becomes the bottleneck at around a hundred sessions a week — and it gates every vendor payment.</div>
+    <div class="rec"><b>Recommend</b> her confirmation verifies by default, with silence treated as confirmation after 24 hours; Operations handles only non-responses and open complaints.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date"></div></div>
+</section>
+
+<section id="accept">
+  <span class="snum">Section 16</span>
+  <h2>Acceptance checklist for the vendor domain</h2>
+  <ul class="check">
+    <li>A filing from any of the eight forms reaches Registrations, is scored, is approved offer by offer, and appears Live in the care plan with its permutation, price and eligibility intact.</li>
+    <li>A hard-gate failure holds the filing without rejecting it, and clears when the document arrives.</li>
+    <li>A vendor's commission rate, payout term and PayLater flag are read from its own record everywhere they appear — never from a constant.</li>
+    <li>A named person is locked for the line, and no path in any portal can swap them without her answer being recorded.</li>
+    <li>An assignment respects all eight eligibility rules, and a conflict raises an action item rather than silently double-booking.</li>
+    <li>A vendor's "delivered" mark never releases money; HAWWA verification does, per the archetype's unit.</li>
+    <li>The vendor portal shows earned, released and paid as separate figures, and shows no client-side money anywhere.</li>
+    <li>Vendor, Operations and Client views of the same session always agree, because they render from one store.</li>
+    <li>A lapsed document stops new allocation automatically and raises an action item for sessions already scheduled.</li>
+    <li>Every conflict and question in section 15 is ticked, with a name and a date, before the dependent build starts.</li>
+  </ul>
+</section>
+
+<div class="foot">
+  <span>HAWWA · Vendor management · the complete business document · companion to Integration &amp; Development Note v2</span>
+  <span>Sections 3–6 replace the vendor onboarding workflow · sections 7–13 replace the delivery and payout workflow</span>
+</div>
+</main>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('find'),note=document.getElementById('findnote'),t=[];
+  document.querySelectorAll('table tbody tr, .cf').forEach(function(el){t.push(el);});
+  box.addEventListener('input',function(){
+    var q=(box.value||'').trim().toLowerCase(),n=0;
+    t.forEach(function(el){var hit=!q||el.textContent.toLowerCase().indexOf(q)>-1;
+      el.classList.toggle('hide',!hit); if(hit&&q)n++;});
+    note.textContent=q?(n+' matching row'+(n===1?'':'s')):'Try BR-VF-13, payout, CF-16, cover ceiling.';
+  });
+})();
+(function(){
+  var KEY='hawwa.vendordoc.confirm',saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+  document.querySelectorAll('.cf').forEach(function(card){
+    var id=card.dataset.id,cb=card.querySelector('input[type=checkbox]'),tx=card.querySelector('input[type=text]');
+    if(saved[id]){cb.checked=!!saved[id].on;tx.value=saved[id].by||'';card.classList.toggle('done',cb.checked);}
+    function save(){saved[id]={on:cb.checked,by:tx.value};card.classList.toggle('done',cb.checked);
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}}
+    cb.addEventListener('change',save);tx.addEventListener('input',save);
+  });
+})();
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function spy(){var y=window.scrollY+130,cur=0;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i;});
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});}
+  window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script>
+<script>window.__HWV=function(n){try{switch(n){case 'LEADS':return typeof LEADS==='undefined'?undefined:LEADS;case 'CONSULTS':return typeof CONSULTS==='undefined'?undefined:CONSULTS;case 'REFERRALS':return typeof REFERRALS==='undefined'?undefined:REFERRALS;case 'TICKETS':return typeof TICKETS==='undefined'?undefined:TICKETS;case 'FEEDBACK':return typeof FEEDBACK==='undefined'?undefined:FEEDBACK;case 'PARTNERS':return typeof PARTNERS==='undefined'?undefined:PARTNERS;case 'AFFILIATES':return typeof AFFILIATES==='undefined'?undefined:AFFILIATES;case 'PAYOUTS':return typeof PAYOUTS==='undefined'?undefined:PAYOUTS;case 'VENDORS':return typeof VENDORS==='undefined'?undefined:VENDORS;case 'OFFERS':return typeof OFFERS==='undefined'?undefined:OFFERS;case 'STAFF':return typeof STAFF==='undefined'?undefined:STAFF;case 'PLANS':return typeof PLANS==='undefined'?undefined:PLANS;case 'SESSIONS':return typeof SESSIONS==='undefined'?undefined:SESSIONS;case 'CATS_ALL':return typeof CATS_ALL==='undefined'?undefined:CATS_ALL;case 'CODE':return typeof CODE==='undefined'?undefined:CODE;case 'CODES':return typeof CODES==='undefined'?undefined:CODES;case 'CTX':return typeof CTX==='undefined'?undefined:CTX;case 'P':return typeof P==='undefined'?undefined:P;case 'PAYMODE':return typeof PAYMODE==='undefined'?undefined:PAYMODE;case 'PLAN':return typeof PLAN==='undefined'?undefined:PLAN;case 'S':return typeof S==='undefined'?undefined:S;case 'T':return typeof T==='undefined'?undefined:T;case 'state':return typeof state==='undefined'?undefined:state;}}catch(e){}};</script>
+<script src="assets/hawwa-shell.js"></script>
+<script src="assets/hawwa-sync.js"></script>
+</body>
+</html>

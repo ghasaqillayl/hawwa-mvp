@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAWWA · Integration &amp; Development Note v2 — Business rules, integrations, conflicts</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#6E75FF;--pd:#565DE6;--soul:#6E75FF;--haze:#C3C6FF;
+  --ink:#2A2A3C;--muted:#7C7B92;--faint:#A3A2B8;
+  --bg:#F8F9FE;--surface:#FFFFFF;--surface-alt:#F1EFFB;
+  --t-soul:#F1EFFB;--t-sky:#EAF2FC;--t-sage:#F0F6E8;
+  --good:#6E9A4A;--good-l:#F0F6E8;--info:#4E86C4;--info-l:#EAF2FC;
+  --warn:#C08A2E;--warn-l:#FAF3E6;--alert:#C4657E;--alert-l:#FBEDF0;
+  --grey-l:#F1F1F5;
+  --line-c:#E7E5F2;--line:1px solid #E7E5F2;--line-soft:1px solid #EFEDF7;
+  --r-lg:22px;--r-md:14px;--r-sm:10px;
+  --shadow-sm:0 8px 30px rgba(0,0,0,.03);--shadow:0 14px 44px rgba(42,42,60,.07);
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Manrope',system-ui,sans-serif;font-size:14px;line-height:1.65;color:var(--ink);
+  background:linear-gradient(180deg,#F6F7FE,#FCFBFF 40%,#fff);}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:500;letter-spacing:-.01em;color:var(--pd);}
+a{color:var(--p);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+/* layout */
+.shell{display:grid;grid-template-columns:272px 1fr;max-width:1360px;margin:0 auto;}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:26px 18px 40px;
+  border-right:var(--line);background:rgba(255,255,255,.6);backdrop-filter:blur(8px);}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:0 6px;}
+.bm{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,var(--soul),var(--pd));
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.bm svg{width:18px;height:18px;stroke:#fff;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.bt{font-family:'Playfair Display',serif;font-size:17px;font-weight:600;color:var(--pd);line-height:1.1;}
+.bt span{display:block;font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--haze);font-weight:700;font-family:'Manrope';margin-top:3px;}
+.toc a{display:block;padding:6px 12px;border-radius:9px;font-size:12.2px;color:var(--muted);font-weight:600;margin-bottom:1px;transition:.15s;}
+.toc a:hover,.toc a.on{background:var(--t-soul);color:var(--p);text-decoration:none;}
+.toc .g{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);font-weight:800;margin:14px 12px 5px;}
+.find{width:100%;border:var(--line);border-radius:10px;padding:8px 11px;font:600 12.5px 'Manrope';color:var(--ink);background:#fff;margin-bottom:8px;outline:none;}
+.find:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(110,117,255,.14);}
+.findnote{font-size:11px;color:var(--faint);padding:0 12px 6px;}
+
+.main{padding:40px 46px 100px;min-width:0;}
+@media(max-width:960px){.shell{grid-template-columns:1fr;}.side{display:none;}.main{padding:28px 18px 80px;}}
+
+.cover{background:linear-gradient(150deg,#ECEAFB,#EEF4FC 60%,#F2F7ED);border:1px solid rgba(255,255,255,.85);
+  border-radius:var(--r-lg);padding:36px 38px;margin-bottom:34px;box-shadow:var(--shadow-sm);}
+.cover .kick{font-family:'Caveat',cursive;font-size:24px;color:var(--p);}
+.cover h1{font-size:36px;line-height:1.18;margin:4px 0 12px;max-width:26ch;}
+.cover p{font-size:14px;color:var(--muted);max-width:70ch;line-height:1.7;}
+.cover .meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:20px;font-size:12px;color:var(--muted);}
+.cover .meta b{color:var(--ink);}
+.cover .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:22px;}
+.cover .st{background:rgba(255,255,255,.7);border-radius:12px;padding:12px 14px;}
+.cover .st b{font-family:'Playfair Display',serif;font-size:24px;color:var(--pd);display:block;line-height:1.1;}
+.cover .st span{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase;}
+
+section{margin-bottom:44px;scroll-margin-top:20px;}
+.snum{font-family:'Caveat',cursive;font-size:22px;color:var(--p);display:block;margin-bottom:2px;}
+h2{font-size:26px;margin-bottom:6px;}
+.lead{font-size:14px;color:var(--muted);margin-bottom:18px;max-width:78ch;}
+h3{font-size:18px;margin:26px 0 10px;}
+h4{font-size:14.5px;margin:16px 0 7px;color:var(--ink);font-weight:700;font-family:'Manrope';}
+p{margin-bottom:11px;max-width:80ch;}
+ul,ol{margin:0 0 12px 20px;}
+li{margin-bottom:6px;max-width:78ch;}
+b,strong{font-weight:700;color:var(--ink);}
+small{color:var(--muted);}
+
+.card{background:var(--surface);border:var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-sm);padding:20px 22px;margin:14px 0;}
+.callout{border-left:3px solid var(--p);background:var(--t-soul);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:13px 18px;margin:14px 0;font-size:13px;}
+.callout.warn{border-color:var(--warn);background:var(--warn-l);}
+.callout.good{border-color:var(--good);background:var(--good-l);}
+.callout.alert{border-color:var(--alert);background:var(--alert-l);}
+.callout.info{border-color:var(--info);background:var(--info-l);}
+.callout b:first-child{display:block;margin-bottom:2px;}
+
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12.4px;background:#fff;border:var(--line);border-radius:var(--r-md);overflow:hidden;}
+th{background:var(--surface-alt);text-align:left;padding:9px 12px;font-weight:700;color:var(--pd);font-size:11.3px;letter-spacing:.02em;border-bottom:var(--line);}
+td{padding:9px 12px;border-bottom:var(--line-soft);vertical-align:top;color:var(--ink);}
+tr:last-child td{border-bottom:none;}
+tr.hide{display:none;}
+code,.src{font-family:var(--mono);font-size:11.3px;background:var(--surface-alt);padding:2px 6px;border-radius:5px;color:var(--pd);white-space:nowrap;}
+.src{display:inline-block;margin:1px 2px 1px 0;white-space:normal;}
+td .id{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--pd);white-space:nowrap;}
+.mod td:first-child{white-space:nowrap;width:84px;}
+.mod td:last-child{min-width:120px;}
+
+.pill{display:inline-block;font-size:9.6px;font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:999px;text-transform:uppercase;white-space:nowrap;}
+.pill.v{background:var(--good-l);color:var(--good);}      /* verified in code */
+.pill.t{background:var(--t-sky);color:var(--info);}       /* rule-driven target */
+.pill.c{background:var(--alert-l);color:var(--alert);}    /* conflict */
+.pill.g{background:var(--warn-l);color:var(--warn);}      /* gap / config required */
+.pill.d{background:var(--grey-l);color:var(--muted);}     /* data source missing */
+.pill.o{background:var(--t-soul);color:var(--p);}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 4px;font-size:12px;color:var(--muted);align-items:center;}
+
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0;}
+.node{background:#fff;border:var(--line);border-radius:12px;padding:12px 14px;position:relative;}
+.node .nm{font-weight:800;font-size:13px;color:var(--pd);}
+.node .rl{font-size:12px;color:var(--muted);margin-top:2px;}
+.node .io{font-family:var(--mono);font-size:10.6px;color:var(--p);margin-top:6px;}
+.arrow{align-self:center;text-align:center;color:var(--haze);font-size:20px;}
+
+.mod{border:var(--line);border-radius:var(--r-md);background:#fff;margin:16px 0;box-shadow:var(--shadow-sm);overflow:hidden;}
+.mod .mh{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:16px 20px;background:linear-gradient(90deg,#F6F5FE,#fff);border-bottom:var(--line);}
+.mod .mh h3{margin:0;font-size:17px;}
+.mod .mh .file{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px;}
+.mod .mb{padding:14px 20px 18px;}
+.mod .mb table{margin:8px 0 14px;}
+.io2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 12px;}
+.io2 div{background:var(--surface-alt);border-radius:10px;padding:10px 13px;font-size:12.4px;}
+.io2 b{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--p);margin-bottom:4px;}
+@media(max-width:760px){.io2{grid-template-columns:1fr;}}
+
+.cf{border:1px solid #F0D5DD;border-left:4px solid var(--alert);border-radius:12px;background:#fff;padding:16px 18px;margin:14px 0;}
+.cf .ch{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;}
+.cf .ch h4{margin:0;font-size:15px;}
+.cf .id2{font-family:var(--mono);font-size:11px;color:var(--alert);font-weight:700;}
+.cf .why{font-size:12.8px;color:var(--muted);margin:8px 0;}
+.cf .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:8px 0;}
+.cf .vs div{background:var(--alert-l);border-radius:9px;padding:8px 11px;font-size:12.2px;}
+.cf .vs div b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--alert);margin-bottom:2px;}
+.cf .opts{margin:8px 0 6px 18px;font-size:12.6px;}
+.cf .rec{background:var(--good-l);border-radius:9px;padding:9px 12px;font-size:12.6px;margin-top:8px;}
+.cf .rec b{color:var(--good);}
+.cf .confirm{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);}
+.cf .confirm input[type=text]{border:var(--line);border-radius:8px;padding:6px 9px;font:600 12px 'Manrope';min-width:190px;}
+.cf .confirm label{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:var(--ink);}
+.cf.done{border-left-color:var(--good);border-color:#D8E8CB;}
+.cf.done .id2{color:var(--good);}
+
+.gap{border:var(--line);border-left:4px solid var(--warn);border-radius:12px;background:#fff;padding:12px 16px;margin:10px 0;font-size:12.8px;}
+.gap .id3{font-family:var(--mono);font-size:11px;color:var(--warn);font-weight:700;margin-right:6px;}
+.gap.ds{border-left-color:var(--faint);} .gap.ds .id3{color:var(--muted);}
+
+pre{background:#22223A;color:#E9E8F6;border-radius:var(--r-md);padding:18px 20px;font-family:var(--mono);font-size:11.6px;line-height:1.6;overflow:auto;margin:12px 0;}
+pre .c{color:#9C9AC0;} pre .k{color:#B9B7EC;} pre .s{color:#BFE2A6;}
+.phase{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:12px 0;border-bottom:var(--line-soft);}
+.phase .n{font-family:'Caveat',cursive;font-size:24px;color:var(--p);line-height:1;}
+.phase b{display:block;}
+.check li{list-style:none;padding-left:26px;position:relative;}
+.check li::before{content:'';position:absolute;left:2px;top:6px;width:13px;height:13px;border:1.6px solid var(--haze);border-radius:4px;}
+.foot{margin-top:50px;padding-top:18px;border-top:var(--line);font-size:11.5px;color:var(--faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.tight td{padding:7px 11px;}
+.wrap{white-space:normal;}
+@media print{.side{display:none;}.shell{grid-template-columns:1fr;}.main{padding:0;}.cf,.mod,.card{break-inside:avoid;}pre{white-space:pre-wrap;}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside class="side">
+  <div class="brand">
+    <div class="bm"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0112 5a5.5 5.5 0 019.5 7c-2.5 4.5-9.5 9-9.5 9z"/></svg></div>
+    <div class="bt">HAWWA<span>Dev Note · v2</span></div>
+  </div>
+  <input class="find" id="find" placeholder="Filter rules, conflicts, gaps…" aria-label="Filter">
+  <div class="findnote" id="findnote">Type an ID (CF-04, BR-CP-06, DS-03) or a word.</div>
+  <nav class="toc" id="toc">
+    <div class="g">Foundations</div>
+    <a href="#overview">0 · Read me first</a>
+    <a href="#inventory">1 · File inventory &amp; status</a>
+    <a href="#map">2 · System map</a>
+    <a href="#owners">3 · Ownership matrix</a>
+    <a href="#data">4 · Shared data layer</a>
+    <a href="#events">5 · Event bus contract</a>
+    <div class="g">Business rules by module</div>
+    <a href="#m-forms">6.1 · 8 vendor registration forms</a>
+    <a href="#m-services">6.2 · Services Management</a>
+    <a href="#m-config">6.3 · Configuration</a>
+    <a href="#m-crm">6.4 · CRM / BD</a>
+    <a href="#m-booking">6.5 · Consultation booking</a>
+    <a href="#m-careplan">6.6 · Care plan</a>
+    <a href="#m-calendar">6.7 · Master calendar</a>
+    <a href="#m-ops">6.8 · Operations &amp; Vendor portals</a>
+    <a href="#m-finance">6.9 · Finance</a>
+    <a href="#m-channels">6.10 · Affiliate · Partner · Push Gift</a>
+    <a href="#m-client">6.11 · Client portal</a>
+    <a href="#m-exec">6.12 · Executive dashboard</a>
+    <a href="#m-landing">6.13 · Admin landing</a>
+    <div class="g">Integration rules</div>
+    <a href="#r1">R1 · Vendor forms → Services</a>
+    <a href="#r2">R2 · Every lead → CRM / BD</a>
+    <a href="#r3">R3 · Consultation → Care plan</a>
+    <a href="#r4">R4 · Care plan → calendars</a>
+    <a href="#r5">R5 · Master calendar override + week</a>
+    <a href="#r6">R6 · HAWWA action → Operations</a>
+    <a href="#r7">R7 · Finance terms &amp; payouts</a>
+    <a href="#r8">R8 · Configuration &amp; access</a>
+    <a href="#r9">R9 · Affiliate · Partner · Gift</a>
+    <a href="#r10">R10 · Client portal</a>
+    <a href="#r11">R11 · Executive dashboard</a>
+    <a href="#r12">R12 · Admin landing revision</a>
+    <div class="g">Alerts</div>
+    <a href="#conflicts">7 · Conflict register — confirm</a>
+    <a href="#gaps">8 · Gaps: config required &amp; missing data</a>
+    <a href="#configrev">9 · Configuration revisions</a>
+    <div class="g">Build</div>
+    <a href="#phases">10 · Build sequence</a>
+    <a href="#core">11 · hawwa-core.js</a>
+    <a href="#accept">12 · Acceptance checklist</a>
+  </nav>
+</aside>
+
+<main class="main">
+
+<div class="cover">
+  <span class="kick">Integration &amp; development note · revision 2</span>
+  <h1>Business rules, integrations and the conflicts a developer must not guess at.</h1>
+  <p>Revision 2 is grounded in a line-by-line read of all 26 files in this drop. It records the business rules each module already enforces (with the constant or function that enforces it), the rules you gave for how the modules must connect, and every place where two files disagree. Conflicts are raised as alerts with a recommended option and a confirmation box — nothing conflicting should be built until the box is ticked.</p>
+  <div class="meta">
+    <span><b>Prepared for</b> HAWWA platform build</span>
+    <span><b>Owner</b> Muhasina Mohamed · Strategy</span>
+    <span><b>Supersedes</b> Integration_Development_Note (v1) and (_1)</span>
+    <span><b>Design system</b> Playfair · Manrope · Caveat · #6E75FF</span>
+  </div>
+  <div class="stats">
+    <div class="st"><b>26</b><span>files read</span></div>
+    <div class="st"><b>2</b><span>referenced, not in drop</span></div>
+    <div class="st"><b>124</b><span>module rules + 16 invariants</span></div>
+    <div class="st"><b>20</b><span>conflicts to confirm</span></div>
+    <div class="st"><b>17</b><span>data sources missing</span></div>
+    <div class="st"><b>18</b><span>config revisions</span></div>
+  </div>
+</div>
+
+<!-- 0 ─────────── -->
+<section id="overview">
+  <span class="snum">Section 0</span>
+  <h2>Read me first — how to use this note</h2>
+  <p class="lead">Every module is a standalone HTML prototype with its own seed data. Nothing persists and nothing is shared. Integration means one store, one event bus, one calendar, one configuration — and the business rules below tell you what each module must enforce once it reads from that shared truth.</p>
+
+  <div class="card">
+    <h4 style="margin-top:0">The nine rules you gave, in one paragraph</h4>
+    <p>Eight vendor registration forms populate every permutation of service × package a vendor offers, and every filing must reflect in <b>Services Management</b>. Leads — whatever channel produced them — are tracked in <b>CRM / BD</b>. A mother selects services through the <b>Care Plan</b>; whatever she selects must update the operations calendar and the care-plan/calendar views in the <b>Vendor</b> and <b>Client</b> portals. The <b>Master Calendar</b>'s logic overrides and replaces the calendars found inside Vendor and Operations, and gains a <b>weekly view</b>. Anything requiring a HAWWA action surfaces in <b>Operations</b>. <b>Finance</b> shows terms according to the care plan and the vendor structure, is used for accounting, takes client payments, and pays out vendors, affiliates and lead sources on their terms. <b>Configuration</b> holds every lookup list, term and access right, revised to the rules and integrations here. <b>Affiliate</b> is the sales portal for referral sales; <b>Partner</b> is every other lead source; <b>Push Gift</b> is the gifting page. The <b>Admin Landing</b> is revised to the new design. The final Client Portal file follows later.</p>
+  </div>
+
+  <h3>Status vocabulary used on every rule</h3>
+  <div class="legend">
+    <span class="pill v">Verified in code</span><span>the file enforces it today — the source column names the constant or function</span>
+  </div>
+  <div class="legend">
+    <span class="pill t">Target</span><span>a rule you gave or that the integration needs; not in any file yet</span>
+  </div>
+  <div class="legend">
+    <span class="pill c">Conflict</span><span>two files (or a file and a rule) disagree — see the register in Section 7 and do not build until confirmed</span>
+  </div>
+  <div class="legend">
+    <span class="pill g">Config required</span><span>the value or list must be owned by Configuration before the screen can open with real data</span>
+  </div>
+  <div class="legend">
+    <span class="pill d">Data source missing</span><span>the screen renders from seed data or a placeholder; the feed does not exist in this drop</span>
+  </div>
+
+  <div class="callout warn"><b>What changed since revision 1</b>
+    Revision 1 said the CRM file was missing — <b>CRM_BD_v42 is now in the drop</b> and Section 6.4 reads its rules (BR-01…BR-12, the 11-stage journey, lead scoring, affiliate tiers, decisions register). Conversely, the <b>Vendor Portal v21</b> and <b>Operations Portal v21</b> that revision 1 quoted (<code>SCH</code>, <code>schCalendar()</code>, <code>layDates()</code>) are <b>not in this drop</b>; rules about them are carried forward as unverified (DS-01, DS-02). Three new modules are covered: <b>Client Consultation Booking</b>, <b>Client Portal (draft 1 &amp; 2)</b> and the <b>Executive Dashboard</b> (three versions, one to keep). The Configuration portal already carries its own conflicts and decisions screens (E2 and Overview); this note references them by ID rather than restating them.
+  </div>
+</section>
+
+<!-- 1 ─────────── -->
+<section id="inventory">
+  <span class="snum">Section 1</span>
+  <h2>File inventory &amp; status</h2>
+  <p class="lead">Twenty-six files were attached. Two further files are linked from the Admin Landing and from the calendar bridge but were not attached. Where the drop contains more than one version, the column "Keep" names the one the build should continue from.</p>
+  <table class="tight">
+    <thead><tr><th>#</th><th>File (as attached)</th><th>Module</th><th>Version state</th><th>Keep</th><th>Persistence / submit path today</th></tr></thead>
+    <tbody>
+      <tr><td>1–8</td><td class="wrap">HAWWA_Massage_BodyWorks_v26 · Caregiving_v18 · Postpartum_Meals_v13 · Lactation_Support_v16 · Emotional_Wellbeing_v16 · Movement_Exercise_v12 · Relaxation_Breathwork_v14 · Household_Assistance_v16</td><td>8 vendor registration forms</td><td><span class="pill v">Complete prototypes</span></td><td>All 8</td><td><code>doSubmit()</code> validates then <code>exportJSON()</code> downloads a JSON file and tells the vendor to sign, stamp and send it to the evaluation team. No endpoint.</td></tr>
+      <tr><td>9</td><td>HAWWA_Services_Management_v23 (2)</td><td>Catalogue, approvals, pricing, capacity</td><td><span class="pill v">Complete</span></td><td>v23 (2)</td><td>In-memory <code>SEED</code>; approvals mutate <code>OFFERS[]</code>; audit in <code>AUDIT[]</code>. Nothing persists.</td></tr>
+      <tr><td>10</td><td>HAWWA_Care_Plan_v16 (1)</td><td>Client service selection</td><td><span class="pill v">Complete</span></td><td>v16 (1)</td><td><code>downloadPlan()</code> / <code>printPlan()</code> produce an HTML document. Plan is not written anywhere.</td></tr>
+      <tr><td>11</td><td>HAWWA_Master_Calendar (1)</td><td>Master operations calendar</td><td><span class="pill v">Complete · no week view</span></td><td>(1)</td><td>Seeded plans/sessions; <code>hawwa.bus</code> payload hand-off via <code>sessionStorage</code> only.</td></tr>
+      <tr><td>12</td><td>HAWWA_CRM_BD_v42</td><td>CRM + business development</td><td><span class="pill v">Complete</span></td><td>v42</td><td>In-memory; <code>logAudit()</code>. Sidebar state only in <code>localStorage</code>.</td></tr>
+      <tr><td>13</td><td>HAWWA_Client_Consultation_Booking (8)</td><td>Public booking flow</td><td><span class="pill v">Complete</span></td><td>(8)</td><td>Booking held in memory; reference <code>HW-YYMMDD-HHMM-nnn</code> generated client-side.</td></tr>
+      <tr><td>14</td><td>HAWWA_Finance_Portal_v3</td><td>Finance &amp; accounting</td><td><span class="pill v">Complete · 6 of 8 categories</span></td><td>v3</td><td><code>seedBookings()</code> generates bookings "sourced from the CRM"; journals in memory.</td></tr>
+      <tr><td>15</td><td>HAWWA_Configuration_v24</td><td>Configuration portal</td><td><span class="pill v">Complete · has own conflicts screen</span></td><td>v24</td><td><code>publish()</code> tracks <code>CHANGES</code> in memory; nothing broadcast.</td></tr>
+      <tr><td>16</td><td>HAWWA_Affiliate_Portal 6 (1)</td><td>Affiliate / sales portal</td><td><span class="pill g">Title reads "Partner Portal"</span></td><td>6 (1)</td><td><code>localStorage 'hawwa_partner_v2'</code> for profile &amp; invites; no CRM link.</td></tr>
+      <tr><td>17</td><td>HAWWA_Partner_Portal 1</td><td>Partner (all other lead sources)</td><td><span class="pill v">Complete</span></td><td>1</td><td>Seeded <code>PARTNERS</code>; actions toast only.</td></tr>
+      <tr><td>18</td><td>HAWWA_Push_Gift 2</td><td>Gifting page</td><td><span class="pill v">Complete</span></td><td>2</td><td><code>exportJSON()</code>; voucher code generated client-side, no registry.</td></tr>
+      <tr><td>19</td><td>HAWWA_Admin_Landing_v2 (3)</td><td>Admin console home</td><td><span class="pill g">Revise — see R12</span></td><td>Rebuild</td><td>Static; links to two files not in the drop; KPIs hard-coded.</td></tr>
+      <tr><td>20–21</td><td>HAWWA_Client_Portal (1) · (2)</td><td>Mother's portal</td><td><span class="pill d">Drafts — final file to follow</span></td><td>(2)</td><td>(2) is a superset of (1): adds Gantt / month / week views, charts, in-place wellness. Seeded; change requests toast only.</td></tr>
+      <tr><td>22–24</td><td>HAWWA_Executive_Dashboard · (1) · v2</td><td>Executive dashboard</td><td><span class="pill g">Three versions</span></td><td>v2</td><td>v2 is on the CRM design system with 8 screens; (1) has 4 screens; base file is the earliest. All figures are hard-coded "anchors".</td></tr>
+      <tr><td>25–26</td><td>HAWWA_Integration_Development_Note · _1</td><td>Dev note (revision 1)</td><td><span class="pill d">Superseded</span></td><td>This file</td><td>—</td></tr>
+      <tr><td>—</td><td>HAWWA_Vendor_Portal_v21 (1).html</td><td>Vendor portal</td><td><span class="pill d">Not in drop</span></td><td>Needed</td><td>Linked from Admin Landing tile and calendar bridge (<code>HAWWA_Vendor_Portal.html</code>). Rules R4/R5 for it are carried from revision 1, unverified.</td></tr>
+      <tr><td>—</td><td>HAWWA_Operations_Portal_Network_v21.html</td><td>Operations portal</td><td><span class="pill d">Not in drop</span></td><td>Needed</td><td>Linked from Admin Landing; bridge names it <code>HAWWA_Operations_Portal.html</code>. Target of R6 action queue.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout info"><b>File naming</b> The calendar bridge (<code>PORTALS[]</code> in Master Calendar and Client Portal) expects unsuffixed names — <code>HAWWA_CRM.html</code>, <code>HAWWA_Care_Plan.html</code>, <code>HAWWA_Vendor_Portal.html</code>, <code>HAWWA_Operations_Portal.html</code>, <code>HAWWA_Services_Management.html</code>, <code>HAWWA_Master_Calendar.html</code>, <code>HAWWA_Admin_Landing.html</code>. The Admin Landing links the suffixed download names ("… (1).html"). Decide one naming convention for the deployed folder and apply it in both places (R12).</div>
+</section>
+
+<!-- 2 ─────────── -->
+<section id="map">
+  <span class="snum">Section 2</span>
+  <h2>System map — supply, demand, delivery, money</h2>
+  <p class="lead">Two journeys meet at the catalogue, are delivered on one calendar, and are settled in Finance. The Consultation Booking and CRM now sit explicitly on the demand side; Configuration governs every box.</p>
+
+  <h4>Supply — what can be delivered</h4>
+  <div class="flow">
+    <div class="node"><div class="nm">8 vendor forms</div><div class="rl">Every service × package permutation, terms, staff, documents</div><div class="io">writes hawwa.catalogueDraft · hawwa.vendors (submitted)</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="nm">Services Management</div><div class="rl">Verifies, evaluates per category, approves, prices, publishes</div><div class="io">writes hawwa.catalogue · hawwa.staff · vendors.status</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="nm">Configuration</div><div class="rl">Lookups, terms, capacity rules, roles &amp; rights</div><div class="io">owns hawwa.config · hawwa.roles</div></div>
+  </div>
+
+  <h4>Demand — what she chooses</h4>
+  <div class="flow">
+    <div class="node"><div class="nm">Affiliate · Partner · Push Gift · Website</div><div class="rl">Referral sales · every other source · gifting · direct</div><div class="io">writes hawwa.leads (source, sourceRef, term)</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="nm">Consultation Booking → CRM / BD</div><div class="rl">Booking creates or links the lead; CRM owns the 11-stage journey</div><div class="io">owns hawwa.leads · hawwa.consultations</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="nm">Care Plan</div><div class="rl">She selects services; the plan is the source of truth for terms</div><div class="io">writes hawwa.carePlans (attached to leadId)</div></div>
+  </div>
+
+  <h4>Delivery &amp; settlement</h4>
+  <div class="flow">
+    <div class="node"><div class="nm">Master Calendar</div><div class="rl">Plan lines → held / scheduled sessions; locks, conflicts, birth drift</div><div class="io">owns hawwa.calendar</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="nm">Operations · Vendor · Client</div><div class="rl">Embed the one calendar; deliver, verify, act</div><div class="io">read hawwa.calendar · write session status · actionItems</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="nm">Finance</div><div class="rl">Client in (two transactions) · vendor, affiliate &amp; partner out on terms · ledger</div><div class="io">owns hawwa.ledger</div></div>
+  </div>
+</section>
+
+<!-- 3 ─────────── -->
+<section id="owners">
+  <span class="snum">Section 3</span>
+  <h2>Ownership matrix — who may write what</h2>
+  <p class="lead">The owner is the only module that creates or edits an entity; every other module reads it. Where a file today writes something it should not own, the row says so.</p>
+  <table class="tight">
+    <thead><tr><th>Module</th><th>Owns (writes)</th><th>Reads</th><th>Writes today that must move</th></tr></thead>
+    <tbody>
+      <tr><td><b>8 vendor forms</b></td><td><code>catalogueDraft</code>, <code>vendors</code> (status <code>submitted</code>), vendor documents, staff roster (declared)</td><td><code>config</code> (lookups, commission, PayLater, distance bands, presets)</td><td>Hard-coded lookups and <code>COMMISSION</code>/<code>PAYLATER</code> constants → Config (CR-06)</td></tr>
+      <tr><td><b>Services Management</b></td><td><code>catalogue</code> (L1–L4 with status), <code>vendors.status/commission/terms</code>, <code>staff</code>, price rules, zones, evaluations, audit</td><td><code>catalogueDraft</code>, <code>config</code>, <code>carePlans</code> (booking log), reviews</td><td>Own lookup library and Configuration screen → become read-only views of Config (CR-01); embedded registration form <code>rfSubmit()</code> → replaced by the 8 forms (CF-01)</td></tr>
+      <tr><td><b>Configuration</b></td><td><code>config</code> (every list, parameter, term, capacity rule, template), <code>roles</code>, automation rules</td><td>—</td><td>—</td></tr>
+      <tr><td><b>CRM / BD</b></td><td><code>leads</code>, <code>consultations</code>, customers (journey, segments), tickets, feedback, partners, campaigns, budgets, affiliate agreements &amp; referral verification</td><td><code>carePlans</code>, <code>ledger</code> (payments), <code>config</code> (scores, sources)</td><td>Own <code>SCORECFG</code>, <code>NODES</code>, <code>AFFTIERS</code> seed → read from Config (CR-07, CR-08, CR-10)</td></tr>
+      <tr><td><b>Consultation Booking</b></td><td><code>consultations</code> (create, hold), <code>leads</code> (create if new)</td><td>CRM staff capacity, <code>config</code> BKG-*</td><td><code>CONSULTANTS</code>/<code>BOOKED</code> seed → CRM schedule (DS-10)</td></tr>
+      <tr><td><b>Care Plan</b></td><td><code>carePlans</code> (lines, terms, payment choice, promo/gift applied)</td><td><code>catalogue</code> (Live only), <code>staff</code>, <code>leads</code>/<code>consultations</code> (CTX), <code>vouchers</code>, <code>config</code></td><td>Simulated network/roster/enrolment → catalogue &amp; staff feed (DS-07, DS-08)</td></tr>
+      <tr><td><b>Master Calendar</b></td><td><code>calendar</code> (holds, sessions, locks, drift decisions, reassignments)</td><td><code>carePlans</code>, <code>staff</code>, <code>vendors</code>, <code>config</code> (SCH-*, AVAILPREC)</td><td>—</td></tr>
+      <tr><td><b>Operations portal</b> <span class="pill d">not in drop</span></td><td><code>actionItems</code> (resolve), session verification, allocation decisions</td><td><code>calendar</code>, <code>carePlans</code>, <code>vendors</code>, <code>ledger</code> alerts</td><td>Embedded calendar → deleted (R5)</td></tr>
+      <tr><td><b>Vendor portal</b> <span class="pill d">not in drop</span></td><td>Session "delivered" marks, availability blocks (external booking / leave), own staff edits</td><td><code>calendar</code> (own scope), <code>catalogue</code> (own), <code>ledger</code> (own payouts)</td><td>Embedded calendar → deleted (R5); never sees price, terms, PayLater (Config BR-DATA-01, LK-003)</td></tr>
+      <tr><td><b>Finance</b></td><td><code>ledger</code> (invoices, payments, payouts, journals), expenses, payroll, cost centres</td><td><code>carePlans</code> (terms), <code>vendors</code> (terms, commission), <code>leads</code> (source term), <code>calendar</code> (verified sessions), <code>config</code> PAY-*/VC-*</td><td><code>POLICY</code>, <code>VENDORS.settle</code> free text → Config (CR-12); only 6 categories → 8 (CF-19)</td></tr>
+      <tr><td><b>Affiliate portal</b></td><td><code>leads</code> (source = Referral › Affiliate), invites, sales-role application, profile</td><td>own referrals, own payouts (<code>ledger</code>)</td><td>Local <code>ME</code>/<code>INVITES</code> → CRM affiliate record (DS-15)</td></tr>
+      <tr><td><b>Partner portal</b></td><td><code>leads</code> (source = partner sub-source)</td><td>own referrals, own payouts, targets</td><td>—</td></tr>
+      <tr><td><b>Push Gift</b></td><td><code>vouchers</code> (issue), <code>leads</code> (source = Gift)</td><td><code>catalogue</code> categories, <code>config</code> amounts &amp; package range</td><td>Client-side code generation → voucher registry (DS-09)</td></tr>
+      <tr><td><b>Client portal</b> <span class="pill d">final pending</span></td><td>Change requests (→ <code>actionItems</code>), wellness &amp; assessment entries, her payments</td><td>Her <code>carePlans</code>, <code>calendar</code>, <code>ledger</code>, <code>catalogue</code> (explore)</td><td>—</td></tr>
+      <tr><td><b>Executive dashboard</b></td><td>—</td><td>Everything, aggregated</td><td>Hard-coded anchors → store (DS-13)</td></tr>
+      <tr><td><b>Admin landing</b></td><td>—</td><td>Summary counts</td><td>Hard-coded KPIs → store (DS-14)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 4 ─────────── -->
+<section id="data">
+  <span class="snum">Section 4</span>
+  <h2>Shared data layer — the schema</h2>
+  <p class="lead">One namespace, <code>hawwa.*</code>. <code>localStorage</code> for the prototype, an API adapter in production. Every module includes <code>hawwa-core.js</code> (Section 11) and never touches storage directly. The "Aligns to" column names the array each file already holds, so migration is a redirect rather than a new model.</p>
+  <table>
+    <thead><tr><th>Key</th><th>Shape (essentials)</th><th>Aligns to (real code)</th></tr></thead>
+    <tbody>
+      <tr><td><code>hawwa.config</code></td><td class="wrap">Every Configuration collection keyed by config ID: <code>GLB-*</code>, <code>PAY-*</code>, <code>VC-*</code>, <code>BKG-*</code>, <code>SCH-*</code>, <code>SLA-*</code>, lookup lists (<code>LISTS.*</code>), catalogue vocabulary, archetypes, capacity caps, templates, automation rules. Plus the lists the forms and Services Mgmt hard-code today (CR-01…CR-06).</td><td class="wrap">Configuration <code>V{}</code>, <code>LISTS</code>, <code>PAY</code>, <code>VCONST</code>, <code>SCHED</code>, <code>ARCHCAPS</code>; Services Mgmt <code>LOOKUPS</code>, <code>FEES</code>, <code>CAPRULES</code>, <code>ZONES</code>, <code>MODIFIERS</code>; forms' <code>DATA</code> block</td></tr>
+      <tr><td><code>hawwa.roles</code></td><td class="wrap"><code>{id, name, rights:{area:'F'|'E'|'V'|'N'}}</code> from the A9 matrix, extended with <code>vendor</code> and <code>client</code> roles (CR-09)</td><td><code>ROLES</code> + <code>RBAC</code> in Configuration; <code>V.role</code> in Master Calendar</td></tr>
+      <tr><td><code>hawwa.vendors</code></td><td class="wrap"><code>{id:'VN-nn', name, categories[], status:'submitted'|'in_review'|'approved'|'suspended', commissionPct (override), introUntil, payoutTerm:{advancePct, balanceTrigger, settleDays, variationRequested?}, payLaterOptIn, affiliateOptIn, coverage:{areas[], transport:'included'|'bands', bands{}, pin}, contactPeriods[], documents[{name,file,expiry,state}], evaluation:{perCategory}, company:{…}}</code></td><td class="wrap">Forms <code>state.company/transport/paylater/payterms/affiliate/attachments/expiry</code>; Services Mgmt <code>VENDORS[]</code>, <code>VCOMM</code>, <code>VCOMM_UNTIL</code>; Finance <code>VENDORS[].margin/settle/salesElig</code></td></tr>
+      <tr><td><code>hawwa.catalogueDraft</code></td><td class="wrap">One record per form offer: <code>{vendorId, family, careType, technique, focus, durationMin|Hours, mode, price, elig:{n,unit,base}, repeat:{mode,n}, days[], shifts[], booking:'plan'|'instant'|'both', instantNoticeHours, contra[], clearancePolicy, asks[], media[], status:'submitted'}</code> + <code>packages[]</code> + <code>bundles[]</code> + <code>safetyScreening[]</code> + <code>therapistServiceMap[]</code></td><td class="wrap">Forms <code>buildSubmission()</code> → <code>servicesPriced</code>, <code>packagesBuilt</code>, <code>bundlesBuilt</code>, <code>safetyScreening</code>, <code>listing</code>, <code>therapistServiceMap</code></td></tr>
+      <tr><td><code>hawwa.catalogue</code></td><td class="wrap">Four levels: <code>groups[]</code> → <code>cats[]</code> → <code>subs[]</code> (L3, with <code>bases[]</code>, <code>hours[]</code>, <code>modes[]</code>, <code>group</code>, <code>level</code>, <code>archetype</code>, <code>status</code>) → <code>offers[]</code> (L4: <code>{id:'OF-nnn', vendor, sub, price, ph{}, d15, d30, modes[], areas[], days[], open[], capacity, travelIncluded, status:'Pending'|'Live'|'Rejected', draftRef}</code>)</td><td class="wrap">Services Mgmt <code>CATS/SUBS/OFFERS</code> built from <code>SEED</code>; Config <code>CATALOG</code>; Care Plan <code>CATS_ALL</code></td></tr>
+      <tr><td><code>hawwa.staff</code></td><td class="wrap"><code>{id, vendorId, name, nat, langs[], cats[], services[], years, hoursPerDay, daysPerWeek, deployed, photo, docs[], rating (derived)}</code></td><td class="wrap">Forms <code>state.stStaff</code>; Services Mgmt <code>STAFF</code>, <code>DEPLOY</code>; Master Calendar <code>STAFF</code></td></tr>
+      <tr><td><code>hawwa.leads</code></td><td class="wrap"><code>{id:'LD-nn', name, phone, email, node (L4 attribution), sourceRef (code/voucher/partner), owner, status (LSTATUS), journeyStage, score, value, due, birth, consultations[], carePlanId, locked (BR-03)}</code></td><td class="wrap">CRM <code>LEADS</code>, <code>CUSTOMERS</code>; Care Plan <code>CTX.lead</code>; Affiliate <code>REFERRALS</code>; Partner <code>referrals</code></td></tr>
+      <tr><td><code>hawwa.consultations</code></td><td class="wrap"><code>{id:'HW-…', leadId, kind, mode, lang, date, time, staffId, holdUntil, status, outcome (CN_OUTCOMES), interests[], due|dob, address}</code></td><td class="wrap">Booking <code>S</code> / <code>S.ref</code>; CRM <code>CONSULTS</code></td></tr>
+      <tr><td><code>hawwa.carePlans</code></td><td class="wrap"><code>{id:'CP-…', leadId, motherId, lines:[{offerId, sub, cat, vendorId, staffId|null, assign:'staff'|'vendor', dur, mode, window, days[], sessions, repeat, start, elig, rate, disc, travel, total}], subtotal, discount:{code,kind,v}, mgmtFee, gross, gift:{code,applied,left}, payWay:'draft'|'full'|'split'|'later', state:'draft'|'prebooked'|'awaiting'|'active'|'completed'|'cancelled', approvedDue}</code></td><td class="wrap">Care Plan <code>PLAN</code> + <code>planMoney()</code> + <code>PAYMODE</code>; Services Mgmt <code>PLANS</code> + <code>PSTAT</code>; Master Calendar <code>PLANS/CASES</code>; Client Portal <code>LINES</code></td></tr>
+      <tr><td><code>hawwa.calendar</code></td><td class="wrap"><code>sessions[]</code> — <code>{id:'S-n', planId, lineId, n, date, start, end, shift, cat, vendorId, staffId, clientId, status:'held'|'scheduled'|'delivered'|'awaiting_verification'|'verified'|'moved'|'cancelled', needsHawwa, lockFrom, lockTo}</code> + <code>blocks[]</code> (external / leave / rest / hold per AVAILPREC)</td><td class="wrap">Master Calendar <code>SESSIONS</code>, <code>rebuild()</code>, <code>STATES</code>; Client Portal <code>SESS</code>; Config <code>SESSST</code>, <code>BLOCKS</code>; (Vendor/Ops <code>SESSIONS</code> per revision 1)</td></tr>
+      <tr><td><code>hawwa.actionItems</code></td><td class="wrap"><code>{id, type, severity:'alert'|'warn'|'info', refEntity, refId, dueDate, assignedTo, status, raisedBy}</code></td><td class="wrap">Finance <code>actionsQueue()</code>; Services Mgmt <code>needsAction()</code>/<code>allIssues()</code>; Master Calendar <code>pendingDecisions()</code>; CRM tickets; Config C8 queues</td></tr>
+      <tr><td><code>hawwa.ledger</code></td><td class="wrap"><code>invoices[]</code> (T1 package, T2 mgmt fee), <code>payments[]</code>, <code>payouts[]</code> (vendor advance/balance, affiliate, partner), <code>journal[]</code> (COA codes), <code>expenses[]</code>, <code>payruns[]</code></td><td class="wrap">Finance <code>BOOKINGS</code>+<code>calc()</code>, <code>JOURNAL</code>, <code>COA</code>, <code>EXPENSES</code>, <code>PAYRUNS</code>; CRM <code>payments</code> per customer, <code>PAYOUTS</code></td></tr>
+      <tr><td><code>hawwa.vouchers</code></td><td class="wrap"><code>{code:'HAWWA-PUSH-XXXX-XXXX', amount, mode:'whole'|'category', category, to:{name,mobile,email}, from[], message, delivery, issued, redeemedPlanId, balance}</code></td><td class="wrap">Push Gift <code>state</code>; Care Plan <code>CODES</code> (gift kind)</td></tr>
+      <tr><td><code>hawwa.tickets</code> · <code>hawwa.feedback</code> · <code>hawwa.audit</code></td><td class="wrap">Complaints with SLA (TSTAT_TK), feedback per stage &amp; vendor (RATING_DIMS), unified audit trail (before/after/reason)</td><td class="wrap">CRM <code>TICKETS</code>, <code>FEEDBACK</code>, <code>AUDIT</code>; Services Mgmt <code>AUDIT</code>; Finance journal <code>src</code>; Config <code>CHANGES</code></td></tr>
+    </tbody>
+  </table>
+  <div class="callout good"><b>Migration is a redirect, not a rewrite</b> Every file already holds the arrays above. Phase 0 seeds each file's demo array into the store on first load (<code>Hawwa.seed('catalogue', OFFERS)</code>), then the store wins. The Master Calendar's <code>hawwa.bus</code> sessionStorage hand-off is replaced by the shared store and event bus; its <code>PORTALS[]</code> switcher stays.</div>
+</section>
+
+<!-- 5 ─────────── -->
+<section id="events">
+  <span class="snum">Section 5</span>
+  <h2>Event bus contract</h2>
+  <p class="lead">When a module writes, it emits. Payload is always <code>{entity, id, action, data, by, at}</code>. Same-page <code>EventTarget</code> plus a <code>BroadcastChannel</code> so an open Operations tab reacts to a Care Plan save in another tab.</p>
+  <table class="tight">
+    <thead><tr><th>Event</th><th>Emitted when</th><th>Who listens → does what</th></tr></thead>
+    <tbody>
+      <tr><td><code>catalogue:filed</code></td><td>A form's <code>doSubmit()</code> passes validation (replaces the JSON download)</td><td>Services Mgmt → Registrations queue, vendor <code>review='submitted'</code>; Operations → action "Evaluate vendor filing"</td></tr>
+      <tr><td><code>catalogue:published</code> / <code>catalogue:rejected</code></td><td>Services Mgmt <code>apDecide(oid, ok)</code></td><td>Care Plan &amp; Client "Explore" → refresh Live offers; Vendor portal → status; Finance → vendor terms available</td></tr>
+      <tr><td><code>vendor:suspended</code></td><td>A required document expires (Services Mgmt <code>docState</code>; Config BR-COMPLY-01)</td><td>Master Calendar → no new allocation to that vendor; Operations → action; Vendor portal → banner</td></tr>
+      <tr><td><code>lead:created</code></td><td>Consultation Booking submit; Affiliate/Partner referral; Push Gift issued; website enquiry</td><td>CRM → lead at Enquiry with attribution node (BR-01); Finance → reserves the source's payout term</td></tr>
+      <tr><td><code>consult:booked</code> · <code>consult:outcome</code></td><td>Booking holds a slot; CRM records outcome (<code>CN_OUTCOMES</code>)</td><td>CRM → journey stage via <code>CN_STAGE</code>; Care Plan → CTX prefilled; Finance → nothing until Won</td></tr>
+      <tr><td><code>careplan:saved</code></td><td>Mother confirms in Care Plan step 4 (any pay way)</td><td>CRM → lead stage "Care Plan Draft/Confirmed", value; Master Calendar → holds (SCH-001/002); Finance → T1 &amp; T2 requests drafted on the chosen pay way</td></tr>
+      <tr><td><code>payment:posted</code></td><td>Client deposit / full / instalment received (Finance or gateway webhook)</td><td>Services Mgmt <code>markPaid()</code> → plan state <code>active</code>; Master Calendar → holds become scheduled; Finance → vendor advance due (VC-006); CRM → "Booked — 30% or full"</td></tr>
+      <tr><td><code>careplan:activated</code></td><td>Plan state becomes <code>active</code></td><td>Vendor &amp; Client portals → plan visible; Affiliate/Partner → referral stage "Plan booked"; Finance → affiliate payout gate check (BR-12)</td></tr>
+      <tr><td><code>calendar:changed</code></td><td>Any session created / moved / cancelled / reassigned; drift resolved</td><td>Operations, Vendor, Client → re-render from shared sessions (never regenerate locally)</td></tr>
+      <tr><td><code>session:delivered</code></td><td>Vendor marks a session done</td><td>Master Calendar → status <code>awaiting_verification</code>; Operations → verification task</td></tr>
+      <tr><td><code>session:verified</code></td><td>HAWWA verifies (Operations or Client confirmation)</td><td>Finance → release that session's vendor share (BR-ESCROW-01); Client → progress; CRM → "In service"</td></tr>
+      <tr><td><code>action:raised</code> · <code>action:resolved</code></td><td>Any module needs a HAWWA decision (R6 producers)</td><td>Operations → queue; originating module → clears badge</td></tr>
+      <tr><td><code>payout:due</code> · <code>payout:released</code></td><td>Vendor balance, affiliate commission or partner fee falls due / is paid</td><td>Finance → Vendor settlement / Commissions screens; Affiliate &amp; Partner portals → payouts</td></tr>
+      <tr><td><code>gift:issued</code> · <code>gift:redeemed</code></td><td>Push Gift step 4; Care Plan <code>applyCode()</code> with a gift kind</td><td>CRM → lead (source Gift) with voucher ref; Finance → deferred revenue (2300) until redemption</td></tr>
+      <tr><td><code>config:changed</code></td><td>Configuration <code>publish()</code></td><td>All modules → reload lookups, re-check access; Services Mgmt → recompute price rules; Finance → policy</td></tr>
+      <tr><td><code>doc:expiring</code></td><td>Nightly job — document inside 90/60/30 days (mirrors CRM BR-05 cadence)</td><td>Operations → action; Vendor portal → reminder; Services Mgmt → Compliance screen</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 6 ─────────── -->
+<section id="rules-intro">
+  <span class="snum">Section 6</span>
+  <h2>Business rules by module</h2>
+  <p class="lead">One block per module. Each rule has a stable ID, a status, and the constant or function in the file that enforces it, so the developer can open the file and find it. "Reads / writes" states the module's integration contract; "Gaps" lists what must exist before the screen opens with real data.</p>
+</section>
+
+<!-- 6.1 forms -->
+<section id="m-forms">
+<div class="mod">
+  <div class="mh"><div><h3>6.1 · The 8 vendor registration forms</h3><div class="file">Massage_BodyWorks_v26 · Caregiving_v18 · Postpartum_Meals_v13 · Lactation_Support_v16 · Emotional_Wellbeing_v16 · Movement_Exercise_v12 · Relaxation_Breathwork_v14 · Household_Assistance_v16</div></div><span class="pill v">Verified in code</span></div>
+  <div class="mb">
+    <p>All eight share one engine (same <code>state</code>, <code>SECTIONS</code>, <code>blockRows()</code>, <code>offers()</code>, <code>doSubmit()</code>) with a family-specific <code>DATA</code> block. They are the vendor-facing truth for what can be sold; the catalogue is derived from them (R1).</p>
+    <div class="io2">
+      <div><b>Reads (must come from Config)</b> Areas, nationalities, languages, contact periods, care types, techniques, focus, durations, modes, shifts, repeat modes, discount presets, distance bands, commission 12%, PayLater 3%/3%, attachment checklist, QA/training/onboarding checklists, readiness clauses, T&amp;C text.</div>
+      <div><b>Writes</b> <code>hawwa.catalogueDraft</code> (offers, packages, bundles, safety screening, listing), <code>hawwa.vendors</code> (company, coverage, transport, payment terms, PayLater, affiliate, documents with expiry), <code>hawwa.staff</code> (declared roster + service map).</div>
+    </div>
+    <table>
+      <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BR-VF-01</td><td>One registration per service family; 13 sections (Company · Services &amp; Packages · Pricing &amp; Commission · Transportation · Scope of Work · Quality Assurance · Contractual &amp; Payment · Affiliate Programme · Training &amp; Staff · Attachments · Declaration · Terms &amp; Conditions · Review). Progress % is computed over ~22 required signals; a submission under 80% asks for confirmation.</td><td><span class="src">SECTIONS</span><span class="src">computeProgress()</span><span class="src">doSubmit()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-VF-02</td><td><b>Permutation engine.</b> A service block = one technique / care service for one care type. Rows = block.focuses × block.durations minus explicitly excluded combos (<code>comboId(block, technique, focus, dur)</code>). Offers = rows × modes where a unit price &gt; 0 is entered for that mode (<code>priceKey(rowId|mode)</code>). Each row carries eligibility (n + unit; per-row override else block default), days[], shifts[], repeat (every N days / N per week / N per month). Multi-select in one block never leaks into another.</td><td><span class="src">blockRows()</span><span class="src">allRows()</span><span class="src">offers()</span><span class="src">eligOf()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-VF-03</td><td>Packages = one offer × sessions × (1 − discount); bundles = Σ(offer × qty) × (1 − discount). Discount presets 0 / 5 / 10 / 15 / 20 %. A package's estimated span is derived from the row's repeat cadence.</td><td><span class="src">pkgValue()</span><span class="src">bundleValue()</span><span class="src">DISC_PRESETS</span><span class="src">spanText()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-VF-04</td><td>Commission breakdown per unit / package / bundle: commission = 12 % of value; on PayLater bookings a further 3 % is deducted from the vendor and HAWWA absorbs 3 %; vendor net = value − commission (− PayLater share). "Client pays the same price either way."</td><td><span class="src">COMMISSION=0.12</span><span class="src">PAYLATER=0.03</span><span class="src">PAYLATER_HAWWA=0.03</span><span class="src">recalcBreakdown()</span></td><td><span class="pill c">CF-02 · CF-03 · CF-06</span></td></tr>
+        <tr><td class="id">BR-VF-05</td><td>Listing visibility per block: <b>Care plan only</b> / <b>Instant booking only</b> / <b>Both</b>. Instant requires the shortest acceptable notice (hours); an instant slot shown is a slot that must be honoured.</td><td><span class="src">BOOKING_MODES</span><span class="src">bookingOf()</span><span class="src">instantNotice</span></td><td><span class="pill c">CF-14</span></td></tr>
+        <tr><td class="id">BR-VF-06</td><td>Safety screening per block is mandatory: at least one pre-treatment check, a ≥ 20-char "what happens when a check is positive", and a ≥ 20-char medical-clearance policy when the technique or focus is on the clearance list (massage: hammam, steam, herbal compress, belly binding, abdomen). Movement, Meals (allergens) and Relaxation carry their own <code>CONTRA</code> lists; Emotional Wellbeing declares screening tools (EPDS, PHQ-9/2, GAD-7, Whooley, PASS, DASS-21, PBQ, City BiTS) and who administers them.</td><td><span class="src">CONTRA</span><span class="src">CLEAR_TECH</span><span class="src">CLEAR_FOCUS</span><span class="src">needsClearance()</span><span class="src">SCREENERS</span><span class="src">SCREEN_ADMIN</span></td><td><span class="pill c">CF-17</span></td></tr>
+        <tr><td class="id">BR-VF-07</td><td>Client intake questions per block (suggested questions, choice questions need ≥ 2 options) and an optional pre-session contact whose purpose must be stated.</td><td><span class="src">SUGGESTED_QS</span><span class="src">asksOf()</span><span class="src">contactOn()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-VF-08</td><td>Transportation: included <b>Yes</b> or <b>No</b>. If No, a fee per distance band (0–5 … 50–60 km, eight bands) and a pinned base location (map pin or lat/lng) are required.</td><td><span class="src">DIST_BANDS</span><span class="src">transportOk()</span><span class="src">setPin()</span></td><td><span class="pill c">CR-16</span></td></tr>
+        <tr><td class="id">BR-VF-09</td><td>Contact hours: seven periods (05–08, 08–11, 11–14, 14–17, 17–20, 20–23, overnight 23–05); total contact hours/day is exported. Service shifts use the same six daytime windows; Caregiving and Household add Overnight.</td><td><span class="src">CONTACT_PERIODS</span><span class="src">SHIFTS</span></td><td><span class="pill c">CR-03</span></td></tr>
+        <tr><td class="id">BR-VF-10</td><td>Staff &amp; capacity: at least one staff member; capacity/month = Σ(hours/day × days/week × 4) ÷ chosen session length; each staff member is mapped to the services they can deliver.</td><td><span class="src">recalcCapacity()</span><span class="src">WEEKS_PER_MONTH=4</span><span class="src">staffServices()</span></td><td><span class="pill c">CR-15</span></td></tr>
+        <tr><td class="id">BR-VF-11</td><td>Documents: CR, trade licence and establishment card <b>numbers</b> are required; any licence/certificate/insurance/clearance file needs an expiry date or "does not expire"; an expired file blocks submission. Client references (min 2) and a sample record template are on every checklist.</td><td><span class="src">ATTACH_ITEMS</span><span class="src">DOC_NUMBERS</span><span class="src">expiryRule()</span><span class="src">fileState()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-VF-12</td><td>Quality assurance, training and onboarding checklists must be confirmed in full; three readiness clauses are mandatory (nominate staff for HAWWA training; training completion is mandatory before deployment; staff available within 10 days of notice).</td><td><span class="src">GROUP_DEFS</span><span class="src">READINESS</span><span class="src">groupComplete()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-VF-13</td><td><b>Payment schedule:</b> HAWWA default 20 % on booking, 80 % on delivery, settled within 10 business days of plan completion. A vendor may <i>request</i> full payment before delivery (100 / 75 / 50 %) with a reason, a ≥ 40-char justification, optional documents and an acknowledgement that the standard schedule applies until HAWWA confirms in writing.</td><td><span class="src">payterms.mode</span><span class="src">payterms.pct</span><span class="src">doSubmit() validations</span></td><td><span class="pill c">CF-05 · CR-12</span></td></tr>
+        <tr><td class="id">BR-VF-14</td><td>Refund clause: if the client cancels, the vendor refunds the advance to HAWWA "per the cancellation policy" — the policy itself is not defined anywhere in the drop.</td><td><span class="src">§7 Payment &amp; settlement</span></td><td><span class="pill c">CF-16</span></td></tr>
+        <tr><td class="id">BR-VF-15</td><td>PayLater visibility is a vendor opt-in: Yes → offerings shown to PayLater clients with 3 % deducted on those bookings only; No → hidden from PayLater clients, nothing deducted.</td><td><span class="src">paylater.optin</span><span class="src">payLaterOptIn()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-VF-16</td><td>Vendor Affiliate Programme opt-in: 5 % commission on the sum of <i>other</i> services a referred client books, never on the vendor's own service through the platform.</td><td><span class="src">affiliate.optin</span><span class="src">§8</span></td><td><span class="pill c">CF-09 · CR-10</span></td></tr>
+        <tr><td class="id">BR-VF-17</td><td>"Continuing outside HAWWA": commission is due on bookings arranged, customised or managed through HAWWA; a client may continue directly with the vendor and HAWWA does not restrict that — but such an engagement has no care plan, no verified assignment, no records, no escalation, no payment protection.</td><td><span class="src">§7 Standard terms</span></td><td><span class="pill c">CF-08</span></td></tr>
+        <tr><td class="id">BR-VF-18</td><td>Demand-led scaling: allocations grow with performance, availability and declared capacity; no over-commitment beyond declared safe capacity; volume contingent on KPIs (punctuality, hygiene, satisfaction). Declaration and T&amp;C need signatory name, designation, date and acknowledgement.</td><td><span class="src">§12</span><span class="src">decl10 / decl11</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-VF-19</td><td>Submission output is a JSON built by <code>buildSubmission()</code> and downloaded; import of a previous JSON migrates legacy keys (techniques→technique, mode labels→keys, shift labels→ids). <b>Target:</b> replace the download with a write to <code>catalogueDraft</code>/<code>vendors</code> and <code>catalogue:filed</code>; keep JSON export as a secondary "download my copy".</td><td><span class="src">buildSubmission()</span><span class="src">exportJSON()</span><span class="src">#importFile</span></td><td><span class="pill d">DS-03</span></td></tr>
+      </tbody>
+    </table>
+
+    <h4>Where the eight forms differ — the permutation axes per family</h4>
+    <table class="tight">
+      <thead><tr><th>Form</th><th>Care types</th><th>Technique / service list</th><th>Focus / duties</th><th>Durations</th><th>Modes</th><th>Family-specific lookups</th></tr></thead>
+      <tbody>
+        <tr><td>Massage &amp; Body Works</td><td>Postpartum · Prenatal · Baby &amp; infant · General wellness</td><td>10 techniques (General, Swedish, Ayurvedic, Thai, traditional postpartum, belly binding, Moroccan/Turkish hammam, herbal compress, steam/herbal bath)</td><td>14 focus areas</td><td>30 · 45 · 60 · 90 · 120 min</td><td>In-home · At vendor venue</td><td>CLEAR_TECH/CLEAR_FOCUS clearance triggers</td></tr>
+        <tr><td>Caregiving</td><td>Postpartum mother · Newborn &amp; infant · Mother &amp; baby · Twins · Training</td><td>Day care · Night care · Traditional postpartum care · Live-in care · Nanny/Caretaker training; clinical services (maternity nurse day/night, NICU nurse, post-caesarean nursing, midwifery visit)</td><td>DUTIES list</td><td>4 · 6 · 8 · 10 · 12 h; live-in 24 h</td><td>Client's home · Your facility · Online</td><td>LEVELS non-clinical/clinical · CLINICIAN_TYPES · ARRANGEMENTS live-out/live-in · DAY_PRESETS 1/6/12/18/24/28</td></tr>
+        <tr><td>Postpartum Meals</td><td>Mother's recovery · Family · Mother &amp; family · Antenatal · Therapeutic</td><td>Full-day plan · Lunch &amp; dinner · Single meal · Confinement soups &amp; drinks · Snacks &amp; beverages · À la carte</td><td>AREAS list</td><td>1 · 2 · 3 · 4 · 5 (meals/day)</td><td>Delivered · Collected from kitchen</td><td>FORMATS mother/household · GROUP_BASIS per person/whole · MENU_CYCLES · SESSION_PRESETS 7/14/21/30/40 · CUISINES (12)</td></tr>
+        <tr><td>Lactation Support</td><td>Antenatal · Postpartum · Ongoing &amp; weaning · Education</td><td>Initial consultation · Follow-up · Education session · Pumping &amp; storage · Return-to-work plan · Weaning</td><td>AREAS list</td><td>30 · 45 · 60 · 90 · 120 min</td><td>In-home · Clinic · Online video</td><td>FORMATS 1:1/group · GROUP_BASIS · IBCLC certifications</td></tr>
+        <tr><td>Emotional Wellbeing</td><td>Antenatal · Postpartum · Ongoing · Loss · Education</td><td>Initial assessment · Follow-up counselling · Standalone session · Wellbeing class · Partner &amp; couples · Return-to-work</td><td>AREAS list</td><td>30 · 45 · 60 · 90 min</td><td>In-home · Clinic · Secure video</td><td>SCREENERS (9 tools) · SCREEN_ADMIN · escalation protocol attachment · QCHP licences</td></tr>
+        <tr><td>Movement &amp; Exercise</td><td>Prenatal · Early postnatal · Ongoing · Mum &amp; baby · Programme</td><td>Assessment · Pilates mat · Pilates reformer · Yoga · Low-impact strength · Mobility/posture · Mum &amp; baby · Walking/outdoor</td><td>AREAS list</td><td>30 · 45 · 60 · 75 · 90 min</td><td>In-home · Studio · Live online · Outdoor/park</td><td>EQUIPMENT · EQUIP_BY vendor/client/studio · FORMATS · first-aid/CPR attachment</td></tr>
+        <tr><td>Relaxation &amp; Breathwork</td><td>Antenatal · Postpartum · Ongoing · Programme</td><td>Assessment · Guided breathwork · Body scan · Visualisation &amp; mindfulness · Sleep-focused · Restorative rest</td><td>AREAS list</td><td>20 · 30 · 45 · 60 · 90 min</td><td>In-home · Venue · Virtual</td><td>FORMATS · GROUP_BASIS · CONTRA</td></tr>
+        <tr><td>Household Assistance</td><td>Postpartum · General · Training</td><td>Cleaning · Cooking · Cooking support (prep only) · Nanny — sibling care · Housekeeping training · Cooking &amp; food-safety training (cook and cook-support are mutually exclusive)</td><td>DUTIES list</td><td>4 · 6 · 8 · 10 · 12 h; live-in 24 h</td><td>Client supplies · Vendor supplies (supply modes) + training at facility / online</td><td>ARRANGEMENTS · SERVICE_EXCLUSIVE · RESIDENCES (Studio…Villa) · CUISINES · food-handling certificates</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn"><b>Modes are not one list</b> "Mode" means delivery place for six families, delivery/collection for Meals and who supplies consumables for Household. The catalogue needs two attributes — <code>deliveryMode</code> and <code>supplyMode</code> — rather than one (CR-04).</div>
+  </div>
+</div>
+</section>
+
+<!-- 6.2 services -->
+<section id="m-services">
+<div class="mod">
+  <div class="mh"><div><h3>6.2 · Services Management v23 (2)</h3><div class="file">HAWWA_Services_Management_v23__2_.html · 22 screens: Dashboard · Issues · Service catalogue · Vendors &amp; staff · Registrations · Compliance · Vendor evaluation · Staff performance · Packages · Care plans · Service pricing · Price book · Simulator · Availability · Statistics · Lookup library · Configuration · Audit + Registration form · Approvals · Care plan preview</div></div><span class="pill v">Verified in code</span></div>
+  <div class="mb">
+    <div class="io2">
+      <div><b>Reads</b> <code>catalogueDraft</code> (filings), <code>config</code> (lookups, FEES, capacity rules, zones, modifiers), reviews, <code>carePlans</code> (booking log &amp; lifecycle).</div>
+      <div><b>Writes</b> <code>catalogue</code> (offer status Pending → Live/Rejected), <code>vendors</code> (status, per-vendor commission, evaluation), <code>staff</code>, price rules &amp; versions, audit.</div>
+    </div>
+    <table>
+      <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BR-SM-01</td><td><b>Commercial model</b> in one place: commission 12 %; PayLater +3 % vendor commission; management fee 3 % charged to the <i>client</i> on top and collected as a separate transaction; advance 20 % of vendor payout at booking; balance within 10 business days of completion; minimum engagement 2 months on caregiving. <code>split()</code>: vendorPayout = subtotal − commission; clientPays = subtotal + mgmt; hawwaEarns = commission + mgmt.</td><td><span class="src">FEES</span><span class="src">split()</span><span class="src">splitFor()</span></td><td><span class="pill c">CF-02 · CF-03 · CF-15</span></td></tr>
+        <tr><td class="id">BR-SM-02</td><td>The catalogue is <b>derived</b> from vendor declarations: L1 group → L2 category → L3 sub-service → L4 vendor offer. A node is only real if the level below exists; roll-ups sum only what is deliverable. Availability is the union of what vendors declared, never typed.</td><td><span class="src">SEED → CATS/SUBS/OFFERS</span><span class="src">treeNodes()</span><span class="src">availOf()</span></td><td><span class="pill c">CF-01 · CR-02</span></td></tr>
+        <tr><td class="id">BR-SM-03</td><td>Offer approval: a submitted offer is <code>Pending</code>; approve → <code>Live</code> (sub-service goes Live on its first approved offer, "it is in the care plan filters now"); send back → <code>Rejected</code>. Every decision is audited. The nav badge counts Pending offers.</td><td><span class="src">apDecide()</span><span class="src">AUDIT</span><span class="src">drawNav override</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-SM-04</td><td>The file also contains an <b>embedded registration form</b> that creates sub-services (<code>&lt;cat&gt;_c&lt;n&gt;</code>) and offers with bases, hour bands, modes, windows, scope, eligibility and repeat — a second, different registration model from the eight forms.</td><td><span class="src">rfSubmit()</span><span class="src">RF</span></td><td><span class="pill c">CF-01</span></td></tr>
+        <tr><td class="id">BR-SM-05</td><td>Per-vendor commission override (launch partner 10 % for 90 days, negotiated rates); default is the platform rate; every figure touching that vendor reads the override, not the constant.</td><td><span class="src">VCOMM</span><span class="src">VCOMM_UNTIL</span><span class="src">commFor()</span></td><td><span class="pill c">CF-06</span></td></tr>
+        <tr><td class="id">BR-SM-06</td><td><b>Pricing rule engine.</b> A service has a rule set, not a price. Resolution walks Service → Mode → Coverage → Duration → Frequency → Time → Stage, keeps every matching rule, picks the most specific; a tie goes to the cheaper rule. Modifiers then apply in fixed order: Night +15 %, Weekend (Fri/Sat) +10 %, Public holiday +25 %, Emergency QAR 150, Additional person QAR 80, Equipment QAR 60, Travel per policy. Virtual is seeded at 72 % of base.</td><td><span class="src">PRICE_RULES</span><span class="src">resolvePrice()</span><span class="src">specificity()</span><span class="src">MODIFIERS</span></td><td><span class="pill c">CF-18</span></td></tr>
+        <tr><td class="id">BR-SM-07</td><td><b>Capacity</b> is a property of the service, capped by the declared working day (8/10/12 h): caretaking 1 booking/day, household 1–2 by hours, cleaning/cooking 2, lactation 3 sessions, relaxation 3, massage 3, kitchen 40 meal plans/day; 6 working days (kitchen 7). Group series multiply capacity by ratio 1:8. Capacity comes from named, deployed people, not a headcount.</td><td><span class="src">CAPRULES</span><span class="src">WORKHOURS</span><span class="src">RATIO</span><span class="src">DEPLOY</span><span class="src">capacityOf()</span></td><td><span class="pill c">CR-15</span></td></tr>
+        <tr><td class="id">BR-SM-08</td><td>Ratings are earned, never entered: staff = mean of their reviews; vendor = staff weighted by delivered volume; sub-service = mean across deliverers; category = mean across subs.</td><td><span class="src">REVIEWS</span><span class="src">recomputeRatings()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-SM-09</td><td>Compliance: every licence/certificate has a state (current / soon / lapsed); a lapsed licence means the people under it are unlicensed until renewed. Clinical vendors are those that declared a clinical service.</td><td><span class="src">docState()</span><span class="src">DOC_SOON</span><span class="src">clinical</span></td><td><span class="pill t">Suspension automation → BR-COMPLY-01</span></td></tr>
+        <tr><td class="id">BR-SM-10</td><td><b>Care plan lifecycle:</b> pre-booked (bought in pregnancy) → awaiting payment → active → completed / cancelled. Activation is a payment event: on a 30/70 split it raises the 30 % deposit request; the plan goes live only when the deposit is paid; the vendor advance (20 %) is released at activation and "nothing is released until the deposit clears".</td><td><span class="src">PSTAT</span><span class="src">activatePlan()</span><span class="src">doRequest()</span><span class="src">markPaid()</span></td><td><span class="pill c">CF-04 · CF-05</span></td></tr>
+        <tr><td class="id">BR-SM-11</td><td>Travel is inclusive by default and declared per offer; an area surcharge is a zone property (Doha core 0 · Greater Doha 25 · Outer 60) shown to the mother as a separate line.</td><td><span class="src">ZONES</span><span class="src">zoneFee()</span><span class="src">travelIncluded</span></td><td><span class="pill c">CR-16</span></td></tr>
+        <tr><td class="id">BR-SM-12</td><td>HAWWA maintains the vendor record from this side (hours, staff, coverage, price) because the vendor portal is not always current; every change is audited with before, after and reason; price changes create a new version that supersedes rather than overwrites.</td><td><span class="src">audit()</span><span class="src">PRICEHIST</span><span class="src">priceVersions()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-SM-13</td><td>Vendor evaluation is per service category on seven weighted dimensions (company 15 · scope 20 · pricing 15 · QA 20 · contract 10 · training 10 · docs 10); the opening score becomes the rolling quality rating moved by live performance. Links to the live evaluation forms are configurable placeholders.</td><td><span class="src">SEED.dims</span><span class="src">buildEvals()</span><span class="src">rollingScore()</span><span class="src">EVAL_LINKS</span></td><td><span class="pill c">CF-20</span> <span class="pill d">DS-05</span></td></tr>
+        <tr><td class="id">BR-SM-14</td><td>The lookup library is "one registry read by every portal; nothing enumerable is free text" — 21 typed lookups (delivery mode, coverage type, municipality, day, time period, duration, frequency, booking type, lead time, client type, care stage, birth type, provider gender, language, qualification, experience, verification, equipment, setup, travel policy, travel fee type).</td><td><span class="src">LOOKUPS</span><span class="src">LK()</span></td><td><span class="pill c">CR-01 · CR-03 · CR-04</span></td></tr>
+        <tr><td class="id">BR-SM-15</td><td>Period control scales figures because nothing in the demo data is timestamped; once wired it becomes the date range of the query. "Open in CRM" needs a CRM base URL and opens <code>/clients/&lt;planId&gt;</code>.</td><td><span class="src">PERIOD</span><span class="src">pScale()</span><span class="src">CRM_BASE</span><span class="src">openInCRM()</span></td><td><span class="pill d">DS-04</span></td></tr>
+        <tr><td class="id">BR-SM-16</td><td>Two average values are always separated: average booking value (revenue ÷ bookings) and average care-plan value (plan ÷ plans).</td><td><span class="src">aovOf()</span><span class="src">planStats()</span></td><td><span class="pill v">Verified</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- 6.3 config -->
+<section id="m-config">
+<div class="mod">
+  <div class="mh"><div><h3>6.3 · Configuration v24</h3><div class="file">HAWWA_Configuration_v24.html · Sections A (business rules) · B (master data) · C (automation) · F (calculation engine) · D (service &amp; vendor) · E (enforcement &amp; decisions) · Deactivated · Overview &amp; conflicts</div></div><span class="pill v">Verified in code</span></div>
+  <div class="mb">
+    <p>Configuration is already the richest rule source in the drop. It carries 16 platform invariants, 12 open decisions (D1–D12) and a conflicts screen of its own. The integration task is to make every other module <i>read</i> these values instead of holding its own (Section 9).</p>
+    <table>
+      <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BR-CFG-01</td><td>Global parameters: QAR; VAT 0 %; English default with RTL; business hours 08:00–20:00; working days Sun–Thu; Asia/Qatar; PII retention 36 months; audit retention 60 months; consent required; sensitive-data masking; 20-min session timeout; MFA for staff; 2-decimal rounding.</td><td><span class="src">GLB-001…014</span></td><td><span class="pill c">CR-03 · CR-14 · CR-17</span></td></tr>
+        <tr><td class="id">BR-CFG-02</td><td>Lead scoring (A2): source quality, due-date proximity, consultation booked, service selected, engagement, budget, inactivity decay −5/week; bands Hot ≥ 70 / Warm 40–69 / Cold &lt; 40, each firing actions. Weights "must total 100".</td><td><span class="src">LSC-001…007</span><span class="src">LSB-*</span><span class="src">SCORES</span></td><td><span class="pill c">CR-08</span></td></tr>
+        <tr><td class="id">BR-CFG-03</td><td>Money (A5): package discount 10 %; split 30 % at Service Selection / 70 % at Care Plan Activation (birth confirmed); PayLater settlement 15 days; management-fee basis = total service value and always a <b>separate</b> transaction; PayLater provider fee 3 %; margin-variance alert 0.5 pt; discounts absorbed by HAWWA margin only; 30-day rate-change notice, new bookings only; overdue grace 2 days; referral fee per affiliate; refund window 7 days, default wallet credit; consultation fee 0.</td><td><span class="src">PAY-003…022</span></td><td><span class="pill c">CF-02 · CF-03 · CF-04 · CF-07 · CF-16</span></td></tr>
+        <tr><td class="id">BR-CFG-04</td><td>Vendor constants (D1): commission 12 % (no markup — vendor price is package value); PayLater additional 3 % (to 15 %); client management fee 3 % "invoiced together with the package"; introductory 10 % at admin discretion; vendor-referred client commission 0 %; payout advance 20 %; payout balance on completion.</td><td><span class="src">VC-001…007</span></td><td><span class="pill c">CF-03 · CF-09</span></td></tr>
+        <tr><td class="id">BR-CFG-05</td><td>Booking &amp; scheduling (A6): initial consultation 60 min, follow-up 45; slot buffer 15; max 8 consultations/consultant/day; live calendar only; double-booking blocked; reschedule/cancel cut-off 24 h; no-show grace 15 min; reminders 24 h &amp; 1 h; auto-assign by workload; pre-birth check-in 14 days; substitution notice 12 h.</td><td><span class="src">BKG-001…016</span></td><td><span class="pill c">CR-13</span></td></tr>
+        <tr><td class="id">BR-CFG-06</td><td>Scheduling &amp; assignment (D2): hold window 14 days before and after due date; hold length 1 day/session (caregiver) or 3 days/session (other); cover ceiling 30 %; cover auto-fill "fewest carers"; resident rest day Friday with named relief; pack spacing min 3 / target 3–5 days; day caps massage 3, mindfulness 3. Availability precedence: rest day → HAWWA booking → external/leave → pre-birth hold → available.</td><td><span class="src">SCH-001…013</span><span class="src">AVAILPREC</span><span class="src">BLOCKS</span></td><td><span class="pill t">Target for Master Calendar</span></td></tr>
+        <tr><td class="id">BR-CFG-07</td><td>Locked fields — the vendor may never change: session count, hours, price (never visible in the vendor portal), archetype (snapshot at confirmation), delivery mode. Session states include "Awaiting HAWWA" (vendor marked delivered, HAWWA has not verified).</td><td><span class="src">LOCKED</span><span class="src">SESSST</span></td><td><span class="pill c">CF-13</span></td></tr>
+        <tr><td class="id">BR-CFG-08</td><td>Delivery archetypes govern verification and capacity units: hourly (service days/month, 26), resident (resident days, 24, weekly welfare check), session (3/practitioner/day), pack (8-week expiry; completes when every session verified), team (2 visits/team/day, lead signs off), fulfil (delivery confirmation replaces verification).</td><td><span class="src">ARCH</span><span class="src">ARCHCAPS</span></td><td><span class="pill c">CR-15</span></td></tr>
+        <tr><td class="id">BR-CFG-09</td><td>Vendor gates (hard): trade licence, public liability insurance, police clearance for all staff, signed NDA &amp; non-circumvention. Evaluation bands: ≥ 75 approve, 60–74 conditional with improvement plan, &lt; 60 reject.</td><td><span class="src">VGATES</span><span class="src">VBANDS</span></td><td><span class="pill c">CF-08 · CF-20</span></td></tr>
+        <tr><td class="id">BR-CFG-10</td><td><b>Platform invariants (E1)</b>, all to be enforced by code, not process: BR-SPLIT-01 two transactions per booking · BR-SPLIT-02 management fee never financed · BR-SPLIT-03 cancellation symmetry · BR-COM-01 commission deducted on every sale · BR-COM-02 PayLater uplift automatic · BR-PROFIT-01 net-margin alert · BR-DISC-01 discounts reduce HAWWA margin only · BR-VENDOR-01 introductory rate needs admin confirmation · BR-TRANS-01 fee shown as a separate invoice line · BR-AUDIT-01 every fee calculation logged · BR-CIRC-01 non-circumvention · BR-DATA-01 vendor data separation · BR-ESCROW-01 vendor share released on verified delivery · BR-COMPLY-01 compliance lapse suspends allocation · BR-SUB-01 substitution proposed before the gap · BR-CLIN-01 no clinical claim in HAWWA material.</td><td><span class="src">ENFORCE</span></td><td><span class="pill t">Target — enforce in hawwa-core</span></td></tr>
+        <tr><td class="id">BR-CFG-11</td><td>Roles &amp; permissions (A9): 8 roles (Super Admin, CRM Mgr, Sales, Cust. Exp, Operations, Vendor Mgr, Finance, Mgmt) × 16 areas with F / E / V / N. Sensitive Health Data and Vendor Cost/Profit are restricted rows.</td><td><span class="src">ROLES</span><span class="src">RBAC</span></td><td><span class="pill c">CR-09</span></td></tr>
+        <tr><td class="id">BR-CFG-12</td><td>Publish-through: edits are tracked as <code>CHANGES</code> and take effect "across CRM, Client Portal, Vendor Portal &amp; Scheduler the moment they publish"; deactivated rules stay on history.</td><td><span class="src">publish()</span><span class="src">track()</span><span class="src">DEACTIVATED</span></td><td><span class="pill t">Emit config:changed</span></td></tr>
+        <tr><td class="id">BR-CFG-13</td><td>Open decisions carried from the v6 build (D1 live-in settlement · D2 food-pack commission · D3 capacity units · D4 cover ceiling · D5 hold spacing · D6 mode pricing · D7 mindfulness cap · D8 kitchen capacity · D9 deep-clean duration · D10 mode labels · D11 sub-hour sessions · D12 drag-to-reschedule) and seven internal conflicts on the Overview screen.</td><td><span class="src">DECISIONS</span><span class="src">CONFLICTS</span></td><td><span class="pill c">Cross-referenced in Section 7</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- 6.4 CRM -->
+<section id="m-crm">
+<div class="mod">
+  <div class="mh"><div><h3>6.4 · CRM / Business Development v42</h3><div class="file">HAWWA_CRM_BD_v42.html · Built to HAWWA_CRM_BusinessDevelopment_Requirements_v1 · 30 screens across Overview · CRM · Customers · Money · Experience · Attribution · Business development · Planning · Governance</div></div><span class="pill v">Verified in code</span></div>
+  <div class="mb">
+    <div class="io2">
+      <div><b>Reads</b> <code>config</code> (scores, lead sources, statuses, SLA), <code>carePlans</code> (value, items, status), <code>ledger</code> (payments), <code>consultations</code>.</div>
+      <div><b>Writes</b> <code>leads</code>, customers &amp; journey timestamps, consultations &amp; outcomes, tickets, feedback, partners &amp; terms, campaigns, budgets, milestones, affiliate agreements, referral verification, payouts raised, audit.</div>
+    </div>
+    <table>
+      <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BR-CRM-01</td><td><b>Attribution spine</b>: Source Type → Lead Source → Sub-source → Campaign (L1–L4). BR-01 a lead cannot be saved without a complete, active path; BR-02 every node needs a valid parent; BR-07 every source needs an owner and an active flag; BR-08 a deactivated source stays on historical leads but is not offered to new ones.</td><td><span class="src">NODES</span><span class="src">LEAD_RULES[0]</span><span class="src">reattribute()</span></td><td><span class="pill c">CR-07</span></td></tr>
+        <tr><td class="id">BR-CRM-02</td><td>BR-03 attribution locks the moment a lead is Won; a Won lead is read-only and cannot move back; revenue credit follows any earlier change.</td><td><span class="src">isLocked</span><span class="src">reattribute()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-CRM-03</td><td>Lead status (7): New Lead → Consultation → Service Selection → Care Plan Draft → Won · Follow-Up / No Response · Lost. Stage-exit rules: source recorded; contact logged before consultation; consultation attended before selection; ≥ 1 service selected before draft; plan confirmed before Won.</td><td><span class="src">LSTATUS</span><span class="src">LEAD_RULES</span></td><td><span class="pill c">CF-12</span></td></tr>
+        <tr><td class="id">BR-CRM-04</td><td>Client journey (11 stages, timestamped): Enquiry → Contacted → Consultation scheduled → attended → Services selected → Care plan confirmed → Booked (30 % or full) → Active → In service → Feedback → Repeat. Each stage fires actions (assign owner, SLA start, reserve slot, reminders…).</td><td><span class="src">JOURNEY</span><span class="src">CUSTOMERS[].ts</span><span class="src">stageInfo()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-CRM-05</td><td>Consultation outcomes are mastered, never free text, and each moves the lead or explains why not: No decision yet (5) · Progressing (7) · Closed won (3) · Closed lost (4). Bookable types (6) mirror the public flow; internal call types (5) are never offered on the website.</td><td><span class="src">CN_OUTCOMES</span><span class="src">CN_STAGE</span><span class="src">CN_BOOKABLE</span><span class="src">CN_INTERNAL</span></td><td><span class="pill c">CR-13</span></td></tr>
+        <tr><td class="id">BR-CRM-06</td><td>A booking on the website creates the lead (or links to an existing one by name); consultants are matched to language; capacity and leave per staff; team calendar with day/week/month.</td><td><span class="src">leadFromConsult()</span><span class="src">STAFFCAP</span><span class="src">consultsForStaff()</span><span class="src">BOOKING_URL</span></td><td><span class="pill d">DS-06 · DS-10</span></td></tr>
+        <tr><td class="id">BR-CRM-07</td><td><b>Lead scoring engine</b> ("every value read from the Configuration Portal"): weights source 25 · due date 20 · consultation progress 20 · selection 15 · engagement 10 · budget 10; source points Strategic Partner 100, Referral 100, Corporate 80, Events 60, Marketing 50, Direct 20; due bands ≤ 4 wk 100 / 5–12 wk 60 / &gt; 12 wk 20; budget ≥ 20k 100 / 10–20k 60 / &lt; 10k 20; recalculated on every lead event and nightly for decay; DC-06 resolved: Won leads stop decaying.</td><td><span class="src">SCORECFG</span><span class="src">scoreLead()</span></td><td><span class="pill c">CR-08</span></td></tr>
+        <tr><td class="id">BR-CRM-08</td><td>Budget: BR-04 spend beyond approved needs approval; a category's children may not exceed it; BR-06 a campaign cannot be Approved without owner, budget, targets and dates; BR-05 partner renewal alerts at 90/60/30 days.</td><td><span class="src">BUDGET</span><span class="src">approveCamp()</span><span class="src">renewalDays()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-CRM-09</td><td>Partner commercial terms are structured — kind Commission / Fee / Rent / Bulk payout; unit % or QAR; per sale / month / transaction / lead / custom; billing text (e.g. Sidra rent QAR 6,000/month Net 15; Elite Medical 8 % of verified plan value Net 30; QatarEnergy employer-funded, invoiced to employer).</td><td><span class="src">PARTNERCOMM</span><span class="src">COMMKINDS</span><span class="src">COMMPER</span></td><td><span class="pill t">→ Finance partner payables (R7)</span></td></tr>
+        <tr><td class="id">BR-CRM-10</td><td><b>Affiliates:</b> tiers Standard 8 % (0+), Preferred 10 % (5+), Strategic 12 % (12+), Client referral flat QAR 200; agreements Net 30 from verified plan activation; BR-12 commission is earned only once the plan is verified Won <i>and paid</i>; payouts are raised per affiliate over verified, unpaid referrals with a settlement reference.</td><td><span class="src">AFFTIERS</span><span class="src">REFERRALS[].verified</span><span class="src">raisePayout()</span></td><td><span class="pill c">CF-10 · CR-10</span></td></tr>
+        <tr><td class="id">BR-CRM-11</td><td>Complaints carry category, vendor, priority and an SLA clock (Investigating → Action required → Assigned → Resolved → Closed); feedback is scored on Service quality, Caregiver, Communication, Punctuality, Professionalism and linked to a stage and the delivering vendor.</td><td><span class="src">TICKETS</span><span class="src">TSTAT_TK</span><span class="src">RATING_DIMS</span></td><td><span class="pill t">→ Operations action queue (R6)</span></td></tr>
+        <tr><td class="id">BR-CRM-12</td><td>Money screen: per mother — package, split, deposit, balance, add-ons, PayLater status; <code>payInv()</code> marks an invoice paid and audits it. Balance is currently raised "before the first session" (Config flags this).</td><td><span class="src">paymentRows()</span><span class="src">payInv()</span></td><td><span class="pill c">CF-04</span></td></tr>
+        <tr><td class="id">BR-CRM-13</td><td>Open decisions register: DC-01 attribution model (first-touch implemented) · DC-02 influencer attribution · DC-03 ROI on non-lead events · DC-04 affiliate commission trigger · DC-05 budget re-forecast (resolved) · DC-06 decay after Won (resolved). Screens show the open caveat until resolved.</td><td><span class="src">DECISIONS</span><span class="src">decOf()</span></td><td><span class="pill c">Section 7</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- 6.5 booking -->
+<section id="m-booking">
+<div class="mod">
+  <div class="mh"><div><h3>6.5 · Client consultation booking (8)</h3><div class="file">HAWWA_Client_Consultation_Booking__8_.html · public 4-step flow: type &amp; mode → day → time → details → confirmation</div></div><span class="pill v">Verified in code</span></div>
+  <div class="mb">
+    <div class="io2">
+      <div><b>Reads</b> consultant roster, working days, hours, leave and existing bookings (from CRM schedule); BKG-* parameters; the eight categories and coverage areas verbatim.</div>
+      <div><b>Writes</b> <code>consultations</code> (held slot, reference <code>HW-YYMMDD-HHMM-nnn</code>), <code>leads</code> (new or linked), interests, maternal status (expecting → due date; arrived → date of birth), consent.</div>
+    </div>
+    <table>
+      <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BR-CB-01</td><td>Two kinds — Initial consultation 45 min, Care plan review 30 min — in three modes: at our office, at your home (10:00–16:00 only, on the hour, 30-min travel buffer), virtual (link by WhatsApp and email at booking and 1 h before).</td><td><span class="src">KINDS</span><span class="src">MODES</span><span class="src">VISIT_WINDOW</span></td><td><span class="pill c">CR-13</span></td></tr>
+        <tr><td class="id">BR-CB-02</td><td>A time shows only when at least one consultant is free for it (days, hours, leave, existing bookings, travel loss); Qatar week Sun–Thu with Saturday cover; half-hour grid; the slot is held for 15 minutes while she finishes.</td><td><span class="src">CONSULTANTS</span><span class="src">freeAt()</span><span class="src">slotsOn()</span><span class="src">hold()</span></td><td><span class="pill c">CR-14</span> <span class="pill d">DS-10</span></td></tr>
+        <tr><td class="id">BR-CB-03</td><td>Required: name, mobile (≥ 8 digits), valid email, address for home visits, a valid due date (expecting) or birth date (arrived), and consent. Gestation / postpartum stage is computed from that one date and shown live.</td><td><span class="src">submit()</span><span class="src">gestation()</span><span class="src">postpartum()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-CB-04</td><td>Areas of interest are the vendor registration categories verbatim ("do not reword — a mother's interest must map to a vendor's service"); "not sure yet" is allowed.</td><td><span class="src">INTERESTS</span><span class="src">setUnsure()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-CB-05</td><td>"Your details are never shared with a vendor — HAWWA holds the relationship throughout."</td><td><span class="src">screen4 copy</span></td><td><span class="pill t">Matches BR-DATA-01</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- 6.6 care plan -->
+<section id="m-careplan">
+<div class="mod">
+  <div class="mh"><div><h3>6.6 · Care plan &amp; service selection v16 (1)</h3><div class="file">HAWWA_Care_Plan_v16__1_.html · 5 steps: Booking → Questionnaire → Services → Review → Done · eight category intakes adapted onto one plan</div></div><span class="pill v">Verified in code</span></div>
+  <div class="mb">
+    <div class="io2">
+      <div><b>Reads</b> consultation &amp; lead context (<code>CTX</code>: reference, consultant, dates, due/birth, area, interests, lead id &amp; source), Live catalogue offers, staff roster, vendor PayLater opt-in, transport model, promo/gift codes, group-series schedules.</div>
+      <div><b>Writes</b> <code>carePlans</code> — every line with vendor, staff (named or "any"), duration, mode, window, start, eligibility, rate, discount, travel, total; the money block; the pay way; the plan reference; attachment to the lead and credit to its source.</div>
+    </div>
+    <table>
+      <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BR-CP-01</td><td>Steps open in order and stay open once reached: Questionnaire needs the booking; Services needs the questions answered; Review needs ≥ 1 service; Done needs a settlement choice and confirmation.</td><td><span class="src">STEPS</span><span class="src">stepOpen()</span><span class="src">WHYSHUT</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-CP-02</td><td>Context comes straight from the consultation booking "as it was confirmed" and the lead (LD-14, Strategic Partner › Hospital › Sidra › Maternity Referral, owner, captured date); nationality and home type are asked here, not at booking.</td><td><span class="src">CTX</span><span class="src">syncCTX()</span></td><td><span class="pill t">R3 wiring</span></td></tr>
+        <tr><td class="id">BR-CP-03</td><td>Every questionnaire axis holds a <i>set</i> of answers; matching runs in two modes she chooses — <b>all</b> (strict shortlist) or <b>any</b> — and only on the questions she actually answered, so area or language cannot let an irrelevant package through. Soft checks (start date) show in the ledger but never filter.</td><td><span class="src">selOf()</span><span class="src">matchOf()</span><span class="src">fitsAll()/fitsAny()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-CP-04</td><td><b>Eligibility &amp; start date.</b> Anchor = birth date if it has happened, else due date. Postpartum eligibility = anchor + n days/weeks/months; antenatal counts back from the due date (week n of a 40-week pregnancy) and never earlier than today. The service starts at the vendor's registered date or later if she asks.</td><td><span class="src">anchorDate()</span><span class="src">vendorStart()</span><span class="src">serviceStart()</span><span class="src">eligDays()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-CP-05</td><td>Quote = rate(duration) × sessions − package discount + travel (per-visit distance-band fee × sessions when the vendor charges by band; nil when included). Caregiving minimum engagement 2 months. Basis discounts d15/d30 apply to 15-day/4-weekend/14-day and 30-day bases.</td><td><span class="src">quote()</span><span class="src">bandFee()</span><span class="src">MIN_MONTHS=2</span><span class="src">basisDiscount()</span></td><td><span class="pill c">CF-15 · CR-16</span></td></tr>
+        <tr><td class="id">BR-CP-06</td><td><b>Money block</b> — every number on the last screen comes from one function: subtotal → promo discount (pct or flat) → net → management fee 3 % of net → gross → gift voucher applied against gross → amount due. Codes: HAWWA10 (10 %), MOTHER15 (15 % referral), FIRST100 (QAR 100), GIFT500/GIFT1000 (vouchers).</td><td><span class="src">planMoney()</span><span class="src">CODES</span><span class="src">applyCode()</span></td><td><span class="pill c">CF-07</span> <span class="pill d">DS-09</span></td></tr>
+        <tr><td class="id">BR-CP-07</td><td><b>Pay ways:</b> Send me the draft first (caregivers held 7 days, nothing charged) · Pay in full · 30 % now / 70 % "before care starts — when your baby arrives" · Pay Later — four instalments through the finance partner subject to approval, computed as gross × 1.03 ÷ 4. Pay Later is offered only if every vendor on the plan opted in.</td><td><span class="src">PAYWAYS</span><span class="src">payLaterOK()</span><span class="src">payLaterNote()</span></td><td><span class="pill c">CF-02 · CF-04 · CR-11</span></td></tr>
+        <tr><td class="id">BR-CP-08</td><td>On Done the plan gets a reference <code>CP-&lt;lead&gt;-&lt;4 digits&gt;</code>, is "attached to lead LD-nn and credited to" the last node of its source path, and is downloadable/printable as HTML. The plan is not written anywhere.</td><td><span class="src">step5()</span><span class="src">downloadPlan()</span><span class="src">printPlan()</span></td><td><span class="pill d">DS-03</span></td></tr>
+        <tr><td class="id">BR-CP-09</td><td>Staff: she names a person or leaves it to the vendor ("any"); a named person is locked for the line. Group series are fixed fortnightly slots (day, time, mode, capacity) rather than a roster; her first session is computed from her own dates and nudged onto the series' weekday; typical readiness 3 / 6 / 9 weeks after birth.</td><td><span class="src">pickStaff()</span><span class="src">SERIES_SLOTS</span><span class="src">START_CHOICES</span><span class="src">startOn()</span></td><td><span class="pill d">DS-08</span></td></tr>
+        <tr><td class="id">BR-CP-10</td><td>Enrolment counts ("94 mothers have this in their plan") are <b>placeholders</b> gated by <code>ENROL_LIVE=false</code> and a floor of 8; the file warns that a false volume claim is a regulated advertising problem. Do not enable until wired to active plan lines per sub-category.</td><td><span class="src">ENROL_LIVE</span><span class="src">ENROL_FLOOR</span><span class="src">enrolSeed()</span></td><td><span class="pill d">DS-07</span></td></tr>
+        <tr><td class="id">BR-CP-11</td><td>The adapter maps the eight intakes onto one plan (<code>CAT_MAP</code>) and uses <code>wellbeing</code> as the id for Emotional Wellbeing where every other file uses <code>emotional</code>.</td><td><span class="src">CAT_MAP</span></td><td><span class="pill c">CR-02</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- 6.7 calendar -->
+<section id="m-calendar">
+<div class="mod">
+  <div class="mh"><div><h3>6.7 · Master operations calendar (1)</h3><div class="file">HAWWA_Master_Calendar__1_.html · roles HAWWA / Vendor / Client · modes Gantt / Calendar · spans Month / 3 months / Whole plan · staff, teams &amp; assignment console · portal bridge</div></div><span class="pill v">Verified in code</span></div>
+  <div class="mb">
+    <div class="io2">
+      <div><b>Reads</b> <code>carePlans</code> (lines, sessions, cadence, staff choice, approved due date), <code>staff</code> (vendor, categories, languages), clients (due, birth), <code>config</code> SCH-* and availability precedence.</div>
+      <div><b>Writes</b> <code>calendar</code>: holds and sessions per line, staff locks (<code>lockFrom/lockTo</code>), conflicts, birth-drift decisions, reassignments, vendor moves.</div>
+    </div>
+    <table>
+      <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BR-MC-01</td><td>Role-scoped view: HAWWA sees everything narrowed by a client or vendor lens; a vendor sees only its own plans; a client sees only hers. The subject strip, legend and detail panel follow the lens.</td><td><span class="src">V.role</span><span class="src">scopePlans()</span><span class="src">subject()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-MC-02</td><td>Plan states: <b>Tentative hold</b> (dates reserved against the due date) → <b>Scheduled</b> (confirmed, not started) → <b>Care under way</b> → <b>Completed</b>. Session status is only scheduled / done.</td><td><span class="src">STATES</span><span class="src">planState()</span><span class="src">rebuild()</span></td><td><span class="pill c">CF-13</span></td></tr>
+        <tr><td class="id">BR-MC-03</td><td>A staff member belongs to one vendor and covers that vendor's categories. A named-person choice locks that person's diary for the line's window (<code>lockFrom</code>…<code>lockTo</code>); a conflict is two overlapping locks on one person and survives only when nobody on the bench is free.</td><td><span class="src">seedStaff()</span><span class="src">staffBusy()</span><span class="src">conflictsOf()</span><span class="src">allConflicts()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-MC-04</td><td><b>Birth drift.</b> When the birth lands on a different day from the approved due date, every line with a locked person needs a decision: keep locked (dates stay), move to birth (sessions rebuilt from the new date, lock moves with them), or reassign (same vendor, right category, free for the window, language match ranked first).</td><td><span class="src">drift()</span><span class="src">needsDecision()</span><span class="src">keepLocked()</span><span class="src">moveToBirth()</span><span class="src">reassign()</span><span class="src">bestMatches()</span></td><td><span class="pill t">→ Operations action (R6)</span></td></tr>
+        <tr><td class="id">BR-MC-05</td><td>Sessions for a line are generated from a start date every <code>svc.every</code> days for <code>sessions</code> count; the lock spans first to last session. Whole-plan span always includes today, the due date and the birth.</td><td><span class="src">rebuild()</span><span class="src">range()</span></td><td><span class="pill t">Use blk.days[] &amp; shifts from the plan line (R4)</span></td></tr>
+        <tr><td class="id">BR-MC-06</td><td>Spans are Month / 3 months / Whole plan; modes Gantt / Calendar. <b>There is no week view.</b> Day cells carry capacity shading.</td><td><span class="src">SPANS</span><span class="src">MODES</span><span class="src">paint()</span></td><td><span class="pill t">Add Week (R5)</span></td></tr>
+        <tr><td class="id">BR-MC-07</td><td>Portal bridge: one script carries a payload between portals through the URL hash and <code>sessionStorage 'hawwa.bus'</code>, shows a switcher in every portal and a banner saying where you came from.</td><td><span class="src">PORTALS</span><span class="src">send()</span><span class="src">readInbox()</span></td><td><span class="pill d">DS-12 — replace with shared store</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- 6.8 ops / vendor -->
+<section id="m-ops">
+<div class="mod">
+  <div class="mh"><div><h3>6.8 · Operations portal &amp; Vendor portal</h3><div class="file">HAWWA_Operations_Portal_Network_v21.html · HAWWA_Vendor_Portal_v21 (1).html — linked from the Admin Landing and the calendar bridge, <b>not in this drop</b></div></div><span class="pill d">Data source missing</span></div>
+  <div class="mb">
+    <p>Revision 1 read both files and found them "near-identical twins" driving an embedded calendar through <code>SCH={view, scope:'day'|'week'|'month', off}</code>, <code>schCalendar()</code>, <code>SESSIONS/PLANS</code> and <code>layDates(blk,start,n,staffId,hours)</code>. Those findings are carried below as targets and must be re-verified when the files are attached.</p>
+    <table>
+      <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BR-OP-01</td><td>Operations is where HAWWA admin operations run: allocation, the network, and <b>every item requiring a HAWWA action</b> in one prioritised queue (alert → warn → info) with a deep link to the owning record; an item clears when resolved.</td><td>your rule · Admin Landing tile</td><td><span class="pill t">Target R6</span></td></tr>
+        <tr><td class="id">BR-OP-02</td><td>Operations embeds the master calendar (scope: all) and deletes its own calendar and its own session generator.</td><td>your rule</td><td><span class="pill t">Target R5</span></td></tr>
+        <tr><td class="id">BR-OP-03</td><td>Verification is HAWWA's, not the vendor's: a vendor "delivered" mark becomes <i>Awaiting HAWWA</i>; only HAWWA verification (or the client's confirmation where configured) releases the vendor share.</td><td>Config SESSST · BR-ESCROW-01</td><td><span class="pill t">Target</span></td></tr>
+        <tr><td class="id">BR-VP-01</td><td>Vendor portal is where vendor operations run: own registration status, own catalogue, own sessions (mark delivered), own staff and availability blocks (external booking, leave), own earnings on its terms.</td><td>your rule · Admin Landing tile</td><td><span class="pill t">Target</span></td></tr>
+        <tr><td class="id">BR-VP-02</td><td>Vendor sees only what delivery requires: name, address, service notes — never price, payment terms, package value or PayLater status; cannot change session count, hours, price, archetype or mode; may reschedule a date only as a request.</td><td>Config BR-DATA-01 · LOCKED · D12</td><td><span class="pill t">Target</span></td></tr>
+        <tr><td class="id">BR-VP-03</td><td>Vendor portal embeds the master calendar with scope <code>vendor:{id}</code>, day / week / month, and never generates sessions locally.</td><td>your rule</td><td><span class="pill t">Target R5</span></td></tr>
+      </tbody>
+    </table>
+    <div class="gap ds"><span class="id3">DS-01 · DS-02</span>Attach both v21 files so the R5 extraction can be specified against real code. Until then treat every "Vendor/Ops" claim from revision 1 as unverified.</div>
+  </div>
+</div>
+</section>
+
+<!-- 6.9 finance -->
+<section id="m-finance">
+<div class="mod">
+  <div class="mh"><div><h3>6.9 · Finance portal v3</h3><div class="file">HAWWA_Finance_Portal_v3.html · Dashboard · KPIs · Revenue · Profitability · P&amp;L · Receivables · Vendor settlement · Commissions · Cost centres · Transactions · Payroll · Journal · Ledger · Trial balance · Statements · Cash flow · Cash forecast · Master data</div></div><span class="pill v">Verified in code</span></div>
+  <div class="mb">
+    <div class="io2">
+      <div><b>Reads</b> bookings "sourced from the CRM" (today seeded), vendor margin and settlement text, policy percentages, expenses, payroll.</div>
+      <div><b>Writes</b> journals (double entry against the chart of accounts), collections, settlements, expense workflow, payruns; action queue (collections, vendor due, approvals, margin).</div>
+    </div>
+    <table>
+      <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BR-FIN-01</td><td>Policy: client fee 3 %; default vendor margin 12 % (per-vendor 12–16 %); vendor sales commission 5 % (paid to a sales-eligible vendor on bookings it generated); gateway 2.2 % card / 3.5 % PayLater; PayLater settles in 10 days.</td><td><span class="src">POLICY</span><span class="src">VENDORS[].margin/settle/salesElig</span></td><td><span class="pill c">CF-02 · CF-06 · CF-09 · CR-12</span></td></tr>
+        <tr><td class="id">BR-FIN-02</td><td><b>Booking waterfall</b> per booking: clientTotal = base + 3 % fee; hawwaMargin = base × margin; vendorCost = base − margin; vendorSalesComm where vendor-generated; gateway on clientTotal; contribution = fee + margin − salesComm − gateway − other (0 if cancelled); vendor advance = 20 % of vendorCost, balance 80 %; vendorOutstanding tracks advance/balance paid flags.</td><td><span class="src">calc()</span></td><td><span class="pill c">CF-05</span></td></tr>
+        <tr><td class="id">BR-FIN-03</td><td>Chart of accounts (1000 Cash · 1100 AR Clients · 1150 PayLater Receivable · 2000 AP Vendors · 2100 Commissions Payable · 2300 Deferred Revenue · 4000 Vendor Margin · 4100 Client Service Fees · 5000 Cost of Service · 5100 Vendor Sales Commission · 5200 Gateway Fees · 6000–6900 opex). Every journal must balance.</td><td><span class="src">COA</span><span class="src">post()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-FIN-04</td><td>Posting rules: recognise Dr 1100 clientTotal / Cr 4100 fee + Cr 4000 margin + Cr 2000 vendor cost; gateway Dr 5200 / Cr 1000; sales commission Dr 5100 / Cr 2100; collections Dr 1000 / Cr 1100; settlements Dr 2000 / Cr 1000; payroll Dr 6000 / Cr 1000; opex by cost centre → account.</td><td><span class="src">seedLedger()</span><span class="src">collectFor()</span><span class="src">settleFor()</span><span class="src">ccToAccount()</span></td><td><span class="pill t">Recognise per verified session, not per month (R7)</span></td></tr>
+        <tr><td class="id">BR-FIN-05</td><td>Expense workflow Requested → Approved → Invoiced → Paid; only step ≥ Invoiced posts; recurring opex seeded monthly. Payroll runs one per closed month with gross = base + housing + transport + other.</td><td><span class="src">EXP_STEPS</span><span class="src">recordTxn()</span><span class="src">runPayroll()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-FIN-06</td><td>KPIs with RAG bands: contribution margin 62 %, take rate 15 %, net margin 9 %, opex ratio 56 %, payroll 46 %, collection rate 85 %, DSO 30 days, MoM growth 8 %.</td><td><span class="src">KPIS</span><span class="src">RAGBANDS</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-FIN-07</td><td>Action queue: uncollected delivered bookings (alert), vendor settlements due (warn), expenses awaiting approval (warn), contribution margin below threshold — these are HAWWA actions and must also appear in Operations.</td><td><span class="src">actionsQueue()</span></td><td><span class="pill t">→ R6</span></td></tr>
+        <tr><td class="id">BR-FIN-08</td><td>Only six categories exist (Caregiving, Massage, Lactation, Meals, Household, Movement); Emotional Wellbeing and Relaxation &amp; Breathwork are missing. No affiliate or partner payable exists — "Commissions" is vendor sales commission only. No T1/T2 split, no PayLater instalment schedule, no plan pay-way is read.</td><td><span class="src">CATS</span><span class="src">SCREENS.commissions</span></td><td><span class="pill c">CF-19</span> <span class="pill t">R7</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- 6.10 channels -->
+<section id="m-channels">
+<div class="mod">
+  <div class="mh"><div><h3>6.10 · Affiliate portal · Partner portal · Push Gift</h3><div class="file">HAWWA_Affiliate_Portal_6__1_.html · HAWWA_Partner_Portal_1.html · HAWWA_Push_Gift_2.html</div></div><span class="pill v">Verified in code</span></div>
+  <div class="mb">
+    <h4>Affiliate portal — the sales portal for referral sales</h4>
+    <table>
+      <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BR-AF-01</td><td>Each affiliate has a personal code (<code>HAWWA-SARA-2K9X</code>), tier and rate; commission is <b>5 %</b> of booked value; earnings calculator bounded by package range QAR 4,000–25,000.</td><td><span class="src">RATE=0.05</span><span class="src">ME.code/tier/rate</span><span class="src">PKG_MIN/MAX</span></td><td><span class="pill c">CR-10</span></td></tr>
+        <tr><td class="id">BR-AF-02</td><td>Referral pipeline: Code shared → Consultation booked → Consultation attended → Package booked → Service delivered → Commission paid. Commission is paid after delivery.</td><td><span class="src">STAGES</span><span class="src">REFERRALS[].stage</span></td><td><span class="pill c">CF-10 · CF-12</span></td></tr>
+        <tr><td class="id">BR-AF-03</td><td>Sales-role eligibility: ≥ 30 bookings or ≥ QAR 30,000 in a month; application captures reason, availability, languages and two acknowledgements.</td><td><span class="src">SALES_MIN_BOOKINGS</span><span class="src">SALES_MIN_VALUE</span><span class="src">perfEligible()</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-AF-04</td><td>Share &amp; invite (WhatsApp, email, copy), invite other partners into the programme, leaderboard by quarter/month/all-time, digital card with QR, profile with payout method &amp; account. Profile and invites persist only in <code>localStorage</code>.</td><td><span class="src">doAct()</span><span class="src">saveLocal()</span></td><td><span class="pill d">DS-15</span></td></tr>
+        <tr><td class="id">BR-AF-05</td><td>The page title and brand line read "Partner Portal"; the Admin Landing calls it the Affiliate (sales) portal.</td><td><span class="src">&lt;title&gt;</span></td><td><span class="pill g">Rename</span></td></tr>
+      </tbody>
+    </table>
+    <h4>Partner portal — every other lead source</h4>
+    <table>
+      <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BR-PT-01</td><td>Four payment models, mirroring the CRM partner records: Commission % (Elite Medical 8 %, Doha Doula 10 %), flat per conversion (client referral QAR 200 wallet credit), rent/retainer (Sidra QAR 6,000/month), non-monetary (Al Ahli print-only card).</td><td><span class="src">PARTNERS[].pay</span><span class="src">RATE_HINT</span></td><td><span class="pill v">Verified · = CRM PARTNERCOMM</span></td></tr>
+        <tr><td class="id">BR-PT-02</td><td>Referral stages: Referred → Consultation → Attended → Plan proposed → Plan booked → Delivered &amp; verified; a referral earns only when <code>verified</code>; payouts per period with reference; lead and revenue targets per partner.</td><td><span class="src">STAGES</span><span class="src">earnOf()</span><span class="src">tgtLeads/tgtRev</span></td><td><span class="pill c">CF-10 · CF-12</span></td></tr>
+        <tr><td class="id">BR-PT-03</td><td>Statement and agreement downloads, profile edit — toasts only.</td><td><span class="src">doAct()</span></td><td><span class="pill d">DS-03</span></td></tr>
+      </tbody>
+    </table>
+    <h4>Push Gift — gifting page</h4>
+    <table>
+      <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BR-PG-01</td><td>Gift mode <b>whole</b> (her whole plan) or <b>category</b> (one of the eight); amounts QAR 100 / 250 / 500 / 1,000 / 2,000 / 3,000 or custom; package range shown QAR 4,000–25,000.</td><td><span class="src">CATS</span><span class="src">AMOUNTS</span><span class="src">PKG_MIN/MAX</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-PG-02</td><td>Four steps: the gift → her details (name, mobile, email mandatory; message from presets or custom) → from (≥ 1 giver, optional group name) → preview &amp; send (link / other delivery). Code <code>HAWWA-PUSH-&lt;4 letters of first giver&gt;-&lt;4 random&gt;</code>; link <code>hawwa.qa/gift?code=</code>; "our care team will call you to book".</td><td><span class="src">STEPS</span><span class="src">next1..3()</span><span class="src">makeCode()</span><span class="src">giftLink()</span></td><td><span class="pill d">DS-09</span></td></tr>
+        <tr><td class="id">BR-PG-03</td><td>No payment is captured; export is a JSON. Target: capture payment (Finance deferred revenue 2300), register the voucher, create the lead with source Gift, and let the Care Plan redeem the exact code (today only GIFT500/GIFT1000 are recognised).</td><td><span class="src">exportJSON()</span></td><td><span class="pill t">R9</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- 6.11 client -->
+<section id="m-client">
+<div class="mod">
+  <div class="mh"><div><h3>6.11 · Client portal (draft 1 &amp; 2)</h3><div class="file">HAWWA_Client_Portal__2_.html is the working draft (superset of (1)) · Home · My Care Plan · Assessment · Wellness Tracker · Nutrition · Explore Services · My Bookings · Schedule &amp; timeline (Gantt / Month / Week) · My Caregiver · Payments — final file to be provided</div></div><span class="pill d">Draft · final pending</span></div>
+  <div class="mb">
+    <table>
+      <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BR-CL-01</td><td>Her records use the same shapes as Vendor and Services: a plan of lines, each a registered service with vendor, staff (named or vendor-allocated), eligibility rule (never a date), cadence, total sessions, rate, unit and scope.</td><td><span class="src">LINES</span><span class="src">SESS</span></td><td><span class="pill t">Read carePlans/calendar (R10)</span></td></tr>
+        <tr><td class="id">BR-CL-02</td><td>Progress is her goals, not a count of visits. Wellness is a daily check-in (mood, energy, sleep, water); the assessment repeats each fortnight; nutrition ties to the meals line.</td><td><span class="src">planPct()</span><span class="src">WELL</span><span class="src">ASK</span></td><td><span class="pill v">Verified</span></td></tr>
+        <tr><td class="id">BR-CL-03</td><td>Money: subtotal + 3 % management fee; payment plan as instalments (deposit, 2, 3, final) with due dates and paid/due/upcoming states.</td><td><span class="src">FEE.mgmt=3</span><span class="src">PAY.plan</span></td><td><span class="pill c">CR-11</span></td></tr>
+        <tr><td class="id">BR-CL-04</td><td>Change requests never write to the plan: "Ask to move this session" (earlier / later / different day / next week) and "Request a change" (keep them, change times / somebody else same vendor / different vendor / name a person / talk to me first) go to her care team; a named person cannot be swapped without asking her.</td><td><span class="src">askChange()</span><span class="src">reqChange()</span></td><td><span class="pill t">→ actionItems (R6)</span></td></tr>
+        <tr><td class="id">BR-CL-05</td><td>Explore shows what she could add at the vendor's price before the management fee; the eight categories are named exactly as the registration forms name them.</td><td><span class="src">OFFERS</span><span class="src">CATS</span></td><td><span class="pill t">Read Live catalogue</span></td></tr>
+        <tr><td class="id">BR-CL-06</td><td>Schedule &amp; timeline has Gantt, month and week views of her own sessions — a second calendar implementation that must become the shared component with scope <code>client:{id}</code>.</td><td><span class="src">vGantt()</span><span class="src">vMonth()</span><span class="src">vWeek()</span></td><td><span class="pill t">R5</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- 6.12 exec -->
+<section id="m-exec">
+<div class="mod">
+  <div class="mh"><div><h3>6.12 · Executive dashboard (three versions)</h3><div class="file">HAWWA_Executive_Dashboard_v2.html (keep) · HAWWA_Executive_Dashboard__1_.html · HAWWA_Executive_Dashboard.html</div></div><span class="pill g">Consolidate</span></div>
+  <div class="mb">
+    <table>
+      <thead><tr><th>ID</th><th>Rule</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BR-XD-01</td><td>v2 is on the CRM design system (Playfair/Manrope/Caveat · #6A6EDC · 16 px radius · fixed rail) with eight screens: Executive · KPI scorecard · Growth &amp; sales · Lead sources · Care-plan pipeline · Operations &amp; delivery · Vendor partners · Finance &amp; payouts. Keep v2; retire the other two.</td><td><span class="src">NAV</span></td><td><span class="pill g">Consolidate</span></td></tr>
+        <tr><td class="id">BR-XD-02</td><td>Every headline is a hard-coded anchor: 41 mothers in active care, 9 vendors, 7 open HAWWA actions, QAR 8,940 open receivable/payable, 12 % commission, 5 % affiliate commission, 8 categories / 24 services / 6 roles; trends are illustrative around them.</td><td><span class="src">DATA (real anchors)</span></td><td><span class="pill d">DS-13</span></td></tr>
+        <tr><td class="id">BR-XD-03</td><td>Target: every figure is a query over the store — active plans (<code>carePlans.state='active'</code>), approved vendors, open <code>actionItems</code>, <code>ledger</code> AR/AP, Live catalogue counts, config rates — filtered by the shared period control.</td><td>—</td><td><span class="pill t">R11</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- 6.13 landing -->
+<section id="m-landing">
+<div class="mod">
+  <div class="mh"><div><h3>6.13 · Admin landing v2 (3)</h3><div class="file">HAWWA_Admin_Landing_v2__3_.html · console hub: KPIs, "how the data travels", module tiles</div></div><span class="pill g">Revise — R12</span></div>
+  <div class="mb">
+    <table>
+      <thead><tr><th>ID</th><th>Finding</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="id">BR-AL-01</td><td>The narrative already states the nine rules correctly (8 forms → catalogue; Affiliate = referral sales, Partner = all other sources → CRM/BD; care plan → calendars; master calendar overrides; Operations = HAWWA actions; Finance on plan &amp; vendor terms; Configuration governs).</td><td>hero + journey strips</td><td><span class="pill v">Keep copy</span></td></tr>
+        <tr><td class="id">BR-AL-02</td><td>Tiles link to two files not in the drop and to suffixed download names; there is no tile for CRM / BD, Consultation Booking, Executive Dashboard or the Client Portal drafts; the dev-note link points at the revision-1 filename.</td><td><span class="src">href="…v21 (1).html"</span><span class="src">openDev()</span></td><td><span class="pill g">R12</span></td></tr>
+        <tr><td class="id">BR-AL-03</td><td>KPI cards (41 plans · 7 items · QAR 8,940) are static text and must read from the store like the Executive Dashboard.</td><td><span class="src">.stat</span></td><td><span class="pill d">DS-14</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- R1 -->
+<section id="r1">
+  <span class="snum">Rule R1</span>
+  <h2>Vendor forms → Services Management</h2>
+  <p class="lead">The eight forms populate every permutation and combination of service × package a vendor provides through the portal. Every filing must reflect in the service module.</p>
+  <div class="card">
+    <p><b>Trigger.</b> <code>doSubmit()</code> passes its validation list (BR-VF-01) in any of the eight forms.</p>
+    <p><b>Write.</b> Map <code>buildSubmission()</code> to the store instead of a download:</p>
+    <ul>
+      <li><code>servicesPriced[]</code> → one <code>catalogueDraft</code> record per offer (technique, focus, duration, mode, unit rate, eligibility, repeat, days, shifts, booking visibility, instant notice, contra checks, clearance policy, asks, media).</li>
+      <li><code>packagesBuilt[]</code> / <code>bundlesBuilt[]</code> → draft packages with sessions, discount, value, estimated span.</li>
+      <li><code>company</code>, <code>transport</code>, <code>payterms</code>, <code>paylater</code>, <code>affiliate</code>, <code>attachments/expiry</code>, checklists, readiness, declarations → the <code>vendors</code> record with <code>status:'submitted'</code>.</li>
+      <li><code>therapistServiceMap[]</code> + <code>stStaff</code> → <code>staff</code> with <code>deployed:false</code>.</li>
+      <li>Emit <code>catalogue:filed</code>; raise an <code>actionItems</code> entry "Evaluate filing — &lt;vendor&gt; · &lt;family&gt;" (R6). Keep "Download my copy" as a secondary button.</li>
+    </ul>
+    <p><b>In Services Management.</b> The Registrations screen lists filings; the Vendor evaluation screen opens a per-category score (BR-SM-13); Approvals decide per offer (<code>apDecide</code>). On approve, the draft offer becomes an L4 offer under the matching L3 sub-service with <code>status:'Live'</code>, <code>draftRef</code> kept for traceability, and <code>catalogue:published</code> is emitted. Packages and bundles publish to Packages &amp; bundles.</p>
+    <p><b>Mapping forms → catalogue levels.</b> Form family = L2 category. L3 sub-service = the form's technique / care service (e.g. "Live-out — Day care" = Caregiving · Day care · live-out), created on first approval if absent. L4 = vendor offer carrying the full permutation. Bases (per day / 15-day / session / pack) are derived from the form's duration unit and packages, never typed twice (CF-01 must be confirmed first).</p>
+    <p><b>Permutation guard.</b> <code>blockRows()</code> iterates each block's own <code>focuses[]/durations[]</code>; keep the per-block boundary when serialising — "Swedish full-body only, Ayurvedic full-body + abdomen" must not cross-multiply.</p>
+    <p><b>Constants to centralise (CR-06).</b> <code>COMMISSION</code>, <code>PAYLATER</code>, <code>PAYLATER_HAWWA</code>, <code>WEEKS_PER_MONTH</code>, <code>DURATIONS</code>, <code>MODES</code>, <code>SHIFTS</code>, <code>CONTACT_PERIODS</code>, <code>ELIG_UNITS</code>, <code>DISC_PRESETS</code>, <code>DIST_BANDS</code>, <code>QATAR_AREAS</code>, <code>NATIONALITIES</code>, <code>LANGUAGES</code>, <code>ATTACH_ITEMS</code>, <code>GROUP_DEFS</code>, <code>READINESS</code>, T&amp;C text — all read from <code>hawwa.config</code>, so the eight forms, Services Management, Care Plan and Finance read one source.</p>
+    <div class="callout good"><b>Accept when</b> an offer produced by a form's <code>offers()</code> is visible on Registrations, scored on Vendor evaluation, approved on Approvals, appears Live in the Care Plan filters with vendor, technique/focus/duration, mode price and eligibility intact — and the same record shows in the Vendor portal as "published".</div>
+  </div>
+</section>
+
+<!-- R2 -->
+<section id="r2">
+  <span class="snum">Rule R2</span>
+  <h2>Every lead → CRM / BD</h2>
+  <p class="lead">All leads are tracked in the CRM/BD portal whatever channel produced them.</p>
+  <div class="card">
+    <table class="tight">
+      <thead><tr><th>Channel</th><th>Creates the lead with</th><th>Attribution node (CRM L1 › L2 › L3 › L4)</th><th>Source reference</th></tr></thead>
+      <tbody>
+        <tr><td>Consultation Booking (website)</td><td>name, phone, email, interests, due/dob, consent, consultation hold</td><td>Direct › Website › hawwawellness.com (or the UTM/campaign if present)</td><td><code>HW-…</code> consultation ref</td></tr>
+        <tr><td>Affiliate portal</td><td>referral applied against a code</td><td>Referral › Customer / Affiliate › &lt;affiliate&gt;</td><td>affiliate code</td></tr>
+        <tr><td>Partner portal</td><td>partner-submitted referral</td><td>Strategic Partner / Corporate / Marketing › &lt;source&gt; › &lt;partner&gt;</td><td>partner id</td></tr>
+        <tr><td>Push Gift</td><td>recipient details from step 2 + giver(s)</td><td>Referral › Gift › Push Gift</td><td>voucher code</td></tr>
+        <tr><td>Vendor affiliate (form §8 opt-in)</td><td>client introduced by a vendor</td><td>Referral › Vendor › &lt;vendor&gt;</td><td>vendor id</td></tr>
+      </tbody>
+    </table>
+    <p><b>Rules the CRM already enforces and every channel must satisfy:</b> BR-01 complete active path (else the save is blocked); BR-07 owner on the node; BR-08 deactivated nodes only on history; BR-03 lock once Won. The lead-source hierarchy and the source points feed the score (BR-CRM-07) and must be published from Configuration (CR-07, CR-08).</p>
+    <p><b>Finance reservation.</b> On <code>lead:created</code> Finance stores the payout basis for that node — affiliate tier, partner commercial term, vendor-affiliate 5 %, or none — so the eventual payout (R7) does not depend on a lookup at payout time when the term may have changed (mirror BR-03: the term locks with the attribution when Won).</p>
+    <div class="callout good"><b>Accept when</b> a booking on the website, a referral in Affiliate, a hospital referral in Partner and an issued push gift all appear in one CRM pipeline, each with its node path, its reference and its payout basis, and none can be saved without a source.</div>
+  </div>
+</section>
+
+<!-- R3 -->
+<section id="r3">
+  <span class="snum">Rule R3</span>
+  <h2>Consultation → Care plan context</h2>
+  <p class="lead">The care plan opens from a consultation, "as it was confirmed", and stays attached to the lead.</p>
+  <div class="card">
+    <ul>
+      <li>The booking's reference, kind, mode, language, date/time, consultant, name, contacts, maternal status, due/birth date, area and address, interests and lead id are the Care Plan's <code>CTX</code>. Nationality and home type are asked in the plan.</li>
+      <li>When the consultant records the outcome "Services selected" / "Care plan drafted" / "Care plan confirmed" (BR-CRM-05), the CRM opens the Care Plan for that lead; when the plan is confirmed (<code>careplan:saved</code>) the CRM moves the lead to Care Plan Draft / Won per <code>CN_STAGE</code> and records the plan value (LEAD_RULES 3–4).</li>
+      <li>Consultation durations and capacity read Configuration BKG-* (CR-13); the public booking reads live consultant capacity from the CRM schedule (DS-10) — no seeded roster.</li>
+    </ul>
+    <div class="callout good"><b>Accept when</b> opening the Care Plan from a CRM consultation prefills step 1 without retyping, and confirming the plan updates the lead's stage, value and journey timestamp.</div>
+  </div>
+</section>
+
+<!-- R4 -->
+<section id="r4">
+  <span class="snum">Rule R4</span>
+  <h2>Care plan selection → operations, vendor &amp; client calendars</h2>
+  <p class="lead">Whatever the mother selects must update the operations calendar and the care-plan / calendar views inside the Vendor and Client portals.</p>
+  <div class="card">
+    <p><b>Write.</b> On confirm, the Care Plan writes <code>carePlans</code> with every line (BR-CP schema) and emits <code>careplan:saved</code>. The plan's state follows the pay way: <code>draft</code> (held 7 days), <code>prebooked</code> / <code>awaiting</code> (deposit requested), <code>active</code> once the payment posts (BR-SM-10).</p>
+    <p><b>Expansion in the Master Calendar.</b> A saved plan produces <b>holds</b>, not sessions: SCH-001/002 open a hold 14 days before and after the due date, sized 1 day/session (caregiving) or 3 days/session (other) — Config D5 questions the ×3. On activation (or on birth confirmation for postpartum lines) the hold is rebuilt into sessions from the line's start date honouring <code>days[]</code> (her chosen days), <code>shifts[]</code> and cadence (<code>repeat</code>), and the named person's lock moves with them (<code>rebuild()</code>). Birth drift then follows BR-MC-04.</p>
+    <p><b>Fan-out.</b> Operations (scope all), Vendor (scope <code>vendor:{id}</code>) and Client (scope <code>client:{id}</code>) render from the same <code>calendar.sessions</code> filtered by scope. No module regenerates sessions locally.</p>
+    <p><b>Change round-trip.</b> A client change request (BR-CL-04) or a vendor reschedule request (Config D12) creates an action item; only Operations resolves it into a <code>calendar:changed</code> write; nothing moves until she agrees.</p>
+    <div class="callout good"><b>Accept when</b> adding a service in the Care Plan makes a hold appear in the Master Calendar and in the Operations, Vendor and Client views within the same session; activating the plan turns the hold into sessions in all four with one write.</div>
+  </div>
+</section>
+
+<!-- R5 -->
+<section id="r5">
+  <span class="snum">Rule R5</span>
+  <h2>Master calendar overrides &amp; replaces Vendor and Operations calendars — with a weekly view</h2>
+  <p class="lead">One component, four scopes, four views. The Master's logic (holds, locks, conflicts, drift, reassignment, availability precedence) is the only scheduling logic; the portals embed it and delete their own.</p>
+  <div class="card">
+    <ol>
+      <li>Extract <code>hawwa-calendar.js</code> exposing <code>HawwaCalendar.mount(el, {scope, view, role})</code> — <code>scope</code> = <code>all</code> | <code>vendor:{id}</code> | <code>client:{id}</code> | <code>staff:{id}</code>; <code>view</code> = <code>day</code> | <code>week</code> | <code>month</code> | <code>3m</code> | <code>plan</code> (Gantt).</li>
+      <li>Move from the Master file: <code>STATES</code>, <code>rebuild()</code>, <code>staffBusy()</code>, <code>conflictsOf()</code>, <code>drift()</code>, <code>bestMatches()</code>, the assignment console; add Configuration's <code>AVAILPREC</code> precedence and <code>BLOCKS</code> (rest / HAWWA / external / leave / hold / available) so a cell is painted by the first matching rule.</li>
+      <li><b>Week view (new on the Master):</b> seven columns Sun–Sat (Config GLB-006 highlights working days), rows per shift window from Config, one chip per session with client/staff initials and status colour, a capacity meter per staff row, today/prev/next, and the same drift and conflict markers as Gantt.</li>
+      <li>Vendor and Operations: delete <code>schCalendar()</code> and local <code>SESSIONS/layDates()</code> (revision 1 finding, unverified — DS-01/02); mount the component with their scope and wire their day/week/month toggle to <code>view</code>.</li>
+      <li>Client portal: replace <code>vGantt()/vMonth()/vWeek()</code> with the same component in <code>client:{id}</code> scope, read-only, with the change-request sheet attached.</li>
+      <li>Role rights: a vendor may propose a move (request), never write; Operations writes; the client requests. Enforce via <code>Hawwa.can('Bookings / Scheduler','E')</code> (Config A9 row).</li>
+    </ol>
+    <div class="callout good"><b>Accept when</b> Master, Operations, Vendor and Client all render the same session row; moving or cancelling in Operations reflects in all; a Week view exists on the Master; no module generates its own sessions; and a drift decision raised on the Master appears in the Operations queue.</div>
+  </div>
+</section>
+
+<!-- R6 -->
+<section id="r6">
+  <span class="snum">Rule R6</span>
+  <h2>Anything requiring a HAWWA action surfaces in Operations</h2>
+  <div class="card">
+    <table class="tight">
+      <thead><tr><th>Producer</th><th>Action item type</th><th>Severity</th><th>Deep link</th></tr></thead>
+      <tbody>
+        <tr><td>Vendor forms (<code>catalogue:filed</code>)</td><td>Evaluate vendor filing · verify documents</td><td>info</td><td>Services Mgmt › Registrations</td></tr>
+        <tr><td>Services Mgmt</td><td>Approve offer · document expiring/lapsed (<code>docState</code>) · vendor conditional onboarding · price change pending confirmation (BR-VENDOR-01) · issues &amp; exceptions (<code>allIssues()</code>)</td><td>warn / alert</td><td>Approvals · Compliance · Vendors</td></tr>
+        <tr><td>Master Calendar</td><td>Unallocated session · staff conflict · birth drift decision (<code>pendingDecisions()</code>) · cover ceiling exceeded (SCH-005) · substitution needed (BR-SUB-01)</td><td>alert</td><td>Calendar › assignment console</td></tr>
+        <tr><td>Vendor portal</td><td>Session marked delivered → verify (SESSST "Awaiting HAWWA") · reschedule request · decline</td><td>warn</td><td>Calendar › session</td></tr>
+        <tr><td>Client portal</td><td>Move-session request · change-of-person request · complaint</td><td>warn</td><td>CRM › Customer 360 · Calendar</td></tr>
+        <tr><td>Care Plan / Services Mgmt</td><td>Plan awaiting payment beyond PAY-009 grace · plan needing activation (<code>needsAction()</code>) · pre-birth check-in due (BKG-011)</td><td>warn</td><td>Services Mgmt › Care plans</td></tr>
+        <tr><td>Finance (<code>actionsQueue()</code>)</td><td>Uncollected delivered booking · vendor settlement due · expense awaiting approval · margin below PAY-019 · PayLater instalment overdue</td><td>alert / warn</td><td>Finance › Receivables · Settlement</td></tr>
+        <tr><td>CRM</td><td>Complaint SLA breach · lead score band actions (LSB-*) · partner renewal 90/60/30 (BR-05) · budget request · affiliate payout raised</td><td>per rule</td><td>CRM › Complaints · Leads · Partners</td></tr>
+        <tr><td>Configuration</td><td>Open decision due · conflict unresolved · platform invariant violated (E1)</td><td>alert</td><td>Configuration › E2 / Overview</td></tr>
+      </tbody>
+    </table>
+    <p>Operations renders one queue sorted alert → warn → info, then due date; resolving clears the item at the source (<code>action:resolved</code>). Calendar rows carry <code>needsHawwa:true</code> so allocation gaps show on the calendar and in the queue. Configuration C8 "Action queues" defines the queue names and owners; the Operations file must read them rather than hard-code.</p>
+    <div class="callout good"><b>Accept when</b> a conflict raised on the calendar, an overdue invoice raised in Finance, a client change request and a vendor filing all appear in the Operations queue with working links, and resolving one clears its badge at the source.</div>
+  </div>
+</section>
+
+<!-- R7 -->
+<section id="r7">
+  <span class="snum">Rule R7</span>
+  <h2>Finance — terms follow the care plan &amp; vendor structure; payouts on terms; client payments in</h2>
+  <div class="card">
+    <h4>Client side — two transactions per booking (Config BR-SPLIT-01/02, BR-TRANS-01)</h4>
+    <table class="tight">
+      <thead><tr><th>Pay way (from the plan)</th><th>Transaction 1 — package</th><th>Transaction 2 — management fee 3 %</th><th>Ledger</th></tr></thead>
+      <tbody>
+        <tr><td>Draft first</td><td>No request; caregivers held 7 days (PAY-013 window)</td><td>—</td><td>Nothing posted</td></tr>
+        <tr><td>Pay in full</td><td>100 % at confirmation</td><td>Separate request, same day, never financed</td><td>Dr 1000 / Cr 2300 deferred until sessions verify; fee to 4100</td></tr>
+        <tr><td>Split 30 / 70</td><td>30 % at Service Selection (PAY-005), 70 % at activation / birth confirmation (PAY-006)</td><td>Separate request with T1-a</td><td>Deposit Dr 1000 / Cr 2300; balance on <code>payment:posted</code></td></tr>
+        <tr><td>Pay Later</td><td>Financed by the provider; provider settles HAWWA within PAY-007 days; four client instalments</td><td>Never routed through Pay Later (BR-SPLIT-02) — collected directly</td><td>Dr 1150 PayLater Receivable; provider fee to 5200</td></tr>
+      </tbody>
+    </table>
+    <h4>Vendor side — payout on the vendor's term</h4>
+    <ul>
+      <li>Read <code>vendors.payoutTerm</code> (structured, CR-12): advance % (default 20, VC-006), balance trigger (verified completion of the plan / per verified session for session archetypes), settlement days (10 business), and any approved variation from the form's request (BR-VF-13).</li>
+      <li>Commission = the vendor's rate (override or introductory rate, else 12 %) + 3 % on Pay Later bookings; deducted automatically (BR-COM-01/02). Vendor payout = line value − commission. Discounts from HAWWA promo codes reduce HAWWA margin only (BR-DISC-01); vendor-declared package discounts reduce the vendor's own price (CF-07 to confirm).</li>
+      <li>Balance releases only on HAWWA verification (BR-ESCROW-01, <code>session:verified</code>) — Finance listens to the calendar, not to the vendor's own mark. Live-in and food-pack settlement are open decisions (Config D1, D2).</li>
+      <li>Vendor sales commission 5 % (Finance <code>vendorSalesCommPct</code>) where the booking was vendor-generated and the vendor is sales-eligible — must reconcile with CF-09 before it is paid.</li>
+    </ul>
+    <h4>Lead-source side — marketing &amp; affiliate payouts</h4>
+    <ul>
+      <li>Affiliate: tier rate (CRM AFFTIERS after CR-10) × plan value, gated by BR-12 (verified Won and paid), Net 30 from verified activation; raised in CRM (<code>raisePayout</code>), settled in Finance (Dr 5100-equivalent "Affiliate commission" / Cr 2100 Commissions Payable → Cr 1000 on transfer). Add a COA line <b>5150 Affiliate &amp; partner commission</b>.</li>
+      <li>Partner: per <code>PARTNERCOMM</code> kind — commission % on verified plan value (Net 30), flat per verified conversion (wallet credit QAR 200 → client wallet liability), rent/retainer (monthly invoice, Net 15 — an expense to cost centre Partnerships), non-monetary (no posting).</li>
+      <li>Vendor-affiliate 5 % on <i>other</i> lines of the referred plan (BR-VF-16).</li>
+      <li>Push Gift: prepaid client value — Cr 2300 Deferred Revenue at purchase, released on redemption; no external payout.</li>
+    </ul>
+    <h4>What Finance must add</h4>
+    <ul>
+      <li>Eight categories (CF-19); read bookings from <code>carePlans</code> lines + verified sessions instead of <code>seedBookings()</code>; show the plan's pay way and T1/T2 status on Receivables; a Payouts screen for affiliates and partners beside Vendor settlement; PayLater instalment schedule with PAY-008 reminders and PAY-009 overdue flag; margin-variance alert (BR-PROFIT-01); fee-calculation audit rows (BR-AUDIT-01).</li>
+    </ul>
+    <div class="callout good"><b>Accept when</b> opening a plan in Finance shows its pay way and two transaction requests; each verified session posts a client recognition, a vendor payable on the vendor's own term, and — where the lead came through an affiliate, partner, vendor-affiliate or gift — the matching payable or deferred-revenue release; trial balance stays balanced.</div>
+  </div>
+</section>
+
+<!-- R8 -->
+<section id="r8">
+  <span class="snum">Rule R8</span>
+  <h2>Configuration — every lookup, term and access right, revised for the integrations</h2>
+  <div class="card">
+    <p>Configuration already holds most of what the platform needs. The revision is to (a) absorb the lists and constants the other files still hard-code, (b) resolve the identifier and vocabulary clashes so one code means one thing, and (c) publish through <code>config:changed</code>. The concrete list is Section 9. Access rights: every write in every module is gated by <code>Hawwa.can(area, right)</code> against the A9 matrix, extended with <code>Vendor</code> and <code>Client</code> roles (CR-09) so the same helper answers "may this vendor see this price" (BR-DATA-01: N) and "may this client edit this session" (request only).</p>
+    <div class="callout good"><b>Accept when</b> a value changed in Configuration (e.g. commission, a shift window, a lead source) is picked up live by the forms, Services Management, Care Plan, CRM and Finance without redeploy, and a role with N on an area cannot see it in any portal.</div>
+  </div>
+</section>
+
+<!-- R9 -->
+<section id="r9">
+  <span class="snum">Rule R9</span>
+  <h2>Affiliate = sales · Partner = every other lead source · Push Gift = gifting</h2>
+  <div class="card">
+    <table class="tight">
+      <thead><tr><th>Portal</th><th>Purpose</th><th>Writes</th><th>Reads</th><th>Payout via Finance</th></tr></thead>
+      <tbody>
+        <tr><td>Affiliate</td><td>Generate referral sales — codes, pipeline, leaderboard, invites, sales-role path</td><td><code>leads</code> (Referral › Affiliate), invites, profile, sales application</td><td>own referrals with CRM verification state, own payouts</td><td>Tier commission, BR-12 gate</td></tr>
+        <tr><td>Partner</td><td>All other lead sources — hospitals, clinics, employers, campaigns, influencers</td><td><code>leads</code> (partner node)</td><td>own referrals, payouts, targets, agreement</td><td>Per partner term kind</td></tr>
+        <tr><td>Push Gift</td><td>Gift her recovery — voucher purchased for a mother</td><td><code>vouchers</code>, <code>leads</code> (Referral › Gift)</td><td>categories, amounts, package range</td><td>None — prepaid client value</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>All three converge on <code>hawwa.leads</code> (R2). Their pipeline stages are projections of the CRM journey (CF-12); "Commission paid"/"Delivered &amp; verified" read the Finance payout, not a local flag.</li>
+      <li>The Affiliate portal's <code>ME</code> is the CRM <code>AFFILIATES</code> record (code, tier, rate, IBAN, terms); invites become partner leads in the CRM.</li>
+      <li>Push Gift: capture payment (gateway), register the voucher, send the link; the Care Plan's <code>applyCode()</code> looks the code up in <code>vouchers</code> (balance, category restriction) and marks it redeemed; unredeemed value stays on the wallet (PAY-014).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- R10 -->
+<section id="r10">
+  <span class="snum">Rule R10</span>
+  <h2>Client portal — integration plan (final file pending)</h2>
+  <div class="card">
+    <ul>
+      <li>Reads only her own data — <code>carePlans</code>, <code>calendar</code>, <code>ledger</code> filtered by <code>clientId</code>; role <code>client</code> in the RBAC extension.</li>
+      <li>Same calendar component in <code>client:{id}</code> scope replaces <code>vGantt/vMonth/vWeek</code> (R5).</li>
+      <li>Change requests → <code>actionItems</code> (R6); nothing writes to the plan or the calendar from her side.</li>
+      <li>Payments: her instalment schedule is the Finance T1/T2 schedule for her pay way (R7); paying emits <code>payment:posted</code>.</li>
+      <li>Explore Services reads Live offers at vendor price and opens the Care Plan in "add a line" mode for her lead (re-triggers R4).</li>
+      <li>Wellness and assessment entries are health data: mask per GLB-011 and the "Sensitive Health Data" RBAC row; never visible to vendors.</li>
+    </ul>
+    <p>Draft (2) is the base to continue from; when the final file arrives, include <code>hawwa-core.js</code> and point the Admin Landing tile at it.</p>
+  </div>
+</section>
+
+<!-- R11 -->
+<section id="r11">
+  <span class="snum">Rule R11</span>
+  <h2>Executive dashboard — one version, all figures from the store</h2>
+  <div class="card">
+    <p>Keep <b>v2</b>. Replace the anchor block with queries: active plans, plans by state, vendors by status, open action items by severity, Live offers by category, leads by source with score bands, consultation utilisation, verified sessions per week, AR/AP from the ledger, payouts due, contribution margin and take rate from Finance KPIs, config rates. The period bar is the same shared control as Services Management and Finance. Retire the base file and (1).</p>
+  </div>
+</section>
+
+<!-- R12 -->
+<section id="r12">
+  <span class="snum">Rule R12</span>
+  <h2>Admin landing — revision to the new design</h2>
+  <div class="card">
+    <ol>
+      <li><b>Tiles for every module in the drop</b> in the order of the system map: Consultation booking → CRM / BD → Care plan → Master calendar → Operations → Vendor portal → Services management → 8 forms → Affiliate → Partner → Push Gift → Finance → Configuration → Executive dashboard → Client portal (draft, "final pending") → this dev note.</li>
+      <li><b>Links</b> use one naming convention shared with the calendar bridge <code>PORTALS[]</code> (Section 1 note); the two absent files show a "not in this build" state instead of a dead link; <code>openDev()</code> points at this file.</li>
+      <li><b>KPIs</b> (mothers in active care, needs HAWWA action, receivable/payable) read from the store via <code>hawwa-core.js</code>; the "How the data travels" strip stays and gains the Consultation → CRM step.</li>
+      <li><b>Design</b> stays on the CRM/Exec v2 system (Playfair · Manrope · Caveat · #6A6EDC/#6E75FF · 16 px radius · fixed rail · soft shadows · word-by-word title, played only on screen change).</li>
+      <li>Role-aware: hide tiles the current role has N on (Config A9); a vendor login lands on the Vendor portal, a client on the Client portal.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 7 conflicts -->
+<section id="conflicts">
+  <span class="snum">Section 7</span>
+  <h2>Conflict register — build nothing here until the box is ticked</h2>
+  <p class="lead">Each conflict names the files that disagree, why it matters, the options, and a recommendation. Tick the box and enter who confirmed; the state is kept in this browser so a reviewer can work through the list. Configuration's own conflicts (VC-002 vs PAY-018, VC-001 13→12 %, PAY-007 vs CRM, PAY-005/006 vs CRM, SCH-017/018, GLB-002/PAY-003, EC vs vendor score) and its decisions D1–D12, and the CRM's DC-01…04, are cross-referenced rather than repeated.</p>
+
+  <div class="cf" data-id="CF-01"><div class="ch"><h4>Two catalogue models — which shape is canonical?</h4><span class="id2">CF-01</span></div>
+    <div class="vs">
+      <div><b>8 forms</b> Offer = technique × focus × duration × mode; packages (sessions, disc) and bundles. Durations in minutes (session families), hours (caregiving, household) or meals/day (meals).</div>
+      <div><b>Services Mgmt</b> Sub-service × bases (per day, 15-day, 30-day, weekend, session, 5-pack, 6-pack, visit, 14/30-day plan) × hour bands (6/8/12) × modes (In home / At a venue / Virtual); plus its own <code>rfSubmit()</code> registration form.</div>
+      <div><b>Config D1 CATALOG</b> Third id scheme (<code>ha_li</code>, <code>cl_lo_vs</code>, <code>ck_daily</code>) with archetype and pricing basis.</div>
+    </div>
+    <div class="why">R1 cannot be built until one model owns the permutation. The Services Mgmt file itself says the catalogue "is DERIVED from those declarations rather than typed twice".</div>
+    <ol class="opts"><li>Forms are the truth; Services Mgmt L4 offer stores the full permutation and derives bases from package/duration units; delete <code>rfSubmit()</code>.</li><li>Services Mgmt bases model is the truth; forms are cut down to it (loses focus areas, minute durations, per-mode pricing).</li><li>Both kept with a mapping table maintained by admin (drift guaranteed).</li></ol>
+    <div class="rec"><b>Recommend 1.</b> Vendors have already seen the forms; Services Mgmt keeps its hierarchy and reads offers. Confirm with Product / Founder.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-02"><div class="ch"><h4>Pay Later — who carries the financing cost?</h4><span class="id2">CF-02</span></div>
+    <div class="vs">
+      <div><b>8 forms §7</b> "Client pays nothing extra"; 3 % vendor + 3 % HAWWA.</div>
+      <div><b>Services Mgmt</b> <code>payLaterExtra:3</code> on vendor commission (12 → 15 %); client pays package + 3 % mgmt fee regardless.</div>
+      <div><b>Config</b> VC-002 +3 % vendor; PAY-018 provider fee 3 %; its own conflict note says the April model was 2 % client + 4 % vendor against a 6 % provider fee.</div>
+      <div><b>Care Plan</b> Pay Later instalment = gross × <b>1.03</b> ÷ 4 — the client pays 3 % more.</div>
+      <div><b>Finance</b> gateway cost on Pay Later 3.5 % of client total; PayLater settles in 10 days (Config says 15).</div>
+    </div>
+    <div class="why">Four different answers to what the provider charges and who absorbs it; the Care Plan currently contradicts the promise made to vendors.</div>
+    <ol class="opts"><li>Provider fee 6 %: vendor 3 % + HAWWA 3 %, client pays the same price (forms' promise) — remove the 1.03 in the Care Plan.</li><li>Provider fee 3 %: vendor 3 %, HAWWA 0 %, client same price.</li><li>Client-borne uplift (Care Plan today) — contradicts vendor forms and Config BR-SPLIT-02 spirit.</li></ol>
+    <div class="rec"><b>Recommend 1 once the provider fee is confirmed;</b> set VC-002 = provider fee − HAWWA share and remove the client uplift. Confirm with Finance and the Pay Later provider contract; also settle 10 vs 15 days (PAY-007).</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-03"><div class="ch"><h4>Management fee 3 % — one or two transactions, and is it in the vendor forms?</h4><span class="id2">CF-03</span></div>
+    <div class="vs">
+      <div><b>Config PAY-017 · BR-SPLIT-01 · BR-TRANS-01</b> Always a separate Transaction 2, never bundled.</div>
+      <div><b>Config VC-003</b> "invoiced together with the package".</div>
+      <div><b>Services Mgmt / Care Plan / Client Portal / Finance</b> 3 % on the client, one amount (<code>clientPays = subtotal + mgmt</code>).</div>
+      <div><b>8 forms</b> Never mention a client fee — "client pays the same price".</div>
+    </div>
+    <div class="why">The amount agrees everywhere; the invoicing shape does not, and vendors have not been told a fee sits on top of their price.</div>
+    <ol class="opts"><li>Separate transaction, separate invoice line, never financed (enforcement rules) — reword VC-003 and add a line to the forms' §7.</li><li>Single invoice with two lines.</li></ol>
+    <div class="rec"><b>Recommend 1.</b> Confirm with Finance.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-04"><div class="ch"><h4>Client 30 / 70 — what triggers each part, and what is "activation"?</h4><span class="id2">CF-04</span></div>
+    <div class="vs">
+      <div><b>Config PAY-005/006</b> 30 % at Service Selection; 70 % at Care Plan Activation (birth confirmed).</div>
+      <div><b>Services Mgmt</b> Activation <i>raises</i> the 30 % deposit request; plan live when deposit paid; balance "on birth confirmation".</div>
+      <div><b>Care Plan</b> 30 % now, 70 % "before care starts — when your baby arrives".</div>
+      <div><b>CRM</b> Journey stage "Booked — 30 % or full"; balance raised before the first session (Config flags this).</div>
+      <div><b>Client Portal</b> Four equal instalments (deposit, 2, 3, final).</div>
+    </div>
+    <div class="why">The words "activation", "booked" and "before care starts" are used for different moments; holds, vendor advances and CRM stages hang off them.</div>
+    <ol class="opts"><li>Selection → 30 % request → paid = <b>Booked</b> (plan prebooked, holds placed) → birth confirmed → 70 % request → paid = <b>Active</b> (sessions scheduled, vendor advance released).</li><li>Selection → 30 % → Active immediately; 70 % before first session.</li></ol>
+    <div class="rec"><b>Recommend 1</b> (matches PAY-005/006 and the lifecycle); rename Services Mgmt <code>activatePlan</code> to "Request deposit" and add "Confirm birth → request balance". Client Portal instalments only for Pay Later. Confirm with Finance and Operations.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-05"><div class="ch"><h4>Vendor advance 20 % — when is it released?</h4><span class="id2">CF-05</span></div>
+    <div class="vs">
+      <div><b>8 forms §7</b> "20 % on booking by client".</div>
+      <div><b>Services Mgmt</b> Released at activation, only after the deposit clears.</div>
+      <div><b>Finance</b> <code>advance = 20 % of vendorCost</code> with a paid flag, no trigger.</div>
+      <div><b>Config BR-ESCROW-01</b> Vendor share released only on <i>verified delivery</i> — read literally, no advance at all. Config D1: live-in 20 % on placement / 80 % at block end.</div>
+    </div>
+    <ol class="opts"><li>Advance on the client's 30 % clearing (booked); balance per verified session/completion.</li><li>Advance on activation (70 % paid); balance on verification.</li><li>No advance (strict escrow).</li></ol>
+    <div class="rec"><b>Recommend 1</b> and reword BR-ESCROW-01 to "balance". Confirm with Finance.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-06"><div class="ch"><h4>Commission rate — constant or per-vendor?</h4><span class="id2">CF-06</span></div>
+    <div class="vs">
+      <div><b>8 forms</b> <code>COMMISSION=0.12</code> hard-coded in the breakdown shown to the vendor.</div>
+      <div><b>Services Mgmt</b> <code>VCOMM</code> per-vendor override, introductory period.</div>
+      <div><b>Finance</b> <code>VENDORS[].margin</code> 12–16 % per vendor (kitchen 16 %).</div>
+      <div><b>Config</b> VC-001 12 %, VC-004 introductory 10 %, BR-VENDOR-01 admin confirmation.</div>
+    </div>
+    <div class="rec"><b>Recommend:</b> rate lives on the vendor record (default VC-001, intro VC-004 with expiry, negotiated override with audit reason); the form shows the configured default and states that a negotiated rate is annexed to the contract; Finance reads the vendor record. Confirm with Founder.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-07"><div class="ch"><h4>Who absorbs a discount?</h4><span class="id2">CF-07</span></div>
+    <div class="vs">
+      <div><b>Config BR-DISC-01 / PAY-020</b> A discount reduces HAWWA margin only; vendor payout on the agreed rate.</div>
+      <div><b>8 forms</b> Vendor sets package/bundle discounts (0–20 %); commission is calculated on the discounted value, so the vendor absorbs it.</div>
+      <div><b>Care Plan</b> Promo codes HAWWA10 / MOTHER15 / FIRST100 applied on the subtotal before the fee; no absorption rule.</div>
+    </div>
+    <div class="rec"><b>Recommend:</b> two discount kinds — <i>vendor-declared</i> (package/bundle, vendor-absorbed, commission on the net) and <i>HAWWA promotional</i> (codes, HAWWA-absorbed per BR-DISC-01, commission on the undiscounted line). Confirm with Finance.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-08"><div class="ch"><h4>Non-circumvention — allowed or prohibited?</h4><span class="id2">CF-08</span></div>
+    <div class="vs">
+      <div><b>8 forms §7 "Continuing outside HAWWA"</b> A client may continue with the vendor directly and the vendor may accept; HAWWA does not restrict that.</div>
+      <div><b>Config BR-CIRC-01 · VG-004</b> No direct client-to-vendor channel exists; a signed NDA &amp; non-circumvention is a hard onboarding gate.</div>
+    </div>
+    <div class="why">A legal position vendors have read in the form contradicts a hard gate in Configuration.</div>
+    <div class="rec"><b>Recommend:</b> confirm the contractual position with legal, then align the form text and the gate (e.g. non-circumvention for the plan period + N months; direct continuation after that with no HAWWA protection). Confirm with Founder / Legal.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-09"><div class="ch"><h4>Vendor-referred clients — three different 5 % / 0 % rules</h4><span class="id2">CF-09</span></div>
+    <div class="vs">
+      <div><b>8 forms §8</b> Vendor affiliate earns 5 % on the <i>other</i> services a referred client books; nothing on its own.</div>
+      <div><b>Finance</b> <code>vendorSalesCommPct 5 %</code> paid to a sales-eligible vendor on the booking it generated (its own line).</div>
+      <div><b>Config VC-005</b> HAWWA commission 0 % where the vendor brought the client.</div>
+    </div>
+    <div class="rec"><b>Recommend</b> one rule set: (a) HAWWA commission on the vendor's own line when the vendor referred the client = VC-005 (confirm 0 % or reduced); (b) 5 % affiliate commission on other vendors' lines of that plan; (c) drop the Finance "vendor sales commission on own line". Confirm with Founder and Finance.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-10"><div class="ch"><h4>Affiliate / partner commission trigger (CRM DC-04)</h4><span class="id2">CF-10</span></div>
+    <div class="vs">
+      <div><b>CRM BR-12</b> Earned only once the plan is verified Won <i>and paid</i>; Net 30 from verified activation.</div>
+      <div><b>Affiliate portal</b> Paid after "Service delivered".</div>
+      <div><b>Partner portal</b> Stage "Delivered &amp; verified"; earns on <code>verified</code>.</div>
+    </div>
+    <ol class="opts"><li>On verified Won (plan confirmed) — fast, refund exposure.</li><li>On first payment received — cash-safe.</li><li>On full settlement — slowest.</li></ol>
+    <div class="rec"><b>Recommend 2</b> (matches BR-12 "and paid"); portals show "commission earned" at that moment and "paid" on the Finance transfer. Confirm with Finance / BD.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-11"><div class="ch"><h4>Affiliate rates — 5 % or tiered 8 / 10 / 12 %?</h4><span class="id2">CF-11</span></div>
+    <div class="vs">
+      <div><b>CRM AFFTIERS</b> Standard 8 %, Preferred 10 %, Strategic 12 %, Client referral flat QAR 200.</div>
+      <div><b>Affiliate portal</b> 5 % flat; "Preferred" tier at 5 %.</div>
+      <div><b>Executive dashboard</b> "5 % affiliate commission".</div>
+      <div><b>Config PAY-010</b> "Config % / fixed per affiliate".</div>
+    </div>
+    <div class="rec"><b>Recommend:</b> one tier table in Configuration (CR-10); the portal shows the affiliate's own tier. Confirm the numbers with BD.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-12"><div class="ch"><h4>Lead status vs journey vs channel pipeline stages</h4><span class="id2">CF-12</span></div>
+    <div class="vs">
+      <div><b>CRM</b> 7 lead statuses and an 11-stage journey.</div>
+      <div><b>Config B1</b> <code>lead_status</code> and <code>lifecycle_stage</code> lists.</div>
+      <div><b>Affiliate</b> 6 stages ending "Commission paid". <b>Partner</b> 6 stages ending "Delivered &amp; verified".</div>
+    </div>
+    <div class="rec"><b>Recommend:</b> Config owns the 11-stage journey; lead status and channel pipelines are named projections (a mapping table in Config), so a referral's stage is computed, never typed. Confirm with CRM Mgr.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-13"><div class="ch"><h4>Session status vocabulary</h4><span class="id2">CF-13</span></div>
+    <div class="vs">
+      <div><b>Master Calendar</b> scheduled · done (plan: held · scheduled · active · done).</div>
+      <div><b>Config SESSST</b> Upcoming · Awaiting HAWWA (vendor marked delivered) · verified …</div>
+      <div><b>Revision 1 (Vendor/Ops)</b> scheduled · delivered · verified · moved · cancelled.</div>
+    </div>
+    <div class="rec"><b>Recommend:</b> <code>held · scheduled · delivered (awaiting verification) · verified · moved · cancelled · no-show</code>; BR-ESCROW-01 and Finance recognise on <i>verified</i>. Confirm with Operations.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-14"><div class="ch"><h4>Instant booking — does it exist at launch?</h4><span class="id2">CF-14</span></div>
+    <div class="vs">
+      <div><b>8 forms</b> Per block: Care plan only / Instant booking only / Both, with notice hours.</div>
+      <div><b>Services Mgmt lookup</b> BOOKING_TYPE: Instant · Request &amp; Confirm · Admin approval · Consultation required · …</div>
+      <div><b>CRM LEAD_RULES</b> Consultation attended before service selection; plan confirmed before Won.</div>
+      <div><b>Care Plan</b> No instant path; everything is a plan line.</div>
+    </div>
+    <div class="rec"><b>Recommend:</b> keep the vendor's declaration, but treat "instant" as "Request &amp; Confirm inside an active plan" until an instant flow (skipping consultation) is designed. Confirm with Product.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-15"><div class="ch"><h4>Caregiving minimum engagement 2 months vs 15-day packages</h4><span class="id2">CF-15</span></div>
+    <div class="vs"><div><b>Services Mgmt</b> <code>minMonths:2</code>; <b>Care Plan</b> <code>MIN_MONTHS=2</code>.</div><div><b>Services Mgmt SEED / Config CATALOG</b> Caregiving bases per day · 15-day · 30-day; forms DAY_PRESETS 1 / 6 / 12 / 18 / 24 / 28 days.</div></div>
+    <div class="rec"><b>Recommend:</b> confirm whether the minimum applies to live-in only, and encode it as a per-sub-service minimum in Config. Confirm with Operations.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-16"><div class="ch"><h4>Cancellation &amp; refund policy is referenced but never defined</h4><span class="id2">CF-16</span></div>
+    <div class="vs"><div><b>8 forms</b> Vendor refunds the advance "per the cancellation policy".</div><div><b>Config</b> PAY-013 refund window 7 days; PAY-014 wallet credit default; BR-SPLIT-03 symmetry; BKG-007 free cancellation cut-off 24 h.</div><div><b>Care Plan</b> Draft holds caregivers 7 days with nothing charged.</div></div>
+    <div class="rec"><b>Recommend:</b> write the policy as Config parameters (client cancellation tiers before/after activation, vendor decline penalty, no-show) and reference the IDs from the forms. Confirm with Founder / Legal.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-17"><div class="ch"><h4>Mental-health screening scores vs "no clinical claim" and health-data masking</h4><span class="id2">CF-17</span></div>
+    <div class="vs"><div><b>Emotional Wellbeing form</b> Vendors declare EPDS, PHQ-9, GAD-7… and who administers them, including "self-completed in the HAWWA app".</div><div><b>Config BR-CLIN-01 · GLB-011 · RBAC "Sensitive Health Data"</b> No clinical claim in HAWWA material; health fields masked unless the role permits.</div></div>
+    <div class="rec"><b>Recommend:</b> scores are stored only against the vendor's session record, masked from every HAWWA role except Cust. Exp (V) and Super Admin, never surfaced in the Client portal wellness tracker or any dashboard. Confirm with Founder / Legal.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-18"><div class="ch"><h4>Price modifiers vs vendor-declared shift rates — double charging</h4><span class="id2">CF-18</span></div>
+    <div class="vs"><div><b>Services Mgmt MODIFIERS</b> Night +15 %, weekend +10 %, holiday +25 %, emergency QAR 150, extra person QAR 80, equipment QAR 60.</div><div><b>8 forms</b> Vendor declares rates per mode and chooses shifts (incl. night/overnight) — no modifiers; night care is its own service in Caregiving.</div></div>
+    <div class="rec"><b>Recommend:</b> modifiers are HAWWA-side client pricing rules applied only where the vendor has not priced the attribute; they never change the vendor payout. Confirm with Founder.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-19"><div class="ch"><h4>Category sets differ by file</h4><span class="id2">CF-19</span></div>
+    <div class="vs"><div><b>Forms · Services Mgmt · Care Plan · Push Gift · Client Portal</b> 8 categories.</div><div><b>Finance</b> 6 (no Emotional Wellbeing, no Relaxation &amp; Breathwork).</div><div><b>Config PROFILES</b> 5 vendor profiles (wellness merges four families).</div><div><b>Care Plan</b> id <code>wellbeing</code> vs <code>emotional</code> elsewhere.</div></div>
+    <div class="rec"><b>Recommend:</b> Config <code>service_category</code> list with 8 codes is the only source; profiles map many-to-one. Confirm with Product.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+
+  <div class="cf" data-id="CF-20"><div class="ch"><h4>Two vendor scores (Config EC-001…007 vs Services Mgmt evaluation)</h4><span class="id2">CF-20</span></div>
+    <div class="vs"><div><b>Services Mgmt</b> Seven registration dimensions (15/20/15/20/10/10/10) → opening score → rolling rating moved by reviews.</div><div><b>Config</b> EVALCRIT / VBANDS approve ≥ 75, conditional 60–74, reject &lt; 60; its own conflict note "two different vendor scores".</div></div>
+    <div class="rec"><b>Recommend:</b> one onboarding score (Config criteria, Services Mgmt screen) and one rolling quality rating (reviews only); bands from VBANDS. Confirm with Vendor Mgr.</div>
+    <div class="confirm"><label><input type="checkbox"> Confirmed</label><input type="text" placeholder="Confirmed by · date · option"></div>
+  </div>
+</section>
+
+<!-- 8 gaps -->
+<section id="gaps">
+  <span class="snum">Section 8</span>
+  <h2>Gaps — data sources not available, pages open without configuration</h2>
+  <p class="lead">DS items are feeds that do not exist in this drop; a screen depending on one opens with seed data and must be labelled as such until wired. CR items are values or lists that must be owned by Configuration before the dependent screen is trusted.</p>
+
+  <h3>Data sources not available</h3>
+  <div class="gap ds"><span class="id3">DS-01</span><b>Vendor Portal v21</b> not attached — R4/R5 targets and every "vendor sees / vendor marks" rule are unverified.</div>
+  <div class="gap ds"><span class="id3">DS-02</span><b>Operations Portal v21</b> not attached — the R6 queue has no target file; the Admin Landing tile is a dead link.</div>
+  <div class="gap ds"><span class="id3">DS-03</span><b>No persistence anywhere.</b> Forms, Care Plan and Push Gift download files; Partner actions and Client change requests toast. Phase 0 provides the store; production needs the API.</div>
+  <div class="gap ds"><span class="id3">DS-04</span>Services Mgmt <code>CRM_BASE</code> is null — the CRM URL must be set (one config value) before "Open in CRM" works.</div>
+  <div class="gap ds"><span class="id3">DS-05</span>Services Mgmt <code>EVAL_LINKS</code> are placeholders — point at the eight forms' deployed URLs.</div>
+  <div class="gap ds"><span class="id3">DS-06</span>CRM <code>BOOKING_URL</code> points at hawwawellness.com; the Consultation Booking file is that flow — confirm the hosted URL and that both write the same <code>consultations</code> record.</div>
+  <div class="gap ds"><span class="id3">DS-07</span>Care Plan enrolment counts are placeholders (<code>ENROL_LIVE=false</code>) — keep hidden until a live count of active plan lines per sub-category exists.</div>
+  <div class="gap ds"><span class="id3">DS-08</span>Care Plan vendor network, roster, portraits and group-series slots are generated deterministically — needs Live offers, deployed staff (with photos from Services Mgmt <code>SIMG</code>) and published series from vendors.</div>
+  <div class="gap ds"><span class="id3">DS-09</span>Push Gift codes are generated client-side with no registry; the Care Plan recognises only GIFT500/GIFT1000 — a <code>vouchers</code> store with payment capture is required.</div>
+  <div class="gap ds"><span class="id3">DS-10</span>Consultation Booking <code>CONSULTANTS</code>/<code>BOOKED</code> are hard-coded — read the CRM staff schedule and Config BKG-*.</div>
+  <div class="gap ds"><span class="id3">DS-11</span>Finance <code>seedBookings()</code> fabricates bookings "sourced from the CRM"; there is no import path and only six categories.</div>
+  <div class="gap ds"><span class="id3">DS-12</span>Master Calendar seeds its own clients, plans, staff and sessions; the <code>hawwa.bus</code> hand-off is not a shared store.</div>
+  <div class="gap ds"><span class="id3">DS-13</span>Executive dashboards: all headline figures are hard-coded anchors.</div>
+  <div class="gap ds"><span class="id3">DS-14</span>Admin Landing KPIs are static text.</div>
+  <div class="gap ds"><span class="id3">DS-15</span>Affiliate portal profile and invites live in <code>localStorage</code>, not the CRM affiliate record.</div>
+  <div class="gap ds"><span class="id3">DS-16</span>Client Portal lines, sessions, payments, wellness and assessment are seeded; change requests do not raise anything.</div>
+  <div class="gap ds"><span class="id3">DS-17</span>No payment gateway or Pay Later provider integration exists in any file; <code>payment:posted</code> has no producer.</div>
+
+  <h3>Configuration required before the screen opens with real data</h3>
+  <div class="gap"><span class="id3">CR-01</span><b>One lookup registry.</b> Three exist: Config B1 <code>LISTS</code>, Services Mgmt <code>LOOKUPS</code> (21 typed lists), each form's <code>DATA</code> block. Config owns; Services Mgmt "Lookup library" and "Configuration" screens become read-only views.</div>
+  <div class="gap"><span class="id3">CR-02</span><b>Catalogue identifiers.</b> Forms use <code>comboId</code>; Services Mgmt <code>hh_*/ms_*/lc_*</code>; Config CATALOG <code>ha_*/cl_*/ck_*</code>; Care Plan <code>wellbeing</code>. Publish one code per L2 and L3 node (depends on CF-01).</div>
+  <div class="gap"><span class="id3">CR-03</span><b>Shift / period windows.</b> Forms 05–08 · 08–11 · 11–14 · 14–17 · 17–20 · 20–23 (+ overnight 23–05); Services Mgmt TIME_PERIOD 06–09 · 09–12 · 12–15 · 15–18 · 18–21 · 21–00 · 00–06; Config GLB-005 business hours 08:00–20:00. One list in Config; the Master Calendar week view rows use it.</div>
+  <div class="gap"><span class="id3">CR-04</span><b>Delivery mode vocabulary.</b> Forms home/venue/online/outdoor + Meals delivered/collected + Household client-/vendor-supplies; Services Mgmt DELIVERY_MODE has six codes; SEED has three labels; Config D10 flags the label drift. Define <code>delivery_mode</code> and <code>supply_mode</code> lists.</div>
+  <div class="gap"><span class="id3">CR-05</span><b>Duration units.</b> Minutes (20–120), hours (4–12, 24 live-in), meals/day (1–5). Config D11 says sub-hour is not modelled while the forms allow 20/30/45 min. Store <code>durationValue</code> + <code>durationUnit</code>; SERVICE_DURATION list already has M15…H24.</div>
+  <div class="gap"><span class="id3">CR-06</span><b>Form constants → Config.</b> COMMISSION, PAYLATER, PAYLATER_HAWWA, WEEKS_PER_MONTH, DISC_PRESETS, DIST_BANDS, SESSION_PRESETS, DAY_PRESETS, ATTACH_ITEMS, GROUP_DEFS, READINESS, CONTRA lists, SCREENERS, T&amp;C text.</div>
+  <div class="gap"><span class="id3">CR-07</span><b>Lead-source hierarchy.</b> Config B1 <code>lead_source</code> is a flat list (Website, Instagram, Search, WhatsApp, Referral…); the CRM runs a four-level tree with owners and partner/influencer links. Config must own the tree; the CRM reads it (BR-01/02/07/08 remain CRM validations).</div>
+  <div class="gap"><span class="id3">CR-08</span><b>Lead score arithmetic.</b> Config A2 adds points (Referral +25, ≤ 4 wk +25, consultation +30…); CRM weights sub-scores (25/20/20/15/10/10 × 0–100). The CRM claims it reads Config but the numbers differ — pick one model and publish it.</div>
+  <div class="gap"><span class="id3">CR-09</span><b>Roles.</b> A9 has eight staff roles; the calendar has hawwa/vendor/client; nothing gives a vendor or a client login a rights row. Add <code>Vendor</code> and <code>Client</code> roles with N on price, terms, Pay Later, health data (BR-DATA-01).</div>
+  <div class="gap"><span class="id3">CR-10</span><b>Affiliate &amp; referral terms.</b> One table: tiers (CRM), vendor-affiliate 5 %, client-referral flat QAR 200, trigger (CF-10), settlement days. PAY-010 currently reads "Config % / fixed".</div>
+  <div class="gap"><span class="id3">CR-11</span><b>Payment terms catalogue.</b> Draft / Full / Split 30-70 / Pay Later 4 instalments with their triggers (CF-04), reminders PAY-008, grace PAY-009 — read by Care Plan, Finance, CRM, Client Portal.</div>
+  <div class="gap"><span class="id3">CR-12</span><b>Vendor payout term, structured.</b> Finance stores free text ("20/80 before sessions", "Full on delivery", "20/80 per session"). Define <code>{advancePct, balanceTrigger: onVerifiedSession|onPlanCompletion|onPlacement, settleDays, variation:{pct, status}}</code>; forms write the request, Services Mgmt approves, Finance reads.</div>
+  <div class="gap"><span class="id3">CR-13</span><b>Consultation types &amp; durations.</b> Booking: initial 45 / review 30 min; Config BKG-001 60 / BKG-016 45; CRM six bookable + five internal types. Align in Config <code>consultation_type</code> with minutes and mode.</div>
+  <div class="gap"><span class="id3">CR-14</span><b>Working week.</b> GLB-006 Sun–Thu; booking allows Saturday cover; Care Plan default days Sun–Thu; forms offer Sun–Sat; Services Mgmt weekend surcharge Fri/Sat. Define working days, weekend days and service days separately.</div>
+  <div class="gap"><span class="id3">CR-15</span><b>Capacity rules.</b> Services Mgmt CAPRULES, Config ARCHCAPS/SCH-011…013, forms' hours ÷ length × 4 weeks — three calculations. Config owns per-archetype caps; Services Mgmt and forms display them. Config D3/D7/D8/D9 open.</div>
+  <div class="gap"><span class="id3">CR-16</span><b>Travel &amp; area fees.</b> Forms: 8 distance bands with vendor fees; Services Mgmt: 3 zones with HAWWA surcharge + travel inclusive flag; Care Plan: haversine km → band. Decide vendor bands vs HAWWA zones (or both, shown as separate lines).</div>
+  <div class="gap"><span class="id3">CR-17</span><b>VAT / currency duplicates</b> (GLB-002 vs PAY-003) — already on Config's own conflicts screen; resolve there.</div>
+  <div class="gap"><span class="id3">CR-18</span><b>Areas / nationalities / languages.</b> Three copies (forms QATAR_AREAS 17, Services Mgmt SEED.areas, Care Plan AREA_GEO with coordinates, Booking AREAS) — one Config list with lat/lng and municipality code (Services Mgmt MUNICIPALITY lookup).</div>
+</section>
+
+<!-- 9 config revisions -->
+<section id="configrev">
+  <span class="snum">Section 9</span>
+  <h2>Configuration v24 — revisions to make</h2>
+  <table class="tight">
+    <thead><tr><th>Screen</th><th>Revision</th><th>Resolves</th></tr></thead>
+    <tbody>
+      <tr><td>A1 Global</td><td>Split "Working days" into working / weekend / service days; add areas list with coordinates; remove VAT duplicate</td><td>CR-14 · CR-17 · CR-18</td></tr>
+      <tr><td>A2 Scores</td><td>Adopt the CRM weighted model or restate CRM to additive points; publish source points from the hierarchy</td><td>CR-08</td></tr>
+      <tr><td>A5 Money</td><td>Payment-terms catalogue (4 pay ways with triggers); Pay Later provider fee &amp; split; discount kinds; cancellation policy parameters; affiliate/referral term table</td><td>CR-10 · CR-11 · CF-02 · CF-07 · CF-16</td></tr>
+      <tr><td>A6 Booking</td><td>Consultation types with minutes &amp; mode; hold minutes (15); home-visit window &amp; travel buffer</td><td>CR-13</td></tr>
+      <tr><td>A9 Roles</td><td>Add Vendor and Client roles; add rows "Own sessions", "Own payouts", "Change requests"; export as <code>hawwa.roles</code></td><td>CR-09</td></tr>
+      <tr><td>B1 Lists</td><td>Absorb Services Mgmt's 21 lookups; lead-source tree (L1–L4 with owner/active/partner link); delivery_mode + supply_mode; shift windows; duration units; 8 service categories with codes; session status; action-item types</td><td>CR-01…05 · CR-07 · CF-12 · CF-13 · CF-19</td></tr>
+      <tr><td>B2/B3 Templates</td><td>Add the templates the flows send: form receipt, filing approved/sent back, deposit request (T1) and fee request (T2), balance on birth, session verified, payout statement, gift voucher</td><td>R1 · R7 · R9</td></tr>
+      <tr><td>C1–C8 Automation</td><td>Seed rules for every event in Section 5; C8 action queues become the Operations queue definition</td><td>R6</td></tr>
+      <tr><td>D1 Catalogue</td><td>Re-key to the confirmed model; add technique/focus/duration axes per family; archetype per L3</td><td>CF-01 · CR-02</td></tr>
+      <tr><td>D2 Scheduling</td><td>Keep SCH-*; add day caps per family; resolve D3/D5/D7/D8/D9</td><td>CR-15</td></tr>
+      <tr><td>D3/D4 Vendor</td><td>Structured payout term; commission rate on vendor record with intro expiry; non-circumvention wording aligned to the forms</td><td>CR-12 · CF-06 · CF-08</td></tr>
+      <tr><td>E1 Enforcement</td><td>Reword BR-ESCROW-01 to "balance"; add BR-SPLIT for Pay Later client price; each invariant gets the module and function that enforces it</td><td>CF-03 · CF-05</td></tr>
+      <tr><td>E2 / Overview</td><td>Import CF-01…CF-20 and CRM DC-01…04 so every open decision lives in one register; <code>publish()</code> emits <code>config:changed</code></td><td>Section 7 · R8</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 10 phases -->
+<section id="phases">
+  <span class="snum">Section 10</span>
+  <h2>Build sequence</h2>
+  <div class="phase"><span class="n">0</span><div><b>Core &amp; confirmations.</b> Add <code>hawwa-core.js</code> to every file; each seeds its demo arrays into the store. In parallel, walk Section 7 and tick CF-01…CF-20 — CF-01, CF-02, CF-04, CF-05 block Phases 1, 3 and 4.</div></div>
+  <div class="phase"><span class="n">1</span><div><b>Configuration first.</b> Section 9 revisions; publish-through; every module reads lookups and rates from <code>hawwa.config</code> (CR-01…CR-18).</div></div>
+  <div class="phase"><span class="n">2</span><div><b>Supply.</b> R1: forms write drafts → Services Mgmt Registrations / Evaluation / Approvals → Live catalogue; Care Plan reads Live offers; Admin Landing tiles wired (R12).</div></div>
+  <div class="phase"><span class="n">3</span><div><b>Demand.</b> R2 and R3: Consultation Booking, Affiliate, Partner and Push Gift create leads in the CRM; the Care Plan opens from a consultation and confirms back to the lead.</div></div>
+  <div class="phase"><span class="n">4</span><div><b>Calendar authority.</b> R5: extract <code>hawwa-calendar.js</code>, add Week view, delete embedded calendars (needs DS-01/02 files); R4 plan → holds → sessions; R6 action queue in Operations.</div></div>
+  <div class="phase"><span class="n">5</span><div><b>Money.</b> R7: two client transactions, vendor terms, affiliate/partner/gift payouts, verification-gated recognition, eight categories; gateway and Pay Later provider hooks (DS-17).</div></div>
+  <div class="phase"><span class="n">6</span><div><b>Client portal &amp; dashboards.</b> R10 on the final client file; R11 Executive v2 from the store; retire duplicate versions.</div></div>
+</section>
+
+<!-- 11 core -->
+<section id="core">
+  <span class="snum">Section 11</span>
+  <h2>hawwa-core.js — reference implementation</h2>
+  <p class="lead">Store, event bus, access check, seed helper and an invariant hook so Configuration's E1 rules can be enforced at write time. Include before each module's own script.</p>
+<pre><span class="c">/* hawwa-core.js — shared data layer + event bus + rights + invariants.
+   Prototype storage = localStorage; swap _read/_write for an API adapter. */</span>
+(<span class="k">function</span>(global){
+  <span class="k">const</span> NS=<span class="s">'hawwa.'</span>, bus=<span class="k">new</span> EventTarget();
+  <span class="k">let</span> chan=<span class="k">null</span>; <span class="k">try</span>{chan=<span class="k">new</span> BroadcastChannel(<span class="s">'hawwa'</span>);}<span class="k">catch</span>(e){}
+  <span class="k">const</span> _read=k=>{<span class="k">try</span>{<span class="k">return</span> JSON.parse(localStorage.getItem(NS+k))??<span class="k">null</span>;}<span class="k">catch</span>(e){<span class="k">return</span> <span class="k">null</span>;}};
+  <span class="k">const</span> _write=(k,v)=>localStorage.setItem(NS+k,JSON.stringify(v));
+  <span class="k">const</span> guards=[];                          <span class="c">// invariants registered from config E1</span>
+
+  <span class="k">const</span> Hawwa={
+    get(k){<span class="k">return</span> _read(k)||[];},
+    set(k,v){_write(k,v);<span class="k">this</span>.emit(k+<span class="s">':set'</span>,{entity:k,action:<span class="s">'set'</span>,data:v});},
+    seed(k,demo){<span class="k">if</span>(_read(k)==<span class="k">null</span>)_write(k,demo);<span class="k">return</span> <span class="k">this</span>.get(k);},
+    upsert(k,rec,evt){
+      <span class="k">const</span> block=guards.map(g=>g(k,rec)).find(Boolean);
+      <span class="k">if</span>(block){<span class="k">this</span>.emit(<span class="s">'invariant:blocked'</span>,{entity:k,id:rec.id,rule:block});<span class="k">throw</span> <span class="k">new</span> Error(block);}
+      <span class="k">const</span> list=<span class="k">this</span>.get(k),i=list.findIndex(r=>r.id===rec.id);
+      <span class="k">if</span>(i&gt;-1)list[i]={...list[i],...rec};<span class="k">else</span> list.push(rec);
+      _write(k,list);
+      <span class="k">this</span>.emit(evt||k+<span class="s">':changed'</span>,{entity:k,id:rec.id,action:i&gt;-1?<span class="s">'update'</span>:<span class="s">'create'</span>,data:rec,by:<span class="k">this</span>.role(),at:<span class="k">new</span> Date().toISOString()});
+      <span class="k">this</span>.audit(k,rec.id,i&gt;-1?<span class="s">'update'</span>:<span class="s">'create'</span>,rec);
+      <span class="k">return</span> rec;
+    },
+    <span class="c">/* config values by ID: Hawwa.cfg('VC-001') → 12 */</span>
+    cfg(id){<span class="k">const</span> c=_read(<span class="s">'config'</span>)||{};<span class="k">return</span> c[id]!==undefined?c[id]:<span class="k">null</span>;},
+    list(key){<span class="k">const</span> c=_read(<span class="s">'config'</span>)||{};<span class="k">return</span> (c.lists&amp;&amp;c.lists[key])||[];},
+    <span class="c">/* event bus — same page + cross tab */</span>
+    on(evt,fn){bus.addEventListener(evt,e=>fn(e.detail));
+      <span class="k">if</span>(chan)chan.addEventListener(<span class="s">'message'</span>,m=>{<span class="k">if</span>(m.data&amp;&amp;m.data.evt===evt)fn(m.data.detail);});},
+    emit(evt,detail){bus.dispatchEvent(<span class="k">new</span> CustomEvent(evt,{detail}));<span class="k">if</span>(chan)chan.postMessage({evt,detail});},
+    <span class="c">/* rights — Config A9 matrix + vendor/client roles; right = 'F'|'E'|'V'|'N' */</span>
+    role(){<span class="k">return</span> _read(<span class="s">'currentRole'</span>)||<span class="s">'Super Admin'</span>;},
+    can(area,need){<span class="k">const</span> r=<span class="k">this</span>.get(<span class="s">'roles'</span>).find(x=>x.id===<span class="k">this</span>.role());
+      <span class="k">const</span> have=r?(r.rights[area]||<span class="s">'N'</span>):<span class="s">'F'</span>;<span class="k">const</span> rank={N:0,V:1,E:2,F:3};<span class="k">return</span> rank[have]&gt;=rank[need];},
+    <span class="c">/* invariants: guard(entity, record) → rule id when the write must be blocked */</span>
+    guard(fn){guards.push(fn);},
+    <span class="c">/* action items (R6) */</span>
+    raise(type,refEntity,refId,severity,dueDate){<span class="k">const</span> id=<span class="s">'AI-'</span>+Date.now().toString(36);
+      <span class="k">return</span> <span class="k">this</span>.upsert(<span class="s">'actionItems'</span>,{id,type,refEntity,refId,severity,dueDate,status:<span class="s">'open'</span>,raisedBy:<span class="k">this</span>.role()},<span class="s">'action:raised'</span>);},
+    audit(entity,id,action,data){<span class="k">const</span> a=<span class="k">this</span>.get(<span class="s">'audit'</span>);a.unshift({at:<span class="k">new</span> Date().toISOString(),by:<span class="k">this</span>.role(),entity,id,action});_write(<span class="s">'audit'</span>,a.slice(0,5000));}
+  };
+  <span class="c">/* two invariants from Config E1, as examples */</span>
+  Hawwa.guard((k,rec)=>k===<span class="s">'leads'</span>&amp;&amp;!rec.node?<span class="s">'BR-01 attribution required'</span>:<span class="k">null</span>);
+  Hawwa.guard((k,rec)=>k===<span class="s">'ledger.invoices'</span>&amp;&amp;rec.kind===<span class="s">'T2'</span>&amp;&amp;rec.method===<span class="s">'paylater'</span>?<span class="s">'BR-SPLIT-02 fee never financed'</span>:<span class="k">null</span>);
+  global.Hawwa=Hawwa;
+})(window);</pre>
+  <p><b>Using it in a module — three lines.</b> <code>const catalogue=Hawwa.seed('catalogue',OFFERS);</code> · <code>Hawwa.upsert('carePlans',plan,'careplan:saved');</code> · <code>Hawwa.on('calendar:changed',()=>HawwaCalendar.refresh());</code></p>
+</section>
+
+<!-- 12 acceptance -->
+<section id="accept">
+  <span class="snum">Section 12</span>
+  <h2>Acceptance checklist</h2>
+  <ul class="check">
+    <li><b>R1</b> A form offer flows Registrations → Evaluation → Approvals → Live and is selectable in the Care Plan with permutation, price, eligibility and vendor intact; the vendor sees "published".</li>
+    <li><b>R2</b> Website booking, affiliate referral, partner referral and push gift all land in one CRM pipeline with node path, reference and payout basis; no lead saves without a source.</li>
+    <li><b>R3</b> Care Plan opens from a consultation prefilled; confirming updates lead stage, value and journey timestamp.</li>
+    <li><b>R4</b> A plan line creates a hold in Master, Operations, Vendor and Client views; activation converts it to sessions in all four with one write.</li>
+    <li><b>R5</b> One calendar component; Week view on the Master; no embedded calendar or local session generator remains in Vendor, Operations or Client.</li>
+    <li><b>R6</b> Calendar conflict, overdue invoice, client change request and vendor filing all appear in the Operations queue with working links; resolving clears the source badge.</li>
+    <li><b>R7</b> A plan shows its pay way and two transactions; verified sessions post client recognition, vendor payable on the vendor's term, and affiliate/partner/gift entries; trial balance balances; eight categories.</li>
+    <li><b>R8</b> A Config change is live in every module without redeploy; N rights hide the area everywhere; vendor and client roles exist.</li>
+    <li><b>R9</b> Affiliate, Partner and Push Gift pipelines are projections of the CRM journey; a gift code redeems in the Care Plan against a registered voucher.</li>
+    <li><b>R10</b> Client portal reads only her data, uses the shared calendar, raises change requests, pays on the Finance schedule.</li>
+    <li><b>R11</b> Executive v2 shows no hard-coded figure; other versions removed.</li>
+    <li><b>R12</b> Admin Landing links every module with one naming convention, live KPIs, role-aware tiles.</li>
+    <li><b>Section 7</b> Every CF-xx is ticked with a name and an option before the dependent phase starts.</li>
+  </ul>
+</section>
+
+<div class="foot">
+  <span>HAWWA · Integration &amp; Development Note · revision 2 · prepared for Muhasina Mohamed</span>
+  <span>Store <code>hawwa.*</code> · Calendar authority: Master Calendar · Rule source: Configuration</span>
+</div>
+
+</main>
+</div>
+
+<script>
+/* ── filter: matches rule rows, conflict cards and gap lines on any text ── */
+(function(){
+  var box=document.getElementById('find'),note=document.getElementById('findnote');
+  var targets=[];
+  document.querySelectorAll('.mod tbody tr, .cf, .gap').forEach(function(el){targets.push(el);});
+  function run(){
+    var q=(box.value||'').trim().toLowerCase(),n=0;
+    targets.forEach(function(el){
+      var hit=!q||el.textContent.toLowerCase().indexOf(q)>-1;
+      el.classList.toggle('hide',!hit);
+      if(hit&&q)n++;
+    });
+    note.textContent=q?(n+' matching item'+(n===1?'':'s')):'Type an ID (CF-04, BR-CP-06, DS-03) or a word.';
+  }
+  box.addEventListener('input',run);
+})();
+
+/* ── conflict confirmations persist in this browser ── */
+(function(){
+  var KEY='hawwa.devnote.v2.confirm';
+  var saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+  document.querySelectorAll('.cf').forEach(function(card){
+    var id=card.dataset.id,cb=card.querySelector('input[type=checkbox]'),tx=card.querySelector('input[type=text]');
+    if(saved[id]){cb.checked=!!saved[id].on;tx.value=saved[id].by||'';card.classList.toggle('done',cb.checked);}
+    function save(){saved[id]={on:cb.checked,by:tx.value};card.classList.toggle('done',cb.checked);
+      try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){}}
+    cb.addEventListener('change',save);tx.addEventListener('input',save);
+  });
+})();
+
+/* ── scroll-spy on the rail ── */
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function spy(){
+    var y=window.scrollY+120,cur=0;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i;});
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "outputDirectory": "public",
+  "cleanUrls": false,
+  "redirects": [
+    { "source": "/admin", "destination": "/index.html", "permanent": true },
+    { "source": "/book", "destination": "/HAWWA_Consultation_Booking.html", "permanent": true },
+    { "source": "/gift", "destination": "/HAWWA_Push_Gift.html", "permanent": true },
+    { "source": "/register", "destination": "/HAWWA_Vendor_Portal.html", "permanent": true }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+      { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+      { "key": "X-Robots-Tag", "value": "noindex, nofollow" } ] },
+    { "source": "/(.*)\\.html", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
+    { "source": "/sw.js", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] }
+  ]
+}

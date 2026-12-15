@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAWWA · Executive dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════════════
+   HAWWA house system — the same tokens, shell, charts and motion the CRM
+   console and the client portal run on. Nothing here is specific to this
+   screen except the content.
+   ══════════════════════════════════════════════════════════════════════ */
+:root{
+  --p:#6A6EDC;--pd:#585CC4;--soul:#868AE4;--haze:#C2C4EF;
+  --ink:#2A2A3C;--muted:#7C7B92;--faint:#A3A2B8;
+  --bg:#F8F9FE;--surface:#FFFFFF;--alt:#F1EFFB;--wash:#FAF9FE;
+  --line-c:#E7E5F2;--line:1px solid #E7E5F2;--line-soft:1px solid #EFEDF7;
+  --good:#5C8C46;--good-l:#EFF5E9;--info:#4A79AE;--info-l:#EAF2FC;
+  --warn:#B58033;--warn-l:#F7F1E4;--alert:#B5546C;--alert-l:#FBEDF0;
+  --sage:#8FB56B;--sky:#7FB0EE;--amber:#D9A441;--rose:#C4657E;
+  --rail:252px;--r-lg:22px;--r-md:16px;--r-sm:11px;
+  --shadow-sm:0 8px 30px rgba(44,42,40,.05);--shadow:0 20px 50px rgba(44,42,40,.08);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Manrope',system-ui,-apple-system,sans-serif;font-size:14px;color:var(--ink);
+  background:var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:400;letter-spacing:-.01em}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:8px}
+b,strong{font-weight:600}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#D8D5EC;border-radius:999px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#C7C3E6}
+
+/* ── rail ─────────────────────────────────────────────────────────── */
+.side{position:fixed;top:0;left:0;bottom:0;width:var(--rail);background:#fff;
+  border-right:1px solid var(--line-c);display:flex;flex-direction:column;z-index:300;
+  transition:transform .34s var(--ease)}
+body.side-off .side{transform:translateX(-100%)}
+.side-brand{display:flex;align-items:center;gap:10px;padding:22px 20px 10px;flex-shrink:0}
+.brand-t{font-family:'Playfair Display',Georgia,serif;font-size:25px;font-weight:500;
+  color:var(--p);letter-spacing:.06em;line-height:1}
+.brand-pill{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--p);background:var(--alt);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.side-nav{flex:1;overflow-y:auto;padding:4px 14px 26px}
+.nav-sec{font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink);padding:22px 10px 8px;opacity:.85}
+.nav-sec:first-child{padding-top:8px}
+.nitem{display:flex;align-items:center;gap:13px;width:100%;padding:11px 14px;margin-bottom:3px;
+  border-radius:999px;font-size:14.5px;font-weight:400;color:var(--muted);text-align:left;
+  transition:background .18s ease,color .18s ease}
+.nitem .nic{display:flex;align-items:center;justify-content:center;width:20px;height:20px;
+  flex-shrink:0;color:var(--faint);transition:color .18s ease}
+.nitem .nlb{flex:1;min-width:0;line-height:1.3}
+.nitem:hover{background:var(--alt);color:var(--ink)}
+.nitem:hover .nic{color:var(--p)}
+.nitem.on{background:var(--alt);color:var(--ink);font-weight:500}
+.nitem.on .nic{color:var(--p)}
+.nb{margin-left:auto;font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px;
+  background:#EDECF6;color:var(--muted);flex-shrink:0}
+.nitem.on .nb{background:#fff;color:var(--p)}
+.nb.hot{background:var(--alert-l);color:var(--alert)}
+.side-f{border-top:1px solid var(--line-c);padding:14px;font-size:11.5px;color:var(--faint);line-height:1.6}
+.scrim{position:fixed;inset:0;background:rgba(42,42,60,.32);backdrop-filter:blur(2px);
+  opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:290}
+
+/* ── frame ────────────────────────────────────────────────────────── */
+.shell{margin-left:var(--rail);transition:margin-left .34s var(--ease);min-height:100vh}
+body.side-off .shell{margin-left:0}
+.hdr{position:sticky;top:0;z-index:250;background:rgba(248,249,254,.7);
+  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  border-bottom:1px solid rgba(231,229,242,.75)}
+.hdr::after{content:'';position:absolute;top:100%;left:0;right:0;height:26px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(248,249,254,.9),rgba(248,249,254,0))}
+.hdr-in{height:70px;padding:0 26px;display:flex;align-items:center;gap:14px}
+.burger{width:38px;height:38px;border-radius:11px;border:1px solid var(--line-c);background:#fff;
+  color:var(--muted);flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  transition:.2s var(--ease)}
+.burger:hover{color:var(--p);border-color:var(--haze);background:var(--alt)}
+.selbox{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line-c);
+  border-radius:999px;padding:8px 15px;font-size:12.5px;color:var(--muted);box-shadow:var(--shadow-sm)}
+.selbox select{border:none;background:none;outline:none;font-weight:500;color:var(--ink);
+  font-size:12.5px;cursor:pointer}
+.hbtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-c);background:#fff;
+  border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:500;color:var(--muted);
+  box-shadow:var(--shadow-sm);transition:.2s var(--ease)}
+.hbtn:hover{border-color:var(--haze);color:var(--p);background:var(--alt)}
+.hbtn.pri{background:var(--p);border-color:var(--p);color:#fff;font-weight:600;
+  box-shadow:0 8px 20px rgba(106,110,220,.24)}
+.hbtn.pri:hover{background:var(--pd);border-color:var(--pd);color:#fff}
+.me{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--line-c);
+  border-radius:999px;padding:7px 8px 7px 7px;box-shadow:var(--shadow-sm);margin-left:auto}
+.me-av{width:34px;height:34px;border-radius:50%;background:var(--p);color:#fff;display:flex;
+  align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.me-n{font-size:13px;font-weight:600;line-height:1.25}
+.me-r{font-size:11.5px;color:var(--muted);font-weight:400}
+.wrap{max-width:1480px;margin:0 auto;padding:28px 26px 70px}
+
+@media(max-width:1100px){
+  .shell{margin-left:0}
+  .side{box-shadow:var(--shadow)}
+  body:not(.side-off) .scrim{opacity:1;pointer-events:auto}
+}
+@media(max-width:900px){
+  .side{width:min(84vw,var(--rail))}
+  .wrap{padding:18px 14px 56px}
+  .hdr-in{height:62px;padding:0 14px;gap:10px}
+  .me-txt,.selbox{display:none}
+}
+
+/* ── page header ──────────────────────────────────────────────────── */
+.ph{margin-bottom:20px}
+.ph-e{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:var(--faint);font-weight:600}
+.ph-t{font-family:'Playfair Display',Georgia,serif;font-size:31px;font-weight:400;color:var(--ink);
+  margin-top:8px;line-height:1.15;letter-spacing:-.015em}
+.ph-t em{font-style:italic;font-weight:400;color:var(--p)}
+.ph-s{font-size:13.5px;color:var(--muted);margin-top:9px;max-width:76ch;line-height:1.65}
+.phrow{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  margin-bottom:20px}
+.phrow .ph{margin-bottom:0;flex:1;min-width:280px}
+
+/* ── cards, grids, stats ──────────────────────────────────────────── */
+.card{background:#fff;border:1px solid var(--line-c);border-radius:var(--r-lg);
+  box-shadow:var(--shadow-sm);padding:22px 24px;transition:box-shadow .22s ease}
+.card:hover{box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.card-t{font-family:'Playfair Display',Georgia,serif;font-size:19px;font-weight:400;color:var(--ink);
+  letter-spacing:-.005em}
+.card-s{font-size:12.5px;color:var(--faint);margin-top:4px;line-height:1.55;font-weight:400}
+.card-tools{display:flex;gap:7px;align-items:center;flex-shrink:0;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g21{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.mb{margin-bottom:16px}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g21,.g3{grid-template-columns:1fr}}
+@media(max-width:640px){.g4,.g2{grid-template-columns:1fr}}
+
+.stat{background:#fff;border:1px solid var(--line-c);border-radius:var(--r-md);padding:17px 18px;
+  box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+  transition:transform .22s var(--ease),box-shadow .22s ease,border-color .22s ease}
+.stat.clk{cursor:pointer;text-align:left;width:100%;font-family:inherit}
+.stat.clk:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--haze)}
+.stat.on{border-color:var(--p);box-shadow:0 0 0 1px var(--p),var(--shadow-sm)}
+.stat .ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;float:right;margin:0 0 6px 10px}
+.stat .l{font-size:13px;font-weight:400;color:var(--muted);line-height:1.35}
+.stat .v{font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:400;color:var(--ink);
+  margin-top:11px;line-height:1.05}
+.stat .v small{font-family:'Manrope',sans-serif;font-size:13px;font-weight:400;color:var(--muted);
+  margin-left:4px}
+.stat .m{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:11.5px;flex-wrap:wrap}
+.stat .m .t{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
+  font-weight:600}
+.t.up{background:var(--good-l);color:var(--good)}
+.t.down{background:var(--alert-l);color:var(--alert)}
+.t.flat{background:var(--alt);color:var(--muted)}
+.stat .m .n{color:var(--faint);font-weight:400}
+.statspark{position:absolute;right:0;bottom:0;width:100%;height:30px;opacity:.42;pointer-events:none}
+
+/* ── pills, notes, alerts ─────────────────────────────────────────── */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:999px;
+  font-size:11px;font-weight:600;white-space:nowrap}
+.pill.soul{background:var(--alt);color:var(--p)}
+.pill.good{background:var(--good-l);color:var(--good)}
+.pill.info{background:var(--info-l);color:var(--info)}
+.pill.warn{background:var(--warn-l);color:var(--warn)}
+.pill.alert{background:var(--alert-l);color:var(--alert)}
+.alert-c{border-radius:var(--r-md);padding:15px 17px;display:flex;gap:13px;align-items:flex-start;
+  border:1px solid}
+.alert-c.a{background:var(--alert-l);border-color:rgba(181,84,108,.2)}
+.alert-c.w{background:var(--warn-l);border-color:rgba(181,128,51,.2)}
+.alert-c.g{background:var(--good-l);border-color:rgba(92,140,70,.2)}
+.alert-ic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;background:#fff}
+.alert-c.a .alert-ic{color:var(--alert)}
+.alert-c.w .alert-ic{color:var(--warn)}
+.alert-c.g .alert-ic{color:var(--good)}
+.alert-t{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.alert-c.a .alert-t{color:var(--alert)}
+.alert-c.w .alert-t{color:var(--warn)}
+.alert-c.g .alert-t{color:var(--good)}
+.alert-x{font-size:12.5px;color:var(--ink);margin-top:4px;line-height:1.6;font-weight:400}
+.note{font-size:12px;color:var(--faint);line-height:1.75;max-width:88ch;margin-top:26px;font-weight:400}
+.note b{color:var(--muted);font-weight:600}
+.note code{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:var(--p);
+  background:var(--alt);padding:2px 7px;border-radius:6px}
+
+/* ── segmented switch ─────────────────────────────────────────────── */
+.miniseg{display:inline-flex;background:var(--alt);border-radius:999px;padding:4px;gap:3px}
+.miniseg button{border-radius:999px;padding:7px 14px;font-size:12px;font-weight:500;
+  color:var(--muted);transition:.2s var(--ease)}
+.miniseg button:hover{color:var(--p)}
+.miniseg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm)}
+.navbtn{width:30px;height:30px;border-radius:10px;border:1px solid var(--line-c);background:#fff;
+  color:var(--muted);display:flex;align-items:center;justify-content:center;transition:.2s var(--ease)}
+.navbtn:hover:not(:disabled){background:var(--alt);border-color:var(--haze);color:var(--p)}
+.navbtn:disabled{opacity:.35;cursor:not-allowed}
+.navlabel{font-size:12.5px;font-weight:600;color:var(--ink);min-width:52px;text-align:center;
+  font-variant-numeric:tabular-nums}
+
+/* ── charts ───────────────────────────────────────────────────────── */
+.chwrap{position:relative;margin-top:6px}
+svg.chart{cursor:crosshair;display:block;width:100%;height:auto}
+.chtip{position:absolute;top:8px;left:0;opacity:0;pointer-events:none;
+  transition:opacity .14s ease,left .1s ease;background:rgba(255,255,255,.97);
+  border:1px solid var(--line-c);border-radius:12px;padding:11px 13px;box-shadow:var(--shadow);
+  min-width:130px;z-index:5}
+.chtip-h{font-family:'Playfair Display',Georgia,serif;font-size:15px;font-weight:400;
+  color:var(--ink);margin-bottom:7px}
+.chtip-r{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:2.5px 0}
+.chtip-r i{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.chtip-r span{flex:1;white-space:nowrap}
+.chtip-r b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.lgd{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+.lgd span{display:inline-flex;align-items:center;gap:7px}
+.lgd i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* ── share of total: this is what replaces the donut everywhere ───── */
+.share-tot{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding-bottom:12px;margin-bottom:6px;border-bottom:var(--line-soft)}
+.share-tot span{font-size:12px;color:var(--faint)}
+.share-tot b{font-family:'Playfair Display',Georgia,serif;font-size:26px;font-weight:400;color:var(--ink)}
+.share-row{padding:9px 0}
+.share-h{display:flex;align-items:baseline;gap:10px;font-size:13.5px;margin-bottom:6px}
+.share-n{font-weight:500}
+.share-v{margin-left:auto;color:var(--faint);font-size:12px;font-variant-numeric:tabular-nums}
+.share-b{height:7px;border-radius:99px;background:#EDECF4;overflow:hidden}
+.share-b i{display:block;height:100%;border-radius:99px}
+
+/* ── funnel ───────────────────────────────────────────────────────── */
+.fun{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:14px}
+.funs{background:#fff;border:1px solid var(--line-c);border-radius:var(--r-md);padding:22px 16px;
+  display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center;
+  transition:transform .22s var(--ease),box-shadow .22s ease,border-color .22s ease}
+.funs:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--haze)}
+.funs b{font-family:'Playfair Display',Georgia,serif;font-size:32px;font-weight:400;color:var(--ink);
+  line-height:1}
+.funs span{font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.funbar{width:100%;height:6px;border-radius:99px;background:#EDECF4;overflow:hidden;margin-top:2px}
+.funbar i{display:block;height:100%;border-radius:99px}
+.funshare{font-size:10.5px;color:var(--faint)}
+.funs em{font-size:12px;font-weight:500;font-style:normal;color:var(--p);margin-top:2px}
+.funs em.low{color:var(--warn)}
+.funs em.none{color:transparent}
+
+/* ── ranked rows ──────────────────────────────────────────────────── */
+.barrow{display:grid;grid-template-columns:minmax(120px,1fr) 1fr 62px;gap:14px;align-items:center;
+  padding:9px 0}
+.barrow .bl{font-size:13.5px;font-weight:500;display:flex;align-items:center;gap:9px;min-width:0}
+.barrow .bl i{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+.barrow .bl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:8px;background:#EDECF4;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px}
+.barrow .bv{font-size:13px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.rankrow{display:grid;grid-template-columns:26px 1fr 110px 58px;gap:13px;align-items:center;
+  padding:11px 0;border-top:var(--line-soft)}
+.rankrow:first-of-type{border-top:none}
+.rank{width:26px;height:26px;border-radius:9px;background:var(--alt);color:var(--p);font-size:11.5px;
+  font-weight:600;display:flex;align-items:center;justify-content:center}
+.rname{font-size:14px;font-weight:500;line-height:1.4;min-width:0}
+.rname small{display:block;font-size:11.5px;color:var(--faint);font-weight:400;margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rval{font-size:13px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ── toast ────────────────────────────────────────────────────────── */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,26px);background:#302E52;
+  color:#fff;padding:13px 24px;border-radius:999px;font-size:13.5px;font-weight:500;opacity:0;
+  pointer-events:none;transition:.3s var(--ease);z-index:400;box-shadow:0 22px 55px rgba(48,46,82,.24)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ══ motion — gated on #main.anim, so a filter click never replays it ══ */
+@keyframes hawwa-fade-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#main.anim>*{animation:hawwa-fade-up .5s ease-out both}
+#main.anim>*:nth-child(2){animation-delay:.045s}
+#main.anim>*:nth-child(3){animation-delay:.09s}
+#main.anim>*:nth-child(4){animation-delay:.135s}
+#main.anim>*:nth-child(5){animation-delay:.18s}
+#main.anim>*:nth-child(6){animation-delay:.225s}
+#main.anim>*:nth-child(n+7){animation-delay:.27s}
+@keyframes wordIn{from{opacity:0;transform:translateY(10px);filter:blur(4px)}
+  to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes lineIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ph.writing .ph-t .w{display:inline-block;opacity:0;animation:wordIn .5s cubic-bezier(.22,1,.36,1) both}
+.ph.writing .ph-s .ln{display:inline;opacity:0;animation:lineIn .55s ease-out both}
+.ph.writing .ph-e{opacity:0;animation:lineIn .45s ease-out both}
+@keyframes drawIn{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes growIn{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:.08}}
+@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes popIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+svg.chart path.draw{stroke-dasharray:1;stroke-dashoffset:1;
+  animation:drawIn 1.15s cubic-bezier(.33,.9,.3,1) forwards}
+svg.chart path.fadein{opacity:0;animation:fadeIn .8s ease-out .5s forwards}
+svg.chart rect.grow{transform-box:fill-box;transform-origin:50% 100%;
+  animation:growIn .62s cubic-bezier(.22,1,.36,1) both}
+#main.anim .bar i,#main.anim .share-b i,#main.anim .funbar i{transform-origin:left center;
+  animation:growX .75s cubic-bezier(.22,1,.36,1) .06s both}
+#main.anim .funs,#main.anim .alert-ic{animation:popIn .5s cubic-bezier(.22,1,.36,1) both}
+#main.anim .funs:nth-child(2){animation-delay:.07s}
+#main.anim .funs:nth-child(3){animation-delay:.14s}
+#main.anim .funs:nth-child(4){animation-delay:.21s}
+#main.anim .funs:nth-child(n+5){animation-delay:.28s}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  svg.chart path.draw{stroke-dashoffset:0!important}
+  svg.chart path.fadein{opacity:.08!important}
+}
+</style>
+</head>
+<body>
+
+<aside class="side" id="side">
+  <div class="side-brand">
+    <span class="brand-t">HAWWA</span><span class="brand-pill">Executive</span>
+  </div>
+  <nav class="side-nav" id="sidenav"></nav>
+  <div class="side-f">Figures are drawn from the HAWWA module files. Series over time are
+    illustrative around those anchors.</div>
+</aside>
+<div class="scrim" onclick="document.body.classList.add('side-off')"></div>
+
+<div class="shell">
+  <header class="hdr"><div class="hdr-in">
+    <button class="burger" onclick="document.body.classList.toggle('side-off')" aria-label="Menu">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="selbox">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.7" stroke-linecap="round"><rect x="3.4" y="5.6" width="17.2" height="15" rx="3"/>
+        <path d="M3.4 10.4h17.2M8.4 3.4v4M15.6 3.4v4"/></svg>
+      <select id="rangeSel" onchange="setRange(this.value)">
+        <option value="m3">Last 3 months</option>
+        <option value="m6">Last 6 months</option>
+        <option value="m12" selected>Last 12 months</option>
+      </select>
+    </div>
+    <button class="hbtn" onclick="toast('Exporting the dashboard to PDF')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.4v11.4M8.2 11l3.8 3.8L15.8 11M5 20.6h14"/></svg>PDF</button>
+    <button class="hbtn pri" onclick="toast('Exporting the data to Excel')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.7" stroke-linecap="round"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="3"/>
+        <path d="M3.6 10.2h16.8M10.2 3.6v16.8"/></svg>Excel</button>
+    <div class="me">
+      <div class="me-av">MM</div>
+      <div class="me-txt"><div class="me-n">Muhsina M.</div><div class="me-r">Founder</div></div>
+    </div>
+  </div></header>
+  <div class="wrap"><div id="main"></div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   HAWWA — EXECUTIVE DASHBOARD
+   Built on the same base as the CRM console and the client portal: the rail,
+   the blurred header, the chart engine, the share rows that replaced every
+   donut, and the motion that only plays when you have actually changed screen.
+   Every headline figure is an anchor from the module files. Series over time
+   are illustrative around those anchors, and the note at the foot says so.
+   ══════════════════════════════════════════════════════════════════════════ */
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("on");
+  clearTimeout(t._x);t._x=setTimeout(function(){t.classList.remove("on");},2600);}
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+/* every series is a rolling twelve months ending with the current one, so the
+   last point is August 2026 and "last three months" really is Jun, Jul, Aug */
+var ROLL=["Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug"];
+var ENDS="August 2026";
+function qar(v){return "QAR "+Math.round(v).toLocaleString("en-US");}
+function qark(v){return "QAR "+Math.round(v)+"K";}
+
+/* ── icons ──────────────────────────────────────────────────────────── */
+var I={
+ grid:'<rect x="3.6" y="3.6" width="7" height="7" rx="2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2"/>',
+ trend:'<path d="M3.4 16.8 9 11.2l3.6 3.6 7.4-7.4"/><path d="M15.4 7.4H20v4.6"/>',
+ cal:'<rect x="3.4" y="5.6" width="17.2" height="15" rx="3"/><path d="M3.4 10.4h17.2M8.4 3.4v4M15.6 3.4v4"/>',
+ wallet:'<rect x="3" y="6.2" width="18" height="12.6" rx="3"/><path d="M3 10.2h11.6"/><circle cx="17.4" cy="13.4" r="1.15" fill="currentColor" stroke="none"/>',
+ users:'<circle cx="9" cy="8" r="3.1"/><path d="M3.4 19c.5-3 2.8-4.6 5.6-4.6S14.1 16 14.6 19"/><path d="M16.2 6.2a3 3 0 0 1 0 5.6"/><path d="M17.6 14.6c2 .6 3.2 2.1 3.5 4.4"/>',
+ heart:'<path d="M12 20.4c-4.2-3.2-7-6-7-9.4A3.9 3.9 0 0 1 12 8.4a3.9 3.9 0 0 1 7 2.6c0 3.4-2.8 6.2-7 9.4Z"/>',
+ brief:'<rect x="3" y="7.4" width="18" height="12.2" rx="3"/><path d="M8.8 7.4V5.9a2 2 0 0 1 2-2h2.4a2 2 0 0 1 2 2v1.5"/><path d="M3 12.6h18"/>',
+ hands:'<path d="M3.2 12.4 7 8.6l3.1 2.6a2 2 0 0 0 2.6 0l1.5-1.3"/><path d="M20.8 12.4 17 8.6"/><path d="m10.4 14.2 2 1.9a1.7 1.7 0 0 0 2.4-2.4l-2.6-2.5"/><path d="m14.8 13.7 1.6 1.5a1.7 1.7 0 0 0 2.4-2.4"/>',
+ funnel:'<path d="M3.6 4.6h16.8l-6.4 7.6v6.4l-4 2.2v-8.6Z"/>',
+ coin:'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.2v9.6"/><path d="M14.6 9.6c0-1.1-1.1-1.8-2.6-1.8s-2.6.7-2.6 1.9c0 2.5 5.2 1.3 5.2 3.8 0 1.2-1.1 1.9-2.6 1.9s-2.6-.7-2.6-1.8"/>',
+ clock:'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 1.8"/>',
+ alertTri:'<path d="M12 4.6 21 19.4H3Z"/><path d="M12 10.2v3.6"/><circle cx="12" cy="16.6" r="1" fill="currentColor" stroke="none"/>',
+ star:'<path d="m12 4.4 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8Z"/>',
+ shield:'<path d="M12 3.4 19.4 6v6c0 4.2-3 7.4-7.4 8.6C7.6 19.4 4.6 16.2 4.6 12V6Z"/><path d="M12 9.4v3.4"/><circle cx="12" cy="15.8" r="1" fill="currentColor" stroke="none"/>'
+};
+function ic(k,s){return '<svg width="'+(s||19)+'" height="'+(s||19)+'" viewBox="0 0 24 24" fill="none" '+
+  'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+
+  (I[k]||I.grid)+"</svg>";}
+var TINT={soul:["#F1EFFB","#6A6EDC"],sage:["#EFF5E9","#5C8C46"],amber:["#F7F1E4","#B58033"],
+  blue:["#EAF2FC","#4A79AE"],rose:["#FBEDF0","#B5546C"],grey:["#F3F2F9","#7C7B92"]};
+
+/* ══════════════════════════════════════════════════════════════════════════
+   CHART ENGINE — the CRM's, unchanged. Rendered once at a nominal width,
+   then measured and redrawn 1:1 with the card so a 9.5px axis label is
+   9.5px in a narrow card and in a wide one.
+   ══════════════════════════════════════════════════════════════════════════ */
+var CH={line:["#6A6EDC","#8FB56B","#7FB0EE","#D9A441","#C4657E","#B9BCF5"],
+        grid:"#EDECF7",axis:"#A3A2B8"};
+var CHART={},CHN=0,CH_MINW=280,CH_MAXW=1400;
+var NICE=[1,1.2,1.5,2,2.5,3,3.5,4,5,6,8,10];
+function niceTop(v,ints){
+  if(!(v>0))return 1;
+  var q=v/4,e=Math.pow(10,Math.floor(Math.log10(q))),st=e*10;
+  for(var i=0;i<NICE.length;i++){if(NICE[i]*e>=q){st=NICE[i]*e;break;}}
+  if(ints&&st>=1)st=Math.ceil(st);
+  return st*4;}
+function chTicks(mx,fmt){
+  return [0,.25,.5,.75,1].map(function(p){return [mx*p,fmt(mx*p)];});}
+
+function lineChart(series,labels,opt){
+  var o=opt||{},id="k"+(++CHN);
+  CHART[id]={kind:"line",s:series,l:labels,area:!!o.area,fmt:o.fmt||function(v){return String(Math.round(v));},
+    col:o.col||series.map(function(_,i){return CH.line[i%CH.line.length];}),
+    tick:o.tick||null,pl:o.pl||44,W:560,H:o.H||248,anim:PHANIM};
+  return chWrap(id);}
+function barChart(rows,names,opt){
+  var o=opt||{},id="k"+(++CHN);
+  CHART[id]={kind:o.stack?"stack":"bar",bars:true,rows:rows,names:names,
+    fmt:o.fmt||function(v){return String(Math.round(v));},
+    s:names.map(function(nm,k){return {name:nm,data:rows.map(function(r){return r[1+k]||0;})};}),
+    l:rows.map(function(r){return r[0];}),
+    col:o.col||names.map(function(_,k){return CH.line[k%CH.line.length];}),
+    tick:o.tick||null,pl:o.pl||44,W:560,H:o.H||236,anim:PHANIM};
+  return chWrap(id);}
+
+function chWrap(id){
+  var c=CHART[id];
+  return '<div class="chwrap" data-ch="'+id+'">'+chSVG(id)+'<div class="chtip" id="t'+id+'"></div></div>'+
+    (c.s.length>1?'<div class="lgd">'+c.s.map(function(se,i){
+      return '<span><i style="background:'+c.col[i]+'"></i>'+esc(se.name)+"</span>";}).join("")+"</div>":"");}
+
+function chSVG(id){
+  var c=CHART[id],W=c.W,H=c.H,pl=c.pl,pr=10,pt=12,pb=28,Y,X,mx;
+  function grid(mx){return chTicks(mx,c.fmt).map(function(t){
+    return '<g><line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(t[0]).toFixed(1)+'" y2="'+Y(t[0]).toFixed(1)+
+      '" stroke="'+CH.grid+'" stroke-width="1" stroke-dasharray="'+(t[0]?"3 4":"0")+'"/>'+
+      '<text x="'+(pl-9)+'" y="'+(Y(t[0])+3.5).toFixed(1)+'" font-size="9.5" fill="'+CH.axis+
+      '" text-anchor="end" font-family="Manrope" font-weight="500">'+esc(t[1])+"</text></g>";}).join("");}
+  var open='<svg viewBox="0 0 '+W+" "+H+'" class="chart" role="img" preserveAspectRatio="none" '+
+    'onmousemove="chMove(\''+id+'\',event)" onmouseleave="chOut(\''+id+'\')">';
+
+  if(c.kind==="line"){
+    var all=[];c.s.forEach(function(x){all=all.concat(x.data);});
+    mx=niceTop(Math.max.apply(null,all.concat([1])),true);
+    X=function(i){return pl+i*((W-pl-pr)/Math.max(c.l.length-1,1));};
+    Y=function(v){return H-pb-(v/mx)*(H-pb-pt);};
+    c.Y=Y;c.pl=pl;c.pr=pr;
+    var path=function(d){
+      var p=d.map(function(v,i){return [X(i),Y(v)];});
+      var t="M"+p[0][0].toFixed(1)+","+p[0][1].toFixed(1);
+      for(var i=0;i<p.length-1;i++){
+        var a=p[i-1]||p[i],b=p[i],q=p[i+1],e=p[i+2]||q;
+        t+=" C"+(b[0]+(q[0]-a[0])/6).toFixed(1)+","+(b[1]+(q[1]-a[1])/6).toFixed(1)+
+           " "+(q[0]-(e[0]-b[0])/6).toFixed(1)+","+(q[1]-(e[1]-b[1])/6).toFixed(1)+
+           " "+q[0].toFixed(1)+","+q[1].toFixed(1);}
+      return t;};
+    return open+grid(mx)+
+      (c.area?'<path d="'+path(c.s[c.s.length-1].data)+" L"+X(c.l.length-1)+","+Y(0)+
+        " L"+X(0)+","+Y(0)+' Z" fill="'+c.col[c.s.length-1]+'" opacity=".08" class="'+
+        (c.anim?"fadein":"")+'"/>':"")+
+      '<g id="c'+id+'" style="opacity:0;transition:opacity .12s" pointer-events="none">'+
+        '<line x1="'+pl+'" x2="'+pl+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="'+CH.axis+
+        '" stroke-width="1" opacity=".45"/>'+
+        c.s.map(function(se,k){return '<circle r="4" cx="'+pl+'" cy="'+Y(se.data[0])+'" fill="'+
+          c.col[k]+'" stroke="#fff" stroke-width="2"/>';}).join("")+"</g>"+
+      c.s.map(function(se,si){return '<path d="'+path(se.data)+'" fill="none" stroke="'+c.col[si]+
+        '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" pointer-events="none" '+
+        'vector-effect="non-scaling-stroke" pathLength="1" class="'+(c.anim?"draw":"")+
+        '" style="animation-delay:'+(.12+si*.16).toFixed(2)+'s"/>';}).join("")+
+      (c.tick||c.l).map(function(l,i){return l?'<text x="'+X(i).toFixed(1)+'" y="'+(H-9)+
+        '" font-size="10" fill="'+CH.axis+'" text-anchor="middle" font-family="Manrope" '+
+        'font-weight="500">'+esc(l)+"</text>":"";}).join("")+
+      "</svg>";}
+
+  var n=c.rows.length,ns=c.names.length,stack=c.kind==="stack";
+  var vals=c.rows.map(function(r){
+    return stack?c.names.reduce(function(a,_,k){return a+(r[1+k]||0);},0)
+                :Math.max.apply(null,c.names.map(function(_,k){return r[1+k]||0;}));});
+  mx=niceTop(Math.max.apply(null,vals.concat([1])),true);
+  var slot=(W-pl-pr)/Math.max(n,1),
+      bw=stack?Math.min(46,slot*.5):Math.min(30,(slot*.62)/ns),gap=3,
+      grpW=stack?bw:bw*ns+gap*(ns-1);
+  Y=function(v){return H-pb-(v/mx)*(H-pb-pt);};
+  c.Y=Y;c.pl=pl;c.pr=pr;
+  return open+
+    '<g id="c'+id+'" style="opacity:0;transition:opacity .12s" pointer-events="none">'+
+      '<rect x="'+pl+'" y="'+pt+'" width="'+slot.toFixed(1)+'" height="'+(H-pb-pt).toFixed(1)+
+      '" fill="'+CH.axis+'" opacity=".08" rx="6"/></g>'+
+    grid(mx)+
+    c.rows.map(function(r,i){
+      var cx=pl+slot*i+slot/2,acc=0;
+      return "<g>"+c.names.map(function(nm,k){
+        var v=r[1+k]||0,h=(v/mx)*(H-pb-pt),y,x;
+        if(stack){if(v<=0)return "";y=H-pb-acc-h;acc+=h;x=cx-bw/2;}
+        else{h=Math.max(2,h);y=H-pb-h;x=cx-grpW/2+k*(bw+gap);}
+        return '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+
+          '" height="'+Math.max(stack?0:2,h).toFixed(1)+'" rx="'+(stack?2:3)+'" fill="'+c.col[k]+
+          '" class="'+(c.anim?"grow":"")+'" style="animation-delay:'+(.1+i*.05+k*.05).toFixed(2)+
+          's"/>';}).join("")+"</g>";}).join("")+
+    (c.tick||c.l).map(function(l,i){return l?'<text x="'+(pl+slot*i+slot/2).toFixed(1)+'" y="'+(H-9)+
+      '" font-size="10" fill="'+CH.axis+'" text-anchor="middle" font-family="Manrope" '+
+      'font-weight="500">'+esc(l)+"</text>":"";}).join("")+
+    "</svg>";}
+
+function chFit(){
+  var list=document.querySelectorAll(".chwrap[data-ch]");
+  for(var i=0;i<list.length;i++){
+    var el=list[i],id=el.getAttribute("data-ch"),c=CHART[id];
+    if(!c)continue;
+    var w=Math.round(el.clientWidth);
+    if(!w||Math.abs(w-c.W)<8)continue;
+    c.W=Math.max(CH_MINW,Math.min(CH_MAXW,w));
+    var tip=el.querySelector(".chtip");
+    el.innerHTML=chSVG(id)+(tip?tip.outerHTML:'<div class="chtip" id="t'+id+'"></div>');}}
+var CHRZ;
+window.addEventListener("resize",function(){clearTimeout(CHRZ);CHRZ=setTimeout(chFit,180);});
+
+function chMove(id,e){
+  var c=CHART[id];if(!c)return;
+  var svg=e.currentTarget,r=svg.getBoundingClientRect();
+  if(!r.width)return;
+  var vx=(e.clientX-r.left)/r.width*c.W,n=c.l.length;
+  var step=(c.W-c.pl-c.pr)/Math.max(n-1,1),band=(c.W-c.pl-c.pr)/n;
+  var i=c.bars?Math.floor((vx-c.pl)/band):Math.round((vx-c.pl)/step);
+  i=Math.max(0,Math.min(n-1,i));
+  var X=c.bars?c.pl+band*(i+.5):c.pl+i*step;
+  var g=document.getElementById("c"+id),tip=document.getElementById("t"+id);
+  if(!g||!tip)return;
+  g.style.opacity="1";
+  var ln=g.querySelector("line");
+  if(ln){ln.setAttribute("x1",X);ln.setAttribute("x2",X);}
+  var bd=g.querySelector("rect");
+  if(bd)bd.setAttribute("x",X-band/2);
+  var dots=g.querySelectorAll("circle");
+  for(var k=0;k<dots.length;k++){
+    dots[k].setAttribute("cx",X);dots[k].setAttribute("cy",c.Y(c.s[k].data[i]));}
+  tip.innerHTML='<div class="chtip-h">'+esc(c.l[i])+"</div>"+
+    c.s.map(function(se,k){
+      return '<div class="chtip-r"><i style="background:'+c.col[k]+'"></i><span>'+esc(se.name)+
+        "</span><b>"+esc(c.fmt(se.data[i]))+"</b></div>";}).join("");
+  tip.style.opacity="1";
+  var px=(X/c.W)*r.width,tw=tip.offsetWidth||150;
+  tip.style.left=Math.max(6,Math.min(px+16,r.width-tw-6))+"px";}
+function chOut(id){
+  var g=document.getElementById("c"+id),tip=document.getElementById("t"+id);
+  if(g)g.style.opacity="0";if(tip)tip.style.opacity="0";}
+
+/* ── share of total: what replaced the donut across HAWWA ───────────── */
+function share(rows,opt){
+  var o=opt||{},t=o.total||rows.reduce(function(a,r){return a+r.v;},0);
+  return '<div class="share-tot"><span>'+esc(o.label||"Total")+"</span><b>"+
+    esc(o.totalText||String(t))+"</b></div>"+
+    rows.map(function(r,i){
+      var p=t?Math.round(r.v/t*100):0;
+      return '<div class="share-row"><div class="share-h"><span class="share-n">'+esc(r.n)+
+        '</span><span class="share-v">'+esc(o.fmt?o.fmt(r.v):String(r.v))+" \u00b7 "+p+'%</span></div>'+
+        '<div class="share-b"><i style="width:'+Math.max(1.5,p)+"%;background:"+
+        (r.c||CH.line[i%CH.line.length])+";animation-delay:"+(.12+i*.07).toFixed(2)+
+        's"></i></div></div>';}).join("");}
+
+/* ── funnel: stage boxes carrying the step-down conversion ──────────── */
+function funnel(rows){
+  var top=rows[0]?rows[0].v||1:1;
+  return '<div class="fun">'+rows.map(function(r,i){
+    var nx=rows[i+1],s=Math.max(3,Math.round(r.v/top*100));
+    var drop=nx?Math.round(nx.v/r.v*100):null;
+    return '<div class="funs"><b class="cu">'+r.v+"</b><span>"+esc(r.n)+"</span>"+
+      '<div class="funbar"><i style="width:'+s+"%;background:"+r.c+'"></i></div>'+
+      '<div class="funshare">'+s+"% of leads</div>"+
+      (nx?'<em class="'+(drop>=50?"":"low")+'">'+drop+" % carry on \u2192</em>"
+         :'<em class="none">&nbsp;</em>')+"</div>";}).join("")+"</div>";}
+
+/* ── ranked bars ────────────────────────────────────────────────────── */
+function bars(rows,fmt){
+  var mx=Math.max.apply(null,rows.map(function(r){return r.v;}));
+  return rows.map(function(r){
+    return '<div class="barrow"><div class="bl"><i style="background:'+r.c+'"></i><span>'+esc(r.n)+
+      '</span></div><div class="bar"><i style="width:'+(r.v/mx*100).toFixed(1)+"%;background:"+r.c+
+      '"></i></div><div class="bv">'+esc(fmt?fmt(r.v):String(r.v))+"</div></div>";}).join("");}
+
+/* ── the writing-in page header ─────────────────────────────────────── */
+function ph(e,t,em,s){
+  if(!PHANIM)return '<div class="ph"><div class="ph-e">'+esc(e)+'</div><div class="ph-t">'+
+    esc(t)+" <em>"+esc(em)+'</em></div><div class="ph-s">'+esc(s)+"</div></div>";
+  var i=0;
+  var word=function(w,it){return '<span class="w" style="animation-delay:'+
+    (.10+(i++)*.055).toFixed(3)+'s">'+(it?"<em>"+esc(w)+"</em>":esc(w))+"</span>";};
+  var title=t.split(" ").map(function(w){return word(w,false);}).join(" ")+" "+
+            em.split(" ").map(function(w){return word(w,true);}).join(" ");
+  var parts=s.split(". ");
+  var body=parts.map(function(l,k){
+    return '<span class="ln" style="animation-delay:'+(.10+i*.055+.12+k*.13).toFixed(3)+'s">'+
+      esc(l)+(k<parts.length-1?".":"")+"</span>";}).join(" ");
+  return '<div class="ph writing"><div class="ph-e">'+esc(e)+'</div><div class="ph-t">'+title+
+    '</div><div class="ph-s">'+body+"</div></div>";}
+
+/* ── stat cards ─────────────────────────────────────────────────────── */
+function sparkPath(series,w,h){
+  var mx=Math.max.apply(null,series),mn=Math.min.apply(null,series),rng=(mx-mn)||1;
+  return series.map(function(v,i){
+    var x=i/(series.length-1)*w,y=h-5-((v-mn)/rng)*(h-10);
+    return (i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);}).join(" ");}
+function stat(o){
+  var tint=TINT[o.tint||"grey"];
+  var arrow=o.tr==="up"?'<path d="M4 14l6-6 4 4 6-6"/><path d="M20 6v5M20 6h-5"/>'
+           :o.tr==="down"?'<path d="M4 6l6 6 4-4 6 6"/><path d="M20 18v-5M20 18h-5"/>'
+           :'<path d="M4 12h16"/>';
+  return '<div class="stat'+(o.click?" clk":"")+(o.on?" on":"")+'"'+
+    (o.click?' onclick="'+o.click+'"':"")+">"+
+    '<div class="ico" style="background:'+tint[0]+";color:"+tint[1]+'">'+ic(o.icon,19)+"</div>"+
+    '<div class="l">'+esc(o.l)+"</div>"+
+    '<div class="v"><span class="cu">'+esc(o.v)+"</span>"+(o.u?"<small>"+esc(o.u)+"</small>":"")+"</div>"+
+    '<div class="m"><span class="t '+o.tr+'">'+
+      '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+      'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+arrow+"</svg>"+esc(o.d)+
+      '</span><span class="n">'+esc(o.n)+"</span></div>"+
+    (o.series?'<svg class="statspark" viewBox="0 0 200 30" preserveAspectRatio="none">'+
+      '<path d="'+sparkPath(o.series,200,30)+'" fill="none" stroke="'+
+      (o.tr==="down"?"#C4657E":o.tr==="flat"?"#A3A2B8":"#8FB56B")+
+      '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>':"")+
+    "</div>";}
+
+/* figures count up on arrival, never on a filter click */
+function countUp(){
+  if(!PHANIM||!window.requestAnimationFrame)return;
+  var list=document.querySelectorAll("#main .cu");
+  for(var x=0;x<list.length;x++){(function(el){
+    if(el.dataset.cu)return;
+    var node=null,ch=el.childNodes;
+    for(var j=0;j<ch.length;j++)if(ch[j].nodeType===3&&/\d/.test(ch[j].nodeValue)){node=ch[j];break;}
+    if(!node)return;
+    var m=String(node.nodeValue).match(/^(\D*?)([\d,]+(?:\.\d+)?)(.*)$/);
+    if(!m)return;
+    var target=parseFloat(m[2].replace(/,/g,""));
+    if(!isFinite(target)||target===0)return;
+    var dec=(m[2].split(".")[1]||"").length,grp=m[2].indexOf(",")>=0;
+    el.dataset.cu="1";
+    var fmt=function(v){return grp
+      ? v.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec})
+      : (dec?v.toFixed(dec):String(Math.round(v)));};
+    var t0=(window.performance&&performance.now?performance.now():Date.now()),dur=850;
+    var tick=function(now){
+      var p=Math.min(1,((now||Date.now())-t0)/dur),e=1-Math.pow(1-p,3);
+      node.nodeValue=m[1]+fmt(target*e)+m[3];
+      if(p<1)requestAnimationFrame(tick);else node.nodeValue=m[1]+fmt(target)+m[3];};
+    node.nodeValue=m[1]+fmt(0)+m[3];
+    requestAnimationFrame(tick);})(list[x]);}}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   THE FIGURES
+   Anchors from the module files: 41 mothers in active care, 9 vendor
+   partners, 7 open HAWWA actions, QAR 8,940 open receivable/payable,
+   12% HAWWA commission, 5% affiliate commission, 8 categories / 24
+   services / 6 roles, and the Config lead-source weightings.
+   ══════════════════════════════════════════════════════════════════════════ */
+var STATS={
+ revenue:{l:"Net revenue",v:"QAR 1.84",u:"M",icon:"coin",tint:"amber",tr:"up",d:"+22.4%",n:"vs. last year",
+   series:[92,104,118,126,141,150,163,171,158,176,188,197]},
+ mothers:{l:"Mothers in active care",v:"41",u:"live",icon:"heart",tint:"soul",tr:"up",d:"+6",n:"vs. last month",
+   series:[22,25,27,29,31,33,35,34,37,39,40,41]},
+ plans:{l:"Active care plans",v:"58",u:"plans",icon:"brief",tint:"soul",tr:"up",d:"+9.1%",n:"quarter on quarter",
+   series:[30,34,37,40,43,46,49,48,52,54,56,58]},
+ sessions:{l:"Sessions delivered",v:"1,246",u:"",icon:"cal",tint:"sage",tr:"up",d:"+14.8%",n:"vs. last period",
+   series:[64,72,81,88,96,103,110,108,116,121,128,134]},
+ partners:{l:"Vendor partners",v:"9",u:"active",icon:"hands",tint:"blue",tr:"flat",d:"+1",n:"2 onboarding",
+   series:[5,5,6,6,7,7,8,8,8,9,9,9]},
+ conv:{l:"Lead to plan conversion",v:"34.6",u:"%",icon:"funnel",tint:"sage",tr:"up",d:"+3.2pts",n:"vs. last quarter",
+   series:[24,26,27,29,30,31,32,31,33,34,34,35]},
+ aov:{l:"Average plan value",v:"QAR 31.7",u:"K",icon:"wallet",tint:"amber",tr:"up",d:"+4.1%",n:"blended",
+   series:[26,27,27,28,29,29,30,30,31,31,31,32]},
+ open:{l:"Open receivable / payable",v:"QAR 8,940",u:"",icon:"clock",tint:"rose",tr:"down",d:"\u2212QAR 1,220",n:"improving",
+   series:[14,13,12,13,11,12,10,11,9,10,9,9]},
+ actions:{l:"Open HAWWA actions",v:"7",u:"today",icon:"shield",tint:"rose",tr:"down",d:"\u22123",n:"cleared since Friday",
+   series:[12,11,13,10,11,9,10,8,9,8,8,7]},
+ rating:{l:"Average vendor rating",v:"4.8",u:"of 5",icon:"star",tint:"amber",tr:"up",d:"+0.1",n:"across 9 partners",
+   series:[45,46,46,47,47,47,48,47,48,48,48,48]},
+ margin:{l:"HAWWA margin",v:"22",u:"%",icon:"trend",tint:"soul",tr:"up",d:"+1.4pts",n:"of gross revenue",
+   series:[18,18,19,19,20,20,21,20,21,21,22,22]},
+ mix:{l:"Service categories live",v:"8",u:"of 8",icon:"grid",tint:"blue",tr:"flat",d:"24 services",n:"6 delivery roles",
+   series:[6,6,7,7,7,8,8,8,8,8,8,8]}
+};
+function S(k,extra){
+  var o={},s=STATS[k];for(var x in s)o[x]=s[x];
+  if(extra)for(var y in extra)o[y]=extra[y];
+  return stat(o);}
+
+var TREND={
+ revenue:{2025:[70,78,84,90,97,103,110,116,120,128,134,140],
+          2026:[92,104,118,126,141,150,163,171,158,176,188,197]},
+ plans:{2025:[20,22,24,25,27,29,31,33,34,36,37,39],
+        2026:[30,34,37,40,43,46,49,48,52,54,56,58]},
+ sessions:{2025:[40,46,52,58,63,69,74,79,83,89,94,99],
+           2026:[64,72,81,88,96,103,110,108,116,121,128,134]}
+};
+var TREND_META={
+ revenue:{t:"Net revenue",s:"Monthly net revenue in thousands of riyals",fmt:qark},
+ plans:{t:"Active care plans",s:"Plans live at the end of each month",fmt:function(v){return Math.round(v)+" plans";}},
+ sessions:{t:"Sessions delivered",s:"Sessions delivered and verified each month",fmt:function(v){return Math.round(v)+" sessions";}}
+};
+
+var LEADS=[
+ {n:"Referral (affiliate)",v:34,c:"#6A6EDC"},{n:"Hospital (partner)",v:24,c:"#8FB56B"},
+ {n:"Website",v:16,c:"#7FB0EE"},{n:"Social",v:14,c:"#D9A441"},
+ {n:"Push gift",v:8,c:"#C4657E"},{n:"Direct",v:4,c:"#B9BCF5"}];
+var CATS=[
+ {n:"Caregiving",v:312,c:"#6A6EDC"},{n:"Household assistance",v:224,c:"#8FB56B"},
+ {n:"Postpartum meals",v:198,c:"#D9A441"},{n:"Massage & bodyworks",v:164,c:"#7FB0EE"},
+ {n:"Lactation support",v:118,c:"#C4657E"},{n:"Emotional wellbeing",v:94,c:"#B9BCF5"},
+ {n:"Movement & exercise",v:78,c:"#4A79AE"},{n:"Relaxation & breathwork",v:58,c:"#A6C97F"}];
+var VENDORS=[
+ {n:"Noor Care Collective",t:"Caregiving \u00b7 clinical",s:284,r:4.9},
+ {n:"Bayti Home Services",t:"Household \u00b7 meals",s:212,r:4.7},
+ {n:"Serene Touch Therapy",t:"Massage \u00b7 relaxation",s:176,r:4.8},
+ {n:"LatchWell Lactation",t:"Lactation",s:131,r:4.9},
+ {n:"Calm Minds Collective",t:"Emotional \u00b7 movement",s:108,r:4.6}];
+var PIPE=[
+ {n:"Leads",v:168,c:"#B9BCF5"},{n:"Qualified",v:112,c:"#7FB0EE"},{n:"Consult",v:84,c:"#6A6EDC"},
+ {n:"Plan built",v:71,c:"#8FB56B"},{n:"Live",v:58,c:"#5C8C46"}];
+var FIN=[
+ {n:"Vendor payouts",v:58,c:"#8FB56B"},{n:"HAWWA margin",v:22,c:"#6A6EDC"},
+ {n:"Operating cost",v:11,c:"#D9A441"},{n:"Commissions",v:9,c:"#C4657E"}];
+var STATUS=[
+ {n:"Verified",v:58,c:"#5C8C46"},{n:"Delivered, awaiting verification",v:22,c:"#8FB56B"},
+ {n:"Scheduled",v:16,c:"#7FB0EE"},{n:"Moved at the mother's request",v:3,c:"#D9A441"},
+ {n:"Cancelled",v:1,c:"#C4657E"}];
+
+var ALERTS=[
+ {k:"a",t:"Finance",x:"<b>QAR 8,940</b> receivable and payable open beyond seven days across three "+
+   "clients. One Pay-Later plan is drifting.",icon:"alertTri"},
+ {k:"w",t:"Operations",x:"<b>Seven items</b> need a HAWWA action today \u2014 unallocated sessions "+
+   "and vendor declines sitting in the queue.",icon:"clock"},
+ {k:"g",t:"Growth",x:"Referral leads up <b>18%</b>. The affiliate channel is now the strongest "+
+   "source this period.",icon:"trend"}];
+function alerts(pick){
+  var list=pick?ALERTS.filter(function(a){return pick.indexOf(a.t)>-1;}):ALERTS;
+  return '<div class="g3 mb">'+list.map(function(a){
+    return '<div class="alert-c '+a.k+'"><div class="alert-ic">'+ic(a.icon,16)+"</div>"+
+      '<div><div class="alert-t">'+esc(a.t)+'</div><div class="alert-x">'+a.x+"</div></div></div>";
+  }).join("")+"</div>";}
+
+var NOTE='<div class="note"><b>Where these figures come from.</b> The headline anchors \u2014 41 mothers '+
+ 'in active care, 9 vendor partners, 7 open HAWWA actions, QAR 8,940 open receivable and payable, '+
+ 'the 12% HAWWA commission and 5% affiliate commission, 8 service categories across 24 services and '+
+ '6 roles, and the Config lead-source weightings \u2014 are read from the HAWWA module files. '+
+ 'The series over time are <b>illustrative projections</b> built around those anchors, because the '+
+ 'source files hold point-in-time snapshots rather than history. Point the dashboard at the shared '+
+ '<code>hawwa.*</code> store to make every series live.</div>';
+
+/* ── the trend card, shared by three screens ────────────────────────── */
+var TM="revenue",TY=2026;
+/* the window the period control sets. It really does cut the series down,
+   rather than relabelling the same twelve months as something shorter. */
+var WINDOW={m3:3,m6:6,m12:12},RANGE_L={m3:"the last three months",
+  m6:"the last six months",m12:"the last twelve months"};
+function slice(a){var n=WINDOW[range];return a.slice(Math.max(0,a.length-n));}
+function trendCard(){
+  var meta=TREND_META[TM],data=slice(TREND[TM][TY]),prev=TREND[TM][TY-1];
+  var series=[{name:"To Aug "+TY,data:data}];
+  if(prev)series.unshift({name:"To Aug "+(TY-1),data:slice(prev)});
+  return '<div class="card"><div class="card-h"><div>'+
+    '<div class="card-t">'+esc(meta.t)+'</div><div class="card-s">'+esc(meta.s)+" \u00b7 "+
+    esc(RANGE_L[range])+" to August "+TY+(prev?", against the same window a year earlier":"")+
+    "</div></div>"+
+    '<div class="card-tools"><div class="miniseg">'+
+      [["revenue","Revenue"],["plans","Plans"],["sessions","Sessions"]].map(function(m){
+        return '<button class="'+(TM===m[0]?"on":"")+'" onclick="TM=\''+m[0]+'\';render()">'+
+          m[1]+"</button>";}).join("")+"</div>"+
+      '<button class="navbtn" onclick="shiftYear(-1)"'+(TY<=2025?" disabled":"")+
+      ' aria-label="Previous year"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" '+
+      'stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m14.5 5-7 7 7 7"/></svg></button>'+
+      '<span class="navlabel">Aug '+TY+"</span>"+
+      '<button class="navbtn" onclick="shiftYear(1)"'+(TY>=2026?" disabled":"")+
+      ' aria-label="Next year"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" '+
+      'stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9.5 5 7 7-7 7"/></svg></button>'+
+    "</div></div>"+
+    lineChart(series,slice(ROLL),{area:true,fmt:meta.fmt,H:262,pl:meta.fmt===qark?58:52,
+      col:prev?["#C6C4E6","#6A6EDC"]:["#6A6EDC"]})+
+  "</div>";}
+function shiftYear(d){TY=Math.max(2025,Math.min(2026,TY+d));render();}
+
+/* ══════════════════════ SCREENS ══════════════════════ */
+var SCREENS={};
+
+SCREENS.exec=function(){
+  return ph("Across the business","Executive","overview",
+      "Everything HAWWA runs, on one screen. Every series is a rolling window ending 24 August 2026.")+
+  alerts()+
+  '<div class="g4 mb">'+S("revenue")+S("mothers")+S("plans")+S("sessions")+"</div>"+
+  '<div class="g21 mb">'+trendCard()+
+    '<div class="card"><div class="card-h"><div><div class="card-t">Lead sources</div>'+
+      '<div class="card-s">Attribution mix, weighted as the Config file sets it</div></div></div>'+
+      share(LEADS,{label:"Of every 100 leads",totalText:"100",fmt:function(v){return v+"%";}})+
+    "</div></div>"+
+  '<div class="g21 mb">'+
+    '<div class="card"><div class="card-h"><div><div class="card-t">Sessions by service category</div>'+
+      '<div class="card-s">Delivered this period across all eight registered categories</div></div></div>'+
+      bars(CATS)+"</div>"+
+    '<div class="card"><div class="card-h"><div><div class="card-t">Session status</div>'+
+      '<div class="card-s">Delivery health, as a share of everything scheduled</div></div></div>'+
+      share(STATUS,{label:"Sessions",totalText:"1,246",fmt:function(v){return v+"%";}})+
+    "</div></div>"+
+  '<div class="card"><div class="card-h"><div><div class="card-t">Care-plan pipeline</div>'+
+    '<div class="card-s">Lead through to a live plan, with the share that carries on at each step</div>'+
+    '</div></div>'+funnel(PIPE)+"</div>"+
+  NOTE;};
+
+SCREENS.growth=function(){
+  return ph("Demand and conversion","Growth","and sales",
+      "Where mothers come from, and how many of them reach a live care plan.")+
+  alerts(["Growth"])+
+  '<div class="g4 mb">'+S("conv")+S("mothers")+S("aov")+S("plans")+"</div>"+
+  '<div class="card mb"><div class="card-h"><div><div class="card-t">Care-plan pipeline</div>'+
+    '<div class="card-s">168 leads this period, 58 of them now live</div></div></div>'+
+    funnel(PIPE)+"</div>"+
+  '<div class="g21 mb">'+trendCard()+
+    '<div class="card"><div class="card-h"><div><div class="card-t">Lead sources</div>'+
+      '<div class="card-s">Referral and hospital partners together carry well over half</div></div></div>'+
+      share(LEADS,{label:"Of every 100 leads",totalText:"100",fmt:function(v){return v+"%";}})+
+    "</div></div>"+
+  '<div class="card"><div class="card-h"><div><div class="card-t">Where the demand lands</div>'+
+    '<div class="card-s">Sessions by category, which is what a lead turns into once a plan is built</div>'+
+    '</div></div>'+bars(CATS)+"</div>"+
+  NOTE;};
+
+var VM="sessions";
+SCREENS.ops=function(){
+  var arr=VENDORS.slice().sort(function(a,b){return VM==="rating"?b.r-a.r:b.s-a.s;});
+  var mx=VM==="rating"?5:Math.max.apply(null,arr.map(function(v){return v.s;}));
+  return ph("Delivery and the network","Operations","and delivery",
+      "What was delivered, by whom, and what is waiting on a HAWWA action.")+
+  alerts(["Operations"])+
+  '<div class="g4 mb">'+S("sessions")+S("actions")+S("partners")+S("rating")+"</div>"+
+  '<div class="g21 mb">'+
+    '<div class="card"><div class="card-h"><div><div class="card-t">Sessions by service category</div>'+
+      '<div class="card-s">All eight registered categories, 24 services between them</div></div></div>'+
+      bars(CATS)+"</div>"+
+    '<div class="card"><div class="card-h"><div><div class="card-t">Session status</div>'+
+      '<div class="card-s">One in five delivered sessions is still waiting to be verified</div></div></div>'+
+      share(STATUS,{label:"Sessions",totalText:"1,246",fmt:function(v){return v+"%";}})+
+    "</div></div>"+
+  '<div class="g21 mb">'+
+    '<div class="card"><div class="card-h"><div><div class="card-t">Vendor partners</div>'+
+      '<div class="card-s">Five of nine shown, ranked by '+(VM==="rating"?"rating":"sessions delivered")+
+      "</div></div>"+
+      '<div class="card-tools"><div class="miniseg">'+
+        [["sessions","Sessions"],["rating","Rating"]].map(function(m){
+          return '<button class="'+(VM===m[0]?"on":"")+'" onclick="VM=\''+m[0]+'\';render()">'+
+            m[1]+"</button>";}).join("")+"</div></div></div>"+
+      arr.map(function(v,i){
+        var val=VM==="rating"?v.r.toFixed(1):String(v.s),frac=VM==="rating"?v.r/5:v.s/mx;
+        return '<div class="rankrow"><div class="rank">'+(i+1)+"</div>"+
+          '<div class="rname">'+esc(v.n)+"<small>"+esc(v.t)+"</small></div>"+
+          '<div class="bar"><i style="width:'+(frac*100).toFixed(1)+
+          '%;background:linear-gradient(90deg,#C2C4EF,#6A6EDC)"></i></div>'+
+          '<div class="rval">'+val+(VM==="rating"?"":"")+"</div></div>";}).join("")+
+    "</div>"+
+    trendCard()+"</div>"+
+  NOTE;};
+
+SCREENS.finance=function(){
+  return ph("Money in and money out","Finance","and accounting",
+      "Net revenue, where each riyal goes, and what is still open on the ledger.")+
+  alerts(["Finance"])+
+  '<div class="g4 mb">'+S("revenue")+S("margin")+S("aov")+S("open")+"</div>"+
+  '<div class="g21 mb">'+trendCard()+
+    '<div class="card"><div class="card-h"><div><div class="card-t">Where each riyal goes</div>'+
+      '<div class="card-s">Vendor rates are passed through at cost. HAWWA takes 12%, affiliates 5%.'+
+      "</div></div></div>"+
+      share(FIN,{label:"Of every 100 riyals",totalText:"100",fmt:function(v){return v+"%";}})+
+    "</div></div>"+
+  '<div class="g2 mb">'+
+    '<div class="card"><div class="card-h"><div><div class="card-t">Revenue by service category</div>'+
+      '<div class="card-s">Sessions delivered, which is what the vendor invoices against</div></div></div>'+
+      bars(CATS)+"</div>"+
+    '<div class="card"><div class="card-h"><div><div class="card-t">Open receivable and payable</div>'+
+      '<div class="card-s">Carried at the end of each month. Down from QAR 14K a year ago to '+
+      'QAR 8,940 now.</div></div></div>'+
+      barChart(slice(ROLL).map(function(m,i){
+        return [m,slice(STATS.open.series)[i]*1000];}),["Open on the ledger"],
+        {H:240,pl:62,col:["#C4657E"],fmt:function(v){return "QAR "+Math.round(v/1000)+"K";}})+
+    "</div></div>"+
+  NOTE;};
+
+/* ══════════════════════ ROUTER ══════════════════════ */
+var NAV=[
+ ["Overview",[["exec","Executive overview","grid"]]],
+ ["The business",[["growth","Growth & sales","trend"],["ops","Operations & delivery","cal"],
+   ["finance","Finance & accounting","wallet"]]]
+];
+var CUR="exec",LASTNAV=null,PHANIM=true,range="m12";
+
+function buildNav(){
+  document.getElementById("sidenav").innerHTML=NAV.map(function(g){
+    return '<div class="nav-sec">'+esc(g[0])+"</div>"+g[1].map(function(i){
+      var badge=i[0]==="ops"?7:i[0]==="finance"?3:0;
+      return '<button class="nitem'+(i[0]===CUR?" on":"")+'" onclick="nav(\''+i[0]+'\')">'+
+        '<span class="nic">'+ic(i[2],19)+"</span>"+
+        '<span class="nlb">'+esc(i[1])+"</span>"+
+        (badge?'<span class="nb'+(i[0]==="ops"?" hot":"")+'">'+badge+"</span>":"")+"</button>";
+    }).join("");}).join("");}
+
+function nav(k){CUR=k;if(window.innerWidth<=1100)document.body.classList.add("side-off");render();}
+function render(){
+  var moved=CUR!==LASTNAV,y=window.scrollY,main=document.getElementById("main");
+  PHANIM=moved;LASTNAV=CUR;
+  main.classList.remove("anim");
+  main.innerHTML=(SCREENS[CUR]||SCREENS.exec)();
+  if(moved)main.classList.add("anim");
+  buildNav();chFit();countUp();
+  try{window.scrollTo({top:moved?0:y,behavior:"instant"});}
+  catch(e){window.scrollTo(0,moved?0:y);}}
+
+function setRange(r){range=r;render();toast("Showing "+RANGE_L[r]);}
+
+if(window.innerWidth<=1100)document.body.classList.add("side-off");
+render();
+</script>
+</body>
+</html>

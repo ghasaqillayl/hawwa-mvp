@@ -1,0 +1,28 @@
+{
+  "name": "hawwa-platform-server",
+  "version": "2.0.0",
+  "private": true,
+  "description": "HAWWA platform \u2014 API, auth and page server (Node.js + PostgreSQL)",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node scripts/migrate.js",
+    "seed:base": "node scripts/seed.js --base",
+    "seed:demo": "node scripts/seed.js --demo",
+    "user:create": "node scripts/create-user.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.8.2",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.22.3",
+    "express-rate-limit": "^7.5.1",
+    "helmet": "^7.2.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1"
+  }
+}

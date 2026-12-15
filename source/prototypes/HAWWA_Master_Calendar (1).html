@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAWWA · Master operations calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#6E75FF;--pd:#4E52B8;--haze:#B9B7EC;
+  --ink:#2A2A3C;--muted:#7C7B92;--faint:#A5A3B8;
+  --bg:#F8F9FE;--surface:#FFFFFF;--alt:#F3F2FA;--border:#E7E5F2;--line:#F0EEF8;
+  --sage:#8FB56B;--sky:#7FB0EE;--amber:#E4C579;--alert:#C4657E;
+  --r:16px;--shadow-sm:0 6px 20px rgba(83,74,183,.07);--shadow:0 14px 40px rgba(83,74,183,.11);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Manrope',system-ui,sans-serif;font-size:13px;letter-spacing:-.004em;
+  -webkit-font-smoothing:antialiased;color:var(--ink);height:100vh;overflow:hidden;
+  display:flex;flex-direction:column;
+  background:radial-gradient(1100px 560px at 8% -8%,#EFECFB 0,rgba(239,236,251,0) 62%),
+             radial-gradient(900px 520px at 96% -4%,#E8F0FB 0,rgba(232,240,251,0) 58%),var(--bg);
+  background-attachment:fixed;}
+
+/* ---------- chrome ---------- */
+.top{display:flex;align-items:center;gap:14px;padding:14px 22px 12px;flex-wrap:wrap;flex:none;
+  background:rgba(255,255,255,.9);border-bottom:1px solid var(--border);}
+.brand{min-width:230px;}
+.brand .t{font-family:'Playfair Display',serif;font-size:24px;line-height:1.1;}
+.brand .t em{font-style:italic;color:var(--haze);font-weight:400;}
+.brand .s{font-size:12px;color:var(--muted);margin-top:3px;}
+.seg{display:inline-flex;background:var(--alt);border-radius:999px;padding:4px;}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 15px;font-size:12.5px;font-weight:600;
+  color:var(--muted);cursor:pointer;font-family:inherit;transition:.2s var(--ease);white-space:nowrap;}
+.seg button:hover{color:var(--pd);}
+.seg button.on{background:#fff;color:var(--p);box-shadow:var(--shadow-sm);}
+.seg.role button.on{background:var(--p);color:#fff;}
+.pill{border:1px solid var(--border);background:#fff;border-radius:999px;padding:8px 15px;font-size:12.5px;
+  font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;transition:.2s var(--ease);white-space:nowrap;}
+.pill:hover{border-color:var(--haze);color:var(--p);}
+.pill.on{background:var(--p);border-color:var(--p);color:#fff;}
+.sel{padding:8px 30px 8px 13px;border:1px solid var(--border);border-radius:999px;background:#fff;font-size:12.5px;
+  cursor:pointer;appearance:none;font-family:inherit;color:var(--ink);max-width:300px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' stroke='%237C7B92' fill='none' stroke-width='1.5'/></svg>");
+  background-repeat:no-repeat;background-position:right 12px center;}
+.arw{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:#fff;cursor:pointer;
+  color:var(--muted);font-size:15px;flex:none;transition:.2s var(--ease);}
+.arw:hover{border-color:var(--haze);color:var(--p);}
+.lbl{font-size:14px;font-weight:700;min-width:170px;text-align:center;font-variant-numeric:tabular-nums;}
+.bar2{display:flex;align-items:center;gap:11px;padding:0 22px 12px;flex-wrap:wrap;flex:none;
+  background:rgba(255,255,255,.9);border-bottom:1px solid var(--border);}
+.sp{margin-left:auto;}
+
+/* ---------- subject header ---------- */
+.subj{display:flex;align-items:center;gap:16px;padding:14px 22px;flex:none;flex-wrap:wrap;
+  background:#fff;border-bottom:1px solid var(--border);}
+.subj .av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  font-size:15px;font-weight:700;flex:none;font-family:'Playfair Display',serif;}
+.subj .nm{font-family:'Playfair Display',serif;font-size:21px;line-height:1.15;}
+.subj .mt{font-size:12.5px;color:var(--muted);margin-top:3px;}
+.facts{display:flex;gap:24px;margin-left:auto;flex-wrap:wrap;}
+.fact .k{font-size:9.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--faint);}
+.fact .v{font-size:14px;font-weight:700;margin-top:3px;}
+.fact .v small{font-weight:500;color:var(--muted);font-size:11.5px;}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;
+  font-size:11px;font-weight:700;}
+
+/* ---------- grid ---------- */
+.wrap{flex:1;overflow:auto;padding:16px 22px 24px;}
+.grid{background:#fff;border:1px solid var(--border);border-radius:var(--r);
+  box-shadow:var(--shadow-sm);min-width:min-content;position:relative;}
+.hd{display:grid;position:sticky;top:0;z-index:6;background:#fff;border-bottom:1px solid var(--border);
+  border-radius:var(--r) var(--r) 0 0;}
+.hdc{position:sticky;left:0;z-index:7;background:#fff;padding:11px 15px;border-right:1px solid var(--border);}
+.hdc .l{font-size:9.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);}
+.hdc .n{font-size:12px;color:var(--muted);margin-top:2px;}
+.hdd{text-align:center;padding:8px 2px 9px;border-left:1px solid var(--line);}
+.hdd .w{font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);}
+.hdd .n{font-family:'Playfair Display',serif;font-size:14px;color:var(--ink);line-height:1.25;margin-top:1px;}
+.hdd.wknd{background:#FBFAFE;}
+.hdd.today{background:#EFEEFC;}
+.hdd.today .n{background:var(--p);color:#fff;border-radius:50%;width:21px;height:21px;line-height:21px;
+  display:inline-block;font-size:11px;font-family:'Manrope';font-weight:700;}
+.hdb{border-left:1px solid var(--border);padding:11px 12px;font-family:'Playfair Display',serif;
+  font-size:14px;display:flex;align-items:baseline;gap:8px;}
+.hdb span{font-family:'Manrope';font-size:10px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--faint);}
+/* ---------- category band + rows ---------- */
+.cat{display:grid;border-bottom:1px solid var(--border);background:#FBFAFE;}
+.cat-l{position:sticky;left:0;z-index:5;background:#FBFAFE;padding:9px 15px;display:flex;align-items:center;gap:9px;
+  border-right:1px solid var(--border);}
+.cat-l i{width:9px;height:9px;border-radius:3px;flex:none;}
+.cat-l .n{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;}
+.cat-l .c{font-size:10.5px;color:var(--faint);font-weight:700;margin-left:auto;}
+.cat-fill{border-left:1px solid var(--line);}
+.row{display:grid;border-bottom:1px solid var(--line);}
+.row:last-child{border-bottom:0;}
+.rl{position:sticky;left:0;z-index:4;background:#fff;display:flex;align-items:center;gap:10px;
+  padding:9px 15px 9px 24px;border-right:1px solid var(--border);cursor:pointer;min-width:0;overflow:hidden;
+  transition:background .16s;}
+.row:hover .rl{background:var(--alt);}
+.rl .tick{width:6px;height:26px;border-radius:3px;flex:none;}
+.rl .txt{min-width:0;flex:1;}
+.rl .nm{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rl .mt{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cell{border-left:1px solid var(--line);padding:4px 3px;display:flex;min-height:38px;position:relative;}
+.cell.wknd{background:#FCFBFE;}
+.cell.today{background:rgba(110,117,255,.05);}
+.blk{display:grid;place-items:center;width:100%;border-radius:5px;min-height:26px;font-size:9.5px;font-weight:800;}
+.blk.none{background:none;min-height:0;}
+.track{position:relative;height:44px;border-left:1px solid var(--line);overflow:visible;}
+.gb{position:absolute;top:9px;height:26px;border-radius:8px;display:flex;align-items:center;gap:6px;
+  padding:0 10px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;cursor:pointer;color:#fff;
+  box-shadow:var(--shadow-sm);transition:transform .15s var(--ease),filter .15s;}
+.gb:hover{transform:translateY(-1px);filter:brightness(.97);z-index:5;}
+.gb.tight{padding:0;justify-content:center;}
+.gb .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.75);flex:none;}
+.gb.held{background:#F6F4FD;color:#5A57B8;border:1.5px dashed var(--haze);box-shadow:none;}
+.gb.done{opacity:.72;}
+/* state tints for calendar cells */
+.blk.ses{background:#DEEBFA;color:#3C6FA8;}
+.blk.held{background:#F1EDFC;color:#5A57B8;border:1px dashed #C7C2EC;}
+.blk.done{background:#EDF6E6;color:#5C7F42;}
+
+/* ---------- date markers ---------- */
+.mark{position:absolute;top:0;bottom:0;width:2px;z-index:3;pointer-events:none;}
+.mark.today{background:var(--alert);}
+.mark.due{background:var(--amber);}
+.mark.birth{background:var(--sage);}
+.mark .lb{position:absolute;top:4px;left:6px;font-size:8.5px;font-weight:800;letter-spacing:.09em;
+  white-space:nowrap;text-transform:uppercase;}
+.mark.today .lb{color:var(--alert);}
+.mark.due .lb{color:#9A7328;}
+.mark.birth .lb{color:#5C7F42;}
+.mark::before{content:'';position:absolute;left:-4px;top:0;width:10px;height:10px;border-radius:50%;background:inherit;}
+
+/* ---------- footer ---------- */
+.legend{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:11px 22px;flex:none;
+  border-top:1px solid var(--border);background:#fff;font-size:12px;color:var(--muted);}
+.legend span{display:inline-flex;align-items:center;gap:7px;}
+.legend i{width:14px;height:14px;border-radius:4px;flex:none;}
+.detail{display:flex;align-items:center;gap:12px;padding:12px 22px;flex:none;flex-wrap:wrap;min-height:56px;
+  border-top:1px solid var(--border);background:#fff;}
+.detail .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  font-size:10.5px;font-weight:800;flex:none;}
+.detail .dt{font-size:13px;font-weight:700;}
+.detail .db{font-size:12.5px;color:var(--muted);}
+.detail .empty{color:var(--faint);font-size:12.5px;}
+.empty-grid{padding:44px;text-align:center;color:var(--faint);font-size:13px;}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);
+  color:#fff;padding:10px 19px;border-radius:999px;font-size:12.5px;font-weight:600;opacity:0;
+  transition:.28s var(--ease);z-index:60;pointer-events:none;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+@media(max-width:860px){.brand{min-width:100%;}.facts{margin-left:0;}}
+/* assignment console */
+.asgov{position:fixed;inset:0;background:rgba(42,42,60,.44);backdrop-filter:blur(3px);
+  display:none;align-items:flex-start;justify-content:center;z-index:400;padding:26px;overflow:auto;}
+.asgov.on{display:flex;}
+.asg{background:#fff;border-radius:22px;width:min(880px,100%);overflow:hidden;
+  box-shadow:0 30px 80px rgba(42,42,60,.3);}
+.asg-h{display:flex;gap:14px;align-items:flex-start;padding:22px 24px 16px;border-bottom:1px solid var(--border);}
+.asg-t{font-family:'Playfair Display',serif;font-size:24px;}
+.asg-s{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:5px;max-width:66ch;}
+.asg-x{margin-left:auto;border:0;background:var(--alt);width:32px;height:32px;border-radius:50%;
+  font-size:18px;color:var(--muted);cursor:pointer;flex:none;}
+.asg-b{padding:18px 24px 24px;max-height:74vh;overflow:auto;}
+.asg-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:20px;}
+.asg-kf{background:var(--alt);border-radius:14px;padding:13px 15px;}
+.asg-kf b{display:block;font-family:'Playfair Display',serif;font-size:24px;font-weight:400;line-height:1;}
+.asg-kf span{display:block;font-size:11px;color:var(--muted);margin-top:5px;font-weight:600;}
+.asg-kf.bad{background:#FBEDF0;}.asg-kf.bad b{color:var(--alert);}
+.asg-l{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);
+  margin:22px 0 10px;}
+.asg-c{border:1px solid var(--border);border-radius:16px;padding:15px 17px;margin-bottom:11px;background:#fff;}
+.asg-r{display:flex;gap:12px;align-items:center;}
+.asg-av{width:34px;height:34px;border-radius:11px;color:#fff;display:flex;align-items:center;
+  justify-content:center;font-size:11.5px;font-weight:800;flex:none;}
+.asg-r b{display:block;font-size:14px;}
+.asg-r span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;}
+.asg-p{font-size:11px;font-weight:700;border-radius:999px;padding:5px 11px;background:var(--alt);color:var(--muted);}
+.asg-p.bad{background:#FBEDF0;color:var(--alert);}
+.asg-n{font-size:12.5px;color:var(--muted);line-height:1.7;margin:11px 0 0;}
+.asg-n b{color:var(--ink);}
+.asg-o{display:grid;gap:8px;margin-top:13px;}
+.asg-b1{text-align:left;border:1px solid var(--border);background:var(--surface);border-radius:12px;
+  padding:11px 14px;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;
+  transition:.18s var(--ease);}
+.asg-b1:hover{border-color:var(--p);background:#F5F4FD;transform:translateY(-1px);}
+.asg-b1 i{display:block;font-style:normal;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:3px;}
+.asg-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px;}
+.asg-t2{border:1px solid var(--border);border-radius:13px;padding:11px 13px;cursor:pointer;transition:.18s;}
+.asg-t2:hover{border-color:var(--haze);background:#FAFAFE;}
+.asg-t2.bad{border-color:rgba(196,101,126,.4);background:#FDF6F8;}
+.asg-t2 b{display:block;font-size:13px;}
+.asg-t2 span{display:block;font-size:11px;color:var(--muted);margin-top:3px;}
+
+</style></head>
+<body>
+<div class="top">
+  <div class="brand"><div class="t">Master operations <em>calendar</em></div>
+    <div class="s" id="brandSub"></div></div>
+  <div class="seg role" id="roleSeg"></div>
+  <select class="sel" id="ctxSel" onchange="setCtx(this.value)"></select>
+  <select class="sel" id="ctx2" onchange="setCtx2(this.value)"></select>
+  <span class="sp"></span>
+  <div class="seg" id="modeSeg"></div>
+</div>
+<div class="bar2">
+  <div class="seg" id="spanSeg"></div>
+  <button class="arw" onclick="move(-1)">&#8249;</button>
+  <span class="lbl" id="lbl"></span>
+  <button class="arw" onclick="move(1)">&#8250;</button>
+  <button class="pill" onclick="today()">Today</button>
+  <button class="pill" id="fitBtn" onclick="toggleFit()">Fit to width</button>
+  <span class="sp"></span>
+  <button class="pill" id="groupBtn" onclick="toggleGroup()">Group by category</button>
+</div>
+<div class="subj" id="subj"></div>
+<div class="wrap"><div class="grid" id="grid"></div></div>
+<div class="legend" id="legend"></div>
+<div class="detail" id="detail"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ============ helpers ============ */
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function ini(n){return String(n).replace(/^(Sr\.|Chef|Dr\.)\s+/,"").split(" ").map(function(w){return w[0];}).slice(0,2).join("").toUpperCase();}
+function first(n){return String(n).replace(/^(Sr\.|Chef|Dr\.)\s+/,"").split(" ")[0];}
+function uniq(a){var o=[];a.forEach(function(x){if(o.indexOf(x)<0)o.push(x);});return o;}
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var MONF=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var DAYS=[["sun","Sunday"],["mon","Monday"],["tue","Tuesday"],["wed","Wednesday"],["thu","Thursday"],["fri","Friday"],["sat","Saturday"]];
+var TODAY=new Date(2026,7,21);
+function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function dP(s){var p=String(s).split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function addD(s,n){var d=dP(s);d.setDate(d.getDate()+n);return iso(d);}
+function diff(a,b){return Math.round((dP(b)-dP(a))/864e5);}
+function dow(s){return dP(s).getDay();}
+function dowId(s){return DAYS[dow(s)][0];}
+function dayShort(id){var x=DAYS.filter(function(d){return d[0]===id;})[0];return x?x[1].slice(0,3):id;}
+function TD(){return iso(TODAY);}
+function fShort(s){var d=dP(s);return d.getDate()+" "+MON[d.getMonth()];}
+function fDate(s){var d=dP(s);return d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear();}
+function rel(s){var n=diff(TD(),s);return n===0?"today":(n>0?"in "+n+" days":Math.abs(n)+" days ago");}
+function t12(t){var p=String(t).split(":");if(p.length<2)return t;
+  var h=parseInt(p[0],10),m=p[1],a=h<12?"am":"pm",x=h%12;if(x===0)x=12;
+  return x+(m==="00"?"":":"+m)+" "+a;}
+function rng12(r){var p=String(r).split("\u2013");return p.length===2?t12(p[0].trim())+" \u2013 "+t12(p[1].trim()):r;}
+function shade(hex,k){var n=parseInt(String(hex).slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k);
+  return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+function grad(h){return "linear-gradient(135deg,"+h+","+shade(h,.82)+")";}
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");
+  clearTimeout(t._x);t._x=setTimeout(function(){t.classList.remove("on");},2400);}
+
+/* ============ the world ============ */
+var CATS=[
+  {k:"caregiving",l:"Caregiving",c:"#6E75FF"},
+  {k:"massage",l:"Massage & Body Works",c:"#E4A6B7"},
+  {k:"lactation",l:"Lactation Support",c:"#7FB0EE"},
+  {k:"meals",l:"Postpartum Meals",c:"#8FB56B"},
+  {k:"household",l:"Household Assistance",c:"#E4C579"},
+  {k:"movement",l:"Movement & Exercise",c:"#9A96DE"},
+  {k:"emotional",l:"Emotional Wellbeing",c:"#B9B7EC"}];
+function cat(k){return CATS.filter(function(c){return c.k===k;})[0]||CATS[0];}
+var SERVICES=[
+  {id:"sv1",cat:"caregiving",n:"Day care",win:"08:00\u201320:00",every:1},
+  {id:"sv2",cat:"caregiving",n:"Night care",win:"20:00\u201308:00",every:1},
+  {id:"sv3",cat:"caregiving",n:"Live-in care",win:"00:00\u201323:59",every:1},
+  {id:"sv4",cat:"massage",n:"Traditional postpartum massage",win:"10:00\u201311:00",every:2},
+  {id:"sv5",cat:"massage",n:"Belly binding",win:"11:00\u201312:00",every:1},
+  {id:"sv6",cat:"lactation",n:"Lactation consultation",win:"14:00\u201315:00",every:4},
+  {id:"sv7",cat:"meals",n:"Full-day meal plan",win:"06:00\u201307:00",every:1},
+  {id:"sv8",cat:"meals",n:"Confinement soups & drinks",win:"07:00\u201308:00",every:2},
+  {id:"sv9",cat:"household",n:"Cleaning",win:"09:00\u201315:00",every:3},
+  {id:"sv10",cat:"movement",n:"Postnatal Pilates",win:"17:00\u201318:00",every:3},
+  {id:"sv11",cat:"emotional",n:"Wellbeing session",win:"16:00\u201317:00",every:7}];
+function svc(id){return SERVICES.filter(function(s){return s.id===id;})[0];}
+var VENDORS=[
+  {id:"v1",n:"Nour Care Services",cats:["caregiving","household"]},
+  {id:"v2",n:"Serene Touch Therapies",cats:["massage","movement"]},
+  {id:"v3",n:"Little Latch Lactation",cats:["lactation","emotional"]},
+  {id:"v4",n:"Umm Kitchen",cats:["meals"]},
+  {id:"v5",n:"Care Collective Doha",cats:["caregiving","massage","meals"]}];
+function ven(id){return VENDORS.filter(function(v){return v.id===id;})[0]||VENDORS[0];}
+var STATES={
+  held:{l:"Tentative hold",c:"#B9B7EC",d:"dates reserved against the due date"},
+  scheduled:{l:"Scheduled",c:"#7FB0EE",d:"confirmed, not started"},
+  active:{l:"Care under way",c:"#6E75FF",d:"sessions being delivered"},
+  done:{l:"Completed",c:"#8FB56B",d:"every session delivered"}};
+var CLIENTS=[],PLANS=[],SESSIONS=[],CASES=[],STAFF=[];
+/* ── the people who actually turn up ──────────────────────────────────────
+   A staff member belongs to one vendor and covers the categories that vendor
+   is registered for. Everything below hangs off this: a lock is a lock on a
+   person's calendar, not on an abstraction. */
+(function seedStaff(){
+  var sd=99;function r(){sd=(sd*1664525+1013904223)%4294967296;return sd/4294967296;}
+  var NAMES=["Marilyn Bautista","Grace Wanjiru","Shanika Perera","Rekha Menon","Fatima Al Naimi",
+   "Yohana Tesfaye","Devi Kumari","Jonalyn Reyes","Nirmala Thapa","Chandani Silva","Priya Raghavan",
+   "Sr. Noura Belhaj","Sr. Hala Mansour","Rosalie Mendoza","Lakshmi Nair","Selam Girma","Wati Lestari",
+   "Amina Osman","Kanya Suphan","Mary Joy Alcantara","Chef Aisha Karim","Chef Divya Nair",
+   "Hind Al Sulaiti","Ann Marie Sequeira","Sr. Ivy Balagtas","Zeinab Farid","Ruwan Silva","Joan Wambui"];
+  var NAT=["Filipino","Kenyan","Sri Lankan","Indian","Qatari","Ethiopian","Nepali","Indonesian","Thai","Jordanian"];
+  var LANG={Filipino:["English","Tagalog"],Kenyan:["English","Swahili"],"Sri Lankan":["English","Sinhala"],
+   Indian:["English","Hindi","Malayalam"],Qatari:["Arabic","English"],Ethiopian:["Amharic","English"],
+   Nepali:["Nepali","English"],Indonesian:["Bahasa","English"],Thai:["Thai","English"],Jordanian:["Arabic","English"]};
+  var i=0;
+  VENDORS.forEach(function(v){
+    var n=4+Math.floor(r()*3);
+    for(var k=0;k<n;k++){
+      var nat=NAT[Math.floor(r()*NAT.length)];
+      var langs=LANG[nat].slice();
+      if(r()>.5&&langs.indexOf("Arabic")<0)langs.push("Arabic");
+      STAFF.push({id:"ST-"+(101+i),v:v.id,n:NAMES[i%NAMES.length],nat:nat,langs:langs,
+        cats:v.cats.slice(0,1+Math.floor(r()*v.cats.length)),
+        yrs:3+Math.floor(r()*14),rating:+(4.1+r()*.85).toFixed(1),
+        cap:1+Math.floor(r()*2)});
+      i++;}
+  });
+})();
+function staff(id){return STAFF.filter(function(s){return s.id===id;})[0];}
+function staffOfVendor(v){return STAFF.filter(function(s){return s.v===v;});}
+function staffFor(vendorId,catK){return STAFF.filter(function(s){
+  return s.v===vendorId&&s.cats.indexOf(catK)>-1;});}
+
+/* ── twenty care plans ────────────────────────────────────────────────────
+   One per mother, each holding two to five service lines. Some are still
+   held against a due date, some are running, some are finished — and each
+   one carries how she wants the people chosen. */
+(function seed(){
+  var sd=7;function rnd(){sd=(sd*1664525+1013904223)%4294967296;return sd/4294967296;}
+  function pick(a){return a[Math.floor(rnd()*a.length)];}
+  var NAMES=["Aisha Al-Kuwari","Noor Al-Thani","Maryam Hassan","Fatima Al-Marri","Sara Ibrahim",
+    "Hind Al-Sulaiti","Dana Al-Naimi","Reem Khalifa","Latifa Al-Ansari","Mona Darwish",
+    "Shaikha Al-Emadi","Amal Rahman","Huda Al-Mannai","Buthaina Saleh","Rania Fakhro",
+    "Jawaher Al-Attiyah","Salma Nasser","Wadha Al-Dosari","Ghalia Yousef","Alya Al-Mohannadi"];
+  var AREAS=["West Bay","The Pearl","Lusail","Al Sadd","Al Waab","Al Rayyan","Msheireb","Education City"];
+  var LANGS=["Arabic","English","Malayalam","Tagalog","Hindi","Sinhala"];
+  /* how she asked for the people to be chosen */
+  var PREFS=["vendor","staff","staff","vendor","best"];
+  var pn=0,sn=0;
+  NAMES.forEach(function(nm,i){
+    var stage=i<7?"expecting":(i<15?"active":"done");
+    var due,birth;
+    if(stage==="expecting"){due=addD(TD(),4+Math.floor(rnd()*46));birth="";}
+    else if(stage==="active"){birth=addD(TD(),-(5+Math.floor(rnd()*30)));due=addD(birth,-(Math.floor(rnd()*11)-5));}
+    else{birth=addD(TD(),-(50+Math.floor(rnd()*44)));due=addD(birth,-(Math.floor(rnd()*7)-3));}
+    var c={id:"CL-"+(101+i),n:nm,area:pick(AREAS),due:due,birth:birth,stage:stage,
+      lang:pick(LANGS),joined:addD(due||birth,-(30+Math.floor(rnd()*40)))};
+    CLIENTS.push(c);
+    var pref=PREFS[i%PREFS.length];
+    var cs={id:"CP-"+(2001+i),clientId:c.id,pref:pref,approvedDue:due,
+      booked:addD(c.joined,Math.floor(rnd()*8)),lines:[]};
+    CASES.push(cs);
+    var n=2+Math.floor(rnd()*4),used=[];
+    for(var k=0;k<n;k++){
+      var sv=pick(SERVICES);
+      if(used.indexOf(sv.id)>-1){k--;continue;}
+      used.push(sv.id);
+      var vendors=VENDORS.filter(function(v){return v.cats.indexOf(sv.cat)>-1;});
+      if(!vendors.length)continue;
+      var v=pick(vendors);
+      var sess=sv.cat==="meals"?(20+Math.floor(rnd()*22))
+        :(sv.id==="sv3"?(28+Math.floor(rnd()*14)):(6+Math.floor(rnd()*16)));
+      var lag=[0,3,7,14,21,42][Math.floor(rnd()*6)];
+      var p={id:"HW-"+(3100+(++pn)),caseId:cs.id,clientId:c.id,vendorId:v.id,svcId:sv.id,cat:sv.cat,
+        sessions:sess,lag:lag,booked:cs.booked,due:c.due,birth:c.birth,
+        activation:"",start:"",proj:[],approvedDue:c.due,
+        assign:pref==="vendor"?"vendor":"staff",staffId:null,lockFrom:"",lockTo:""};
+      p.advance=addD(p.booked,1);
+      /* she asked for a named person, so one is locked and their diary is
+         blocked. Work out the window first, then pick somebody who is free
+         across it — a clash only survives when nobody on the bench is. */
+      var wFrom=(c.birth?addD(c.birth,lag):addD(c.due,lag));
+      var wTo=addD(wFrom,(sess-1)*sv.every);
+      if(p.assign==="staff"){
+        var pool=staffFor(v.id,sv.cat);
+        if(pool.length){
+          var ranked=pool.slice().sort(function(a,b){
+            var fa=PLANS.filter(function(x){return x.staffId===a.id&&x.lockFrom&&
+              !(x.lockTo<wFrom||x.lockFrom>wTo);}).length;
+            var fb=PLANS.filter(function(x){return x.staffId===b.id&&x.lockFrom&&
+              !(x.lockTo<wFrom||x.lockFrom>wTo);}).length;
+            if(fa!==fb)return fa-fb;
+            var la=a.langs.indexOf(c.lang)>-1?1:0,lb=b.langs.indexOf(c.lang)>-1?1:0;
+            return (lb-la)||(b.rating-a.rating);});
+          p.staffId=ranked[0].id;}
+        else p.assign="vendor";}
+      cs.lines.push(p.id);
+      if(c.birth){p.activation=addD(c.birth,lag);p.start=p.activation;}
+      p.lockFrom=wFrom;p.lockTo=wTo;
+      PLANS.push(p);
+      var cur=p.start||addD(c.due,lag),made=0,guard=0;
+      while(made<sess&&guard<600){guard++;
+        if(p.start){
+          SESSIONS.push({id:"S"+(++sn),planId:p.id,n:made+1,date:cur,cat:sv.cat,
+            svcId:sv.id,vendorId:v.id,clientId:c.id,staffId:p.staffId,
+            status:diff(cur,TD())>0?"done":"scheduled"});}
+        else p.proj.push(cur);
+        made++;cur=addD(cur,sv.every);}
+    }
+  });
+})();
+
+function client(id){return CLIENTS.filter(function(c){return c.id===id;})[0];}
+function plan(id){return PLANS.filter(function(p){return p.id===id;})[0];}
+function sessOf(pid){return SESSIONS.filter(function(s){return s.planId===pid;});}
+function plansOfClient(cid){return PLANS.filter(function(p){return p.clientId===cid;});}
+function plansOfVendor(vid){return PLANS.filter(function(p){return p.vendorId===vid;});}
+function planState(p){
+  if(!p.start)return "held";
+  var ss=sessOf(p.id),done=ss.filter(function(s){return s.status==="done";}).length;
+  if(!ss.length)return "held";
+  if(done>=ss.length)return "done";
+  if(done>0)return "active";
+  return "scheduled";}
+function planDone(p){return sessOf(p.id).filter(function(s){return s.status==="done";}).length;}
+function planRange(p){
+  var ss=sessOf(p.id);
+  if(ss.length)return {from:ss[0].date,to:ss[ss.length-1].date};
+  if(p.proj.length)return {from:p.proj[0],to:p.proj[p.proj.length-1]};
+  return null;}
+function clientRange(c){
+  var all=[];
+  plansOfClient(c.id).forEach(function(p){var r=planRange(p);if(r){all.push(r.from);all.push(r.to);}});
+  if(c.due)all.push(c.due);
+  if(c.birth)all.push(c.birth);
+  all.sort();
+  return all.length?{from:all[0],to:all[all.length-1]}:{from:TD(),to:addD(TD(),30)};}
+function clientValueStage(c){
+  var ps=plansOfClient(c.id),st=ps.map(planState);
+  if(st.indexOf("active")>-1)return "active";
+  if(st.indexOf("scheduled")>-1)return "scheduled";
+  if(st.every(function(x){return x==="done";}))return "done";
+  return "held";}
+/* ============ state ============ */
+var V={role:"hawwa",mode:"gantt",span:"plan",off:0,px:34,fit:true,group:true,
+  client:"CL-101",vendor:"v1",sel:null};
+var ROLES=[["hawwa","HAWWA"],["vendor","Vendor"],["client","Client"]];
+var SPANS=[["month","Month"],["3m","3 months"],["plan","Whole plan"]];
+var MODES=[["gantt","Gantt"],["calendar","Calendar"]];
+
+function subject(){
+  if(V.role==="vendor")return {kind:"vendor",v:ven(V.vendor)};
+  return {kind:"client",c:client(V.client)};}
+function scopePlans(){
+  if(V.role==="client")return plansOfClient(V.client);
+  if(V.role==="vendor")return plansOfVendor(V.vendor);
+  /* HAWWA sees everything, narrowed by whichever lens is chosen */
+  if(V.client!=="all")return plansOfClient(V.client);
+  if(V.vendor!=="all")return plansOfVendor(V.vendor);
+  return PLANS;}
+function range(){
+  if(V.span==="plan"){
+    var ps=scopePlans(),all=[];
+    ps.forEach(function(p){var r=planRange(p);if(r){all.push(r.from);all.push(r.to);}});
+    var c=(V.role!=="vendor")?client(V.client):null;
+    if(c&&c.due)all.push(c.due);
+    if(c&&c.birth)all.push(c.birth);
+    all.push(TD());   /* always show where today sits against the plan */
+    all.sort();
+    if(!all.length)return {from:TD(),to:addD(TD(),29)};
+    var f=addD(all[0],-2),t=addD(all[all.length-1],2);
+    if(diff(f,t)>240)t=addD(f,240);
+    return {from:f,to:t};}
+  var k=V.span==="3m"?3:1;
+  var a=new Date(TODAY.getFullYear(),TODAY.getMonth()+V.off*k,1);
+  var b=new Date(a.getFullYear(),a.getMonth()+k,0);
+  return {from:iso(a),to:iso(b)};}
+function label(){var r=range(),a=dP(r.from),b=dP(r.to);
+  if(V.span==="plan")return fShort(r.from)+" \u2013 "+fDate(r.to)+"  ("+(diff(r.from,r.to)+1)+" days)";
+  if(V.span==="3m")return MON[a.getMonth()]+" \u2013 "+MON[b.getMonth()]+" "+b.getFullYear();
+  return MONF[a.getMonth()]+" "+a.getFullYear();}
+function days(){var r=range(),o=[];for(var d=r.from;d<=r.to;d=addD(d,1))o.push(d);return o;}
+function set(k,v){V[k]=v;V.sel=null;if(k==="span")V.off=0;paint();}
+function move(n){if(V.span!=="plan"){V.off+=n;V.sel=null;paint();}}
+function today(){V.off=0;V.sel=null;paint();}
+function toggleFit(){V.fit=!V.fit;paint();}
+function toggleGroup(){V.group=!V.group;paint();}
+function setCtx(v){if(V.role==="vendor")V.vendor=v;else V.client=v;V.sel=null;paint();}
+function setCtx2(v){V.vendor=v;V.sel=null;paint();}
+function setRole(r){V.role=r;V.sel=null;
+  if(r==="vendor"&&V.vendor==="all")V.vendor=VENDORS[0].id;
+  if(r==="client"&&V.client==="all")V.client=CLIENTS[0].id;
+  paint();}
+
+/* ============ rows: one per service in the plan ============ */
+function rows(D){
+  var ps=scopePlans().slice();
+  ps=ps.filter(function(p){
+    var r=planRange(p);
+    return r&&!(r.to<D[0]||r.from>D[D.length-1]);});
+  ps.sort(function(a,b){
+    if(V.group&&a.cat!==b.cat)return CATS.map(function(c){return c.k;}).indexOf(a.cat)-
+      CATS.map(function(c){return c.k;}).indexOf(b.cat);
+    var ra=planRange(a),rb=planRange(b);
+    return ra.from<rb.from?-1:1;});
+  return ps.map(function(p){
+    var sv=svc(p.svcId),st=planState(p),hue=cat(p.cat).c;
+    var byDay={};sessOf(p.id).forEach(function(s){byDay[s.date]=s;});
+    var cells=D.map(function(d){
+      if(byDay[d])return {t:byDay[d].status==="done"?"done":"ses",lab:String(byDay[d].n),
+        tip:sv.n+" \u00b7 session "+byDay[d].n+" of "+p.sessions+" \u00b7 "+fDate(d)+" \u00b7 "+rng12(sv.win),
+        key:"p|"+p.id+"|"+d};
+      if(p.proj.indexOf(d)>-1)return {t:"held",lab:"",
+        tip:sv.n+" \u00b7 held against a due date of "+fDate(p.due),key:"p|"+p.id+"|"+d};
+      return {t:"none",lab:"",tip:"",key:"p|"+p.id+"|"+d};});
+    var bars=[],r=planRange(p);
+    if(r){
+      var vis=(p.start?sessOf(p.id).map(function(s){return s.date;}):p.proj)
+        .filter(function(d){return D.indexOf(d)>-1;});
+      if(vis.length){
+        var a=D.indexOf(vis[0]),b=D.indexOf(vis[vis.length-1]);
+        bars.push({t:st==="held"?"held":(st==="done"?"done":"ses"),hue:hue,start:a,len:b-a+1,
+          label:sv.n+" \u00b7 "+(st==="held"?p.sessions+" held":planDone(p)+" of "+p.sessions),
+          tip:ven(p.vendorId).n+" \u00b7 "+fShort(vis[0])+" to "+fShort(vis[vis.length-1]),
+          key:"p|"+p.id+"|"+vis[0]});}}
+    return {p:p,id:p.id,cat:p.cat,hue:hue,nm:sv.n,
+      mt:(V.role==="client"||V.client!=="all"?ven(p.vendorId).n:client(p.clientId).n)+
+        " \u00b7 "+STATES[st].l+" \u00b7 "+(st==="held"?p.sessions+" sessions":planDone(p)+"/"+p.sessions)+
+        " \u00b7 "+rng12(sv.win),
+      state:st,cells:cells,bars:bars};});}
+/* ============ paint ============ */
+function paint(){
+  var D=days(),R=rows(D);
+  if(V.fit)V.px=Math.max(9,Math.min(200,Math.floor((($(".wrap").clientWidth||1300)-260-26)/D.length)));
+  var px=V.px,wide=px>=22,cols="260px repeat("+D.length+","+px+"px)";
+
+  $("#roleSeg").innerHTML=ROLES.map(function(x){
+    return '<button class="'+(V.role===x[0]?"on":"")+'" onclick="setRole(\''+x[0]+'\')">'+x[1]+'</button>';}).join("");
+  $("#spanSeg").innerHTML=SPANS.map(function(x){
+    return '<button class="'+(V.span===x[0]?"on":"")+'" onclick="set(\'span\',\''+x[0]+'\')">'+x[1]+'</button>';}).join("");
+  $("#modeSeg").innerHTML=MODES.map(function(x){
+    return '<button class="'+(V.mode===x[0]?"on":"")+'" onclick="set(\'mode\',\''+x[0]+'\')">'+x[1]+'</button>';}).join("");
+  $("#lbl").textContent=label();
+  $("#fitBtn").className="pill"+(V.fit?" on":"");
+  $("#groupBtn").className="pill"+(V.group?" on":"");
+
+  /* who is being looked at, and by whom */
+  var s1=$("#ctxSel"),s2=$("#ctx2");
+  if(V.role==="vendor"){
+    s1.innerHTML=VENDORS.map(function(v){
+      return '<option value="'+v.id+'"'+(V.vendor===v.id?" selected":"")+'>'+esc(v.n)+'</option>';}).join("");
+    s2.style.display="none";}
+  else{
+    s1.innerHTML=(V.role==="hawwa"?'<option value="all"'+(V.client==="all"?" selected":"")+'>Every mother</option>':"")+
+      CLIENTS.map(function(c){
+        return '<option value="'+c.id+'"'+(V.client===c.id?" selected":"")+'>'+esc(c.n)+'</option>';}).join("");
+    if(V.role==="hawwa"){s2.style.display="";
+      s2.innerHTML='<option value="all"'+(V.vendor==="all"?" selected":"")+'>Every vendor</option>'+
+        VENDORS.map(function(v){
+          return '<option value="'+v.id+'"'+(V.vendor===v.id?" selected":"")+'>'+esc(v.n)+'</option>';}).join("");}
+    else s2.style.display="none";}
+  $("#brandSub").textContent=({hawwa:"HAWWA operations \u00b7 every vendor, every mother",
+    vendor:"Vendor view \u00b7 your own bookings",client:"Mother's view \u00b7 her care plan"})[V.role];
+  paintSubject(R);
+
+  var h='<div class="hd" style="grid-template-columns:'+cols+'">';
+  h+='<div class="hdc"><div class="l">'+(V.group?"SERVICE BY CATEGORY":"SERVICE")+'</div>'+
+     '<div class="n">'+R.length+' in view</div></div>';
+  if(wide)D.forEach(function(d){
+    h+='<div class="hdd'+(d===TD()?" today":"")+((dow(d)===5||dow(d)===6)?" wknd":"")+'">'+
+      '<div class="w">'+dayShort(dowId(d))[0]+'</div><div class="n">'+dP(d).getDate()+'</div></div>';});
+  else{
+    var band=[],last=null;
+    D.forEach(function(d){var k=dP(d).getFullYear()+"-"+dP(d).getMonth();
+      if(!last||last.k!==k){last={k:k,n:0,f:d};band.push(last);}last.n++;});
+    band.forEach(function(b){
+      h+='<div class="hdb" style="grid-column:span '+b.n+'">'+MON[dP(b.f).getMonth()]+
+        ' <span>'+dP(b.f).getFullYear()+'</span></div>';});}
+  h+='</div>';
+
+  if(!R.length)h+='<div class="empty-grid">No services fall in this window.</div>';
+  var lastCat=null;
+  R.forEach(function(row){
+    if(V.group&&row.cat!==lastCat){
+      lastCat=row.cat;
+      var inCat=R.filter(function(x){return x.cat===row.cat;});
+      h+='<div class="cat" style="grid-template-columns:'+cols+'">'+
+        '<div class="cat-l"><i style="background:'+cat(row.cat).c+'"></i>'+
+        '<span class="n" style="color:'+shade(cat(row.cat).c,.72)+'">'+esc(cat(row.cat).l)+'</span>'+
+        '<span class="c">'+inCat.length+'</span></div>'+
+        '<div class="cat-fill" style="grid-column:2 / span '+D.length+'"></div></div>';}
+    h+='<div class="row" style="grid-template-columns:'+cols+'">';
+    h+='<div class="rl" onclick="pick(\'p|'+row.id+'|'+D[0]+'\')">'+
+      '<span class="tick" style="background:'+(row.state==="held"?"#E4E1F5":row.hue)+
+        (row.state==="held"?";border:1.5px dashed "+row.hue:"")+'"></span>'+
+      '<span class="txt"><span class="nm">'+esc(row.nm)+'</span>'+
+      '<span class="mt">'+esc(row.mt)+'</span></span></div>';
+    if(V.mode==="calendar")row.cells.forEach(function(c,i){
+      h+='<div class="cell'+((dow(D[i])===5||dow(D[i])===6)?" wknd":"")+(D[i]===TD()?" today":"")+
+        (V.sel===c.key?" sel":"")+'"'+(c.tip?' title="'+esc(c.tip)+'"':"")+
+        ' onclick="pick(\''+c.key+'\')">'+
+        (c.t==="none"?'<span class="blk none"></span>'
+          :'<span class="blk '+c.t+'"'+(c.t!=="held"?' style="background:'+row.hue+'26;color:'+shade(row.hue,.62)+'"':"")+
+            '>'+esc(c.lab)+'</span>')+'</div>';});
+    else{
+      h+='<div class="track" style="grid-column:2 / span '+D.length+'">';
+      row.bars.forEach(function(b){
+        var w=b.len*px-4,tight=w<86,sty='left:'+(b.start*px+2)+'px;width:'+Math.max(6,w)+'px';
+        if(b.t!=="held")sty+=';background:'+grad(b.hue);
+        h+='<div class="gb '+b.t+(tight?" tight":"")+'" style="'+sty+'" title="'+esc(b.tip)+'" '+
+          'onclick="pick(\''+b.key+'\')"><span class="dot"></span>'+
+          (tight?"":'<span>'+esc(b.label)+'</span>')+'</div>';});
+      h+='</div>';}
+    h+='</div>';});
+
+  /* the dates that matter, drawn over everything */
+  h+=markers(D,px);
+  $("#grid").innerHTML=h;
+  $("#grid").style.width=(260+D.length*px)+"px";
+  paintLegend();paintDetail();}
+
+function markers(D,px){
+  var o="",c=(V.role!=="vendor")?client(V.client):null;
+  function line(day,cls,txt){
+    var i=D.indexOf(day);if(i<0)return "";
+    return '<div class="mark '+cls+'" style="left:'+(260+i*px+px/2)+'px;background:'+
+      (cls==="today"?"var(--alert)":(cls==="due"?"var(--amber)":"var(--sage)"))+
+      '"><span class="lb">'+txt+'</span></div>';}
+  o+=line(TD(),"today","Today");
+  if(c&&c.due&&!c.birth)o+=line(c.due,"due","Due date");
+  if(c&&c.birth)o+=line(c.birth,"birth","Born");
+  return o;}
+/* ============ the subject strip ============ */
+function paintSubject(R){
+  var el=$("#subj");
+  if(V.role==="vendor"){
+    var v=ven(V.vendor),ps=plansOfVendor(v.id);
+    el.innerHTML='<span class="av" style="background:#6E75FF">'+esc(ini(v.n))+'</span>'+
+      '<div><div class="nm">'+esc(v.n)+'</div>'+
+      '<div class="mt">'+v.cats.map(function(k){return cat(k).l;}).join(" \u00b7 ")+'</div></div>'+
+      facts([["Mothers",uniq(ps.map(function(p){return p.clientId;})).length],
+        ["Plans",ps.length],["In view",R.length],
+        ["Under way",ps.filter(function(p){return planState(p)==="active";}).length]]);
+    return;}
+  if(V.client==="all"){
+    el.innerHTML='<span class="av" style="background:#6E75FF">HW</span>'+
+      '<div><div class="nm">Every mother</div>'+
+      '<div class="mt">'+(V.vendor==="all"?"across all "+VENDORS.length+" vendors":"through "+esc(ven(V.vendor).n))+'</div></div>'+
+      facts([["Mothers",CLIENTS.length],["Plans",scopePlans().length],["In view",R.length],
+        ["Awaiting birth",CLIENTS.filter(function(c){return !c.birth;}).length]]);
+    return;}
+  var c=client(V.client),ps=plansOfClient(c.id);
+  var st=clientValueStage(c);
+  var cats=uniq(ps.map(function(p){return p.cat;}));
+  el.innerHTML='<span class="av" style="background:'+(cats[0]?cat(cats[0]).c:"#6E75FF")+'">'+esc(ini(c.n))+'</span>'+
+    '<div><div class="nm">'+esc(c.n)+'</div>'+
+    '<div class="mt">'+esc(c.area)+' \u00b7 '+esc(c.id)+' \u00b7 '+cats.length+' categor'+(cats.length===1?"y":"ies")+
+    ' \u00b7 '+uniq(ps.map(function(p){return p.vendorId;})).length+' vendors'+
+    '<span class="chip" style="margin-left:9px;background:'+STATES[st==="active"?"active":(st==="held"?"held":st==="done"?"done":"scheduled")].c+
+    '22;color:'+shade(STATES[st==="active"?"active":(st==="held"?"held":st==="done"?"done":"scheduled")].c,.7)+'">'+
+    esc(STATES[st==="active"?"active":(st==="held"?"held":st==="done"?"done":"scheduled")].l)+'</span></div></div>'+
+    facts([
+      c.birth?["Born",fShort(c.birth),rel(c.birth)]:["Due",fShort(c.due),rel(c.due)],
+      ["Services",ps.length,cats.map(function(k){return cat(k).l.split(" ")[0];}).join(", ")],
+      ["Sessions",ps.reduce(function(a,p){return a+planDone(p);},0)+" / "+ps.reduce(function(a,p){return a+p.sessions;},0),"delivered"],
+      ["Held",ps.filter(function(p){return planState(p)==="held";}).length,"awaiting the birth"]]);}
+function facts(list){
+  return '<div class="facts">'+list.map(function(f){
+    return '<div class="fact"><div class="k">'+esc(f[0])+'</div><div class="v">'+esc(String(f[1]))+
+      (f[2]?' <small>'+esc(f[2])+'</small>':"")+'</div></div>';}).join("")+'</div>';}
+
+/* ============ legend + detail ============ */
+function paintLegend(){
+  var used=uniq(rows(days()).map(function(r){return r.cat;}));
+  $("#legend").innerHTML=
+    used.map(function(k){return '<span><i style="background:'+cat(k).c+'"></i>'+esc(cat(k).l)+'</span>';}).join("")+
+    '<span><i style="background:#F6F4FD;border:1.5px dashed var(--haze)"></i>Tentative hold</span>'+
+    '<span><i style="background:#EDF6E6"></i>Delivered</span>'+
+    '<span style="margin-left:auto;color:var(--faint)">'+
+    (V.mode==="gantt"?"Each bar is one service's run of dates":"Each block is one session")+
+    ' \u00b7 amber is the due date, green the birth, red today</span>';}
+function pick(k){V.sel=k;paintDetail();paint();}
+function paintDetail(){
+  var el=$("#detail");
+  if(!V.sel){el.innerHTML='<span class="empty">Select a service or a day to see what it holds.</span>';return;}
+  var p2=V.sel.split("|"),p=plan(p2[1]),day=p2[2];
+  if(!p){el.innerHTML='<span class="empty">Nothing here.</span>';return;}
+  var sv=svc(p.svcId),c=client(p.clientId),v=ven(p.vendorId),st=planState(p);
+  var s=sessOf(p.id).filter(function(x){return x.date===day;})[0];
+  var held=!s&&p.proj.indexOf(day)>-1;
+  var r=planRange(p);
+  el.innerHTML='<span class="av" style="background:'+cat(p.cat).c+'">'+esc(ini(sv.n))+'</span>'+
+    '<span class="dt">'+esc(sv.n)+'</span>'+
+    '<span class="chip" style="background:'+STATES[st].c+'22;color:'+shade(STATES[st].c,.7)+'">'+esc(STATES[st].l)+'</span>'+
+    '<span class="db">'+esc(c.n)+' \u00b7 '+esc(v.n)+' \u00b7 '+
+    (s?("session "+s.n+" of "+p.sessions+" on "+fDate(day)+" \u00b7 "+rng12(sv.win))
+      :(held?("held for "+fDate(day)+" \u00b7 firm once the birth is confirmed")
+        :(r?(p.sessions+" sessions \u00b7 "+fShort(r.from)+" to "+fShort(r.to)):"")))+
+    ' \u00b7 activation '+(p.lag===0?"from the day of birth":"day "+p.lag+" after birth")+'</span>'+
+    '<span class="sp"></span>'+
+    (V.role!=="client"?'<button class="pill" onclick="focusClient(\''+c.id+'\')">Open '+esc(first(c.n))+'</button>':"")+
+    '<button class="pill" onclick="clearSel()">Clear</button>';}
+function clearSel(){V.sel=null;paint();}
+function focusClient(id){V.client=id;if(V.role==="hawwa")V.vendor="all";V.sel=null;paint();
+  toast("Showing "+first(client(id).n)+"\u2019s care plan");}
+document.addEventListener("keydown",function(e){
+  if(e.key==="ArrowLeft")move(-1);else if(e.key==="ArrowRight")move(1);
+  else if(e.key==="Escape")clearSel();});
+window.addEventListener("resize",function(){if(V.fit)paint();});
+
+/* ══════════════════════════════════════════════════════════════════════════
+   STAFF, TEAMS AND ASSIGNMENT
+   Two questions this answers. Who is on this line — the vendor's choice or
+   the mother's? And when the baby arrives on a different day from the one
+   the plan was built against, does the locked person still work?
+   ══════════════════════════════════════════════════════════════════════════ */
+function caseOf(id){return CASES.filter(function(x){return x.id===id;})[0];}
+function caseOfClient(cid){return CASES.filter(function(x){return x.clientId===cid;})[0];}
+function linesOfCase(cs){return PLANS.filter(function(p){return p.caseId===cs.id;});}
+function overlaps(a1,a2,b1,b2){return !(a2<b1||a1>b2);}
+function staffLines(sid,exceptId){
+  return PLANS.filter(function(p){return p.staffId===sid&&p.id!==exceptId;});}
+function staffBusy(sid,from,to,exceptId){
+  return staffLines(sid,exceptId).filter(function(p){
+    return p.lockFrom&&overlaps(p.lockFrom,p.lockTo,from,to);});}
+function conflictsOf(sid){
+  var ls=staffLines(sid,null),out=[];
+  for(var i=0;i<ls.length;i++)for(var j=i+1;j<ls.length;j++)
+    if(overlaps(ls[i].lockFrom,ls[i].lockTo,ls[j].lockFrom,ls[j].lockTo))out.push([ls[i],ls[j]]);
+  return out;}
+function allConflicts(){var n=0;STAFF.forEach(function(s){n+=conflictsOf(s.id).length;});return n;}
+/* the birth landing on a different day from the one the plan was built against */
+function drift(p){
+  var c=client(p.clientId);
+  if(!c.birth||!p.approvedDue)return 0;
+  return diff(p.approvedDue,c.birth);}
+function needsDecision(p){
+  return p.assign==="staff"&&p.staffId&&drift(p)!==0&&!p.resolved;}
+function pendingDecisions(){return PLANS.filter(needsDecision);}
+
+/* rebuild a line's sessions from a start date, and move its lock with it */
+function rebuild(p,startISO){
+  var sv=svc(p.svcId);
+  SESSIONS=SESSIONS.filter(function(s){return s.planId!==p.id;});
+  p.start=startISO;p.activation=startISO;p.proj=[];
+  var cur=startISO,n=0,sn=SESSIONS.length+9000;
+  while(n<p.sessions){
+    SESSIONS.push({id:"S"+(++sn),planId:p.id,n:n+1,date:cur,cat:p.cat,svcId:p.svcId,
+      vendorId:p.vendorId,clientId:p.clientId,staffId:p.staffId,
+      status:diff(cur,TD())>0?"done":"scheduled"});
+    n++;cur=addD(cur,sv.every);}
+  p.lockFrom=startISO;p.lockTo=addD(startISO,(p.sessions-1)*sv.every);}
+
+/* who else could take it — same vendor, right category, free for the window */
+function bestMatches(p,from,to){
+  var c=client(p.clientId);
+  return staffFor(p.vendorId,p.cat).map(function(s){
+    var clash=staffBusy(s.id,from,to,p.id);
+    var langHit=s.langs.indexOf(c.lang)>-1;
+    return {s:s,clash:clash,free:clash.length===0,
+      score:(clash.length?0:100)+(langHit?18:0)+s.rating*6+Math.min(s.yrs,15)};})
+    .sort(function(a,b){return b.score-a.score;});}
+
+/* the three ways out of a drift */
+function keepLocked(pid){
+  var p=plan(pid);
+  rebuild(p,addD(p.approvedDue,p.lag));
+  p.resolved="kept";
+  toast(staff(p.staffId).n+" kept \u00b7 running from the approved due date");
+  paint();}
+function moveToBirth(pid){
+  var p=plan(pid),c=client(p.clientId);
+  var from=addD(c.birth,p.lag),sv=svc(p.svcId);
+  var to=addD(from,(p.sessions-1)*sv.every);
+  var busy=staffBusy(p.staffId,from,to,p.id);
+  if(busy.length){toast(staff(p.staffId).n+" is not free then \u2014 pick somebody else");return;}
+  rebuild(p,from);p.resolved="moved";
+  toast(staff(p.staffId).n+" moved to the real birth date");paint();}
+function reassign(pid,sid){
+  var p=plan(pid),c=client(p.clientId);
+  p.staffId=sid;p.assign="staff";
+  rebuild(p,addD(c.birth||p.approvedDue,p.lag));
+  p.resolved="reassigned";
+  toast("Reassigned to "+staff(sid).n);paint();}
+function toVendor(pid){
+  var p=plan(pid),c=client(p.clientId);
+  p.assign="vendor";p.staffId=null;
+  rebuild(p,addD(c.birth||p.approvedDue,p.lag));
+  p.resolved="vendor";
+  toast(ven(p.vendorId).n+" will allocate somebody");paint();}
+
+/* ── the staff and team lenses ─────────────────────────────────────────── */
+ROLES=[["hawwa","HAWWA"],["vendor","Vendor"],["team","Team"],["staff","Staff"],["client","Client"]];
+V.staff=STAFF[0].id;
+var STAFFCAT={};
+STAFF.forEach(function(s,i){
+  var pal=["#6E75FF","#7FB0EE","#8FB56B","#E4C579","#E4A6B7","#9A96DE","#B9B7EC","#79C2C0"];
+  STAFFCAT["st:"+s.id]={k:"st:"+s.id,l:s.n,c:pal[i%pal.length]};});
+STAFFCAT["st:none"]={k:"st:none",l:"Vendor to allocate",c:"#A5A3B8"};
+var _cat=cat;
+cat=function(k){return STAFFCAT[k]||_cat(k);};
+
+var _scope=scopePlans;
+scopePlans=function(){
+  if(V.role==="staff")return PLANS.filter(function(p){return p.staffId===V.staff;});
+  if(V.role==="team")return plansOfVendor(V.vendor);
+  return _scope();};
+
+var _rows=rows;
+rows=function(D){
+  var R=_rows(D);
+  if(V.role==="team"||V.role==="staff"){
+    R.forEach(function(row){
+      var sid=row.p.staffId;
+      row.cat="st:"+(sid||"none");
+      row.hue=cat(row.cat).c;
+      row.mt=client(row.p.clientId).n+" \u00b7 "+ven(row.p.vendorId).n+" \u00b7 "+row.mt.split(" \u00b7 ").slice(1).join(" \u00b7 ");
+      if(needsDecision(row.p))row.mt="\u26a0 birth moved "+(drift(row.p)>0?"+":"")+drift(row.p)+" days \u00b7 "+row.mt;});
+    R.sort(function(a,b){
+      if(a.cat!==b.cat)return a.cat<b.cat?-1:1;
+      return a.bars.length&&b.bars.length?(a.bars[0].start-b.bars[0].start):0;});}
+  return R;};
+
+var _setRole=setRole;
+setRole=function(r){
+  V.role=r;V.sel=null;
+  if(r==="vendor"&&V.vendor==="all")V.vendor=VENDORS[0].id;
+  if(r==="team"&&V.vendor==="all")V.vendor=VENDORS[0].id;
+  if(r==="client"&&V.client==="all")V.client=CLIENTS[0].id;
+  paint();};
+function setStaff(v){V.staff=v;V.sel=null;paint();}
+
+var _paintSubject=paintSubject;
+paintSubject=function(R){
+  if(V.role==="staff"){
+    var s=staff(V.staff),ls=staffLines(s.id,null),cf=conflictsOf(s.id);
+    $("#subj").innerHTML='<span class="av" style="background:'+cat("st:"+s.id).c+'">'+esc(ini(s.n))+'</span>'+
+      '<div><div class="nm">'+esc(s.n)+'</div>'+
+      '<div class="mt">'+esc(ven(s.v).n)+' \u00b7 '+esc(s.nat)+' \u00b7 '+s.yrs+' yrs \u00b7 \u2605 '+s.rating+
+      ' \u00b7 '+s.langs.join(", ")+'</div></div>'+
+      facts([["Locked to her",ls.length],["In view",R.length],
+        ["Clashes",cf.length],["Mothers",uniq(ls.map(function(p){return p.clientId;})).length]]);
+    return;}
+  if(V.role==="team"){
+    var v=ven(V.vendor),team=staffOfVendor(v.id),ps=plansOfVendor(v.id);
+    $("#subj").innerHTML='<span class="av" style="background:#6E75FF">'+esc(ini(v.n))+'</span>'+
+      '<div><div class="nm">'+esc(v.n)+' \u00b7 team</div>'+
+      '<div class="mt">'+team.length+' people \u00b7 '+v.cats.map(function(k){return _cat(k).l;}).join(" \u00b7 ")+'</div></div>'+
+      facts([["People",team.length],["Lines",ps.length],
+        ["Vendor allocates",ps.filter(function(p){return p.assign==="vendor";}).length],
+        ["Needs a decision",ps.filter(needsDecision).length]]);
+    return;}
+  _paintSubject(R);};
+
+/* the two selects in the toolbar have to say something different in these views */
+var _paint=paint;
+paint=function(){
+  _paint();
+  var s1=$("#ctxSel"),s2=$("#ctx2");
+  if(V.role==="staff"){
+    s1.innerHTML=STAFF.map(function(s){
+      return '<option value="'+s.id+'"'+(V.staff===s.id?" selected":"")+'>'+esc(s.n)+' \u2014 '+esc(ven(s.v).n)+'</option>';}).join("");
+    s1.setAttribute("onchange","setStaff(this.value)");s2.style.display="none";}
+  else if(V.role==="team"){
+    s1.innerHTML=VENDORS.map(function(v){
+      return '<option value="'+v.id+'"'+(V.vendor===v.id?" selected":"")+'>'+esc(v.n)+'</option>';}).join("");
+    s1.setAttribute("onchange","setCtx2(this.value)");s2.style.display="none";}
+  else s1.setAttribute("onchange","setCtx(this.value)");
+  $("#brandSub").textContent=({hawwa:"HAWWA operations \u00b7 every vendor, every mother",
+    vendor:"Vendor view \u00b7 your own bookings",client:"Mother's view \u00b7 her care plan",
+    staff:"One person's diary \u00b7 what is locked to her",
+    team:"A vendor's team \u00b7 who is on what"})[V.role];
+  drawAssignBtn();};
+function drawAssignBtn(){
+  var host=$("#fitBtn")&&$("#fitBtn").parentNode;if(!host)return;
+  var b=document.getElementById("asgBtn");
+  var n=pendingDecisions().length,cf=allConflicts();
+  if(!b){b=document.createElement("button");b.id="asgBtn";b.className="pill";
+    b.setAttribute("onclick","openAssign()");host.appendChild(b);}
+  b.innerHTML="Assignments"+(n||cf?' <b style="color:#C4657E">'+(n+cf)+'</b>':"");
+  b.className="pill"+((n||cf)?" on":"");}
+
+/* ── the assignment console ────────────────────────────────────────────── */
+function openAssign(){
+  var pend=pendingDecisions();
+  var vendorLines=PLANS.filter(function(p){return p.assign==="vendor";});
+  var clash=[];STAFF.forEach(function(s){conflictsOf(s.id).forEach(function(pair){clash.push({s:s,pair:pair});});});
+  var h='<div class="asg-h"><div><div class="asg-t">Assignments</div>'+
+    '<div class="asg-s">Twenty care plans. Who is on each line depends on what she asked for — '+
+    'a named person, or the vendor\u2019s pick. A birth that lands away from the approved due date '+
+    'is the only thing that needs a decision.</div></div>'+
+    '<button class="asg-x" onclick="closeAssign()">&times;</button></div><div class="asg-b">';
+
+  h+='<div class="asg-k">'+
+    kfig(CASES.length,"Care plans")+
+    kfig(PLANS.length,"Service lines")+
+    kfig(PLANS.filter(function(p){return p.assign==="staff";}).length,"Locked to a person")+
+    kfig(vendorLines.length,"Vendor allocates")+
+    kfig(pend.length,"Awaiting a decision",pend.length?"bad":"")+
+    kfig(clash.length,"Diary clashes",clash.length?"bad":"")+'</div>';
+
+  if(pend.length){
+    h+='<div class="asg-l">The birth moved — she locked a person against a due date</div>';
+    pend.forEach(function(p){
+      var c=client(p.clientId),s=staff(p.staffId),d=drift(p),sv=svc(p.svcId);
+      var from=addD(c.birth,p.lag),to=addD(from,(p.sessions-1)*sv.every);
+      var busy=staffBusy(p.staffId,from,to,p.id);
+      var alts=bestMatches(p,from,to).filter(function(x){return x.s.id!==p.staffId&&x.free;}).slice(0,3);
+      h+='<div class="asg-c">'+
+        '<div class="asg-r"><span class="asg-av" style="background:'+_cat(p.cat).c+'">'+esc(ini(sv.n))+'</span>'+
+        '<div style="flex:1;min-width:0"><b>'+esc(c.n)+' \u00b7 '+esc(sv.n)+'</b>'+
+        '<span>'+esc(ven(p.vendorId).n)+' \u00b7 locked to '+esc(s.n)+' \u00b7 '+p.sessions+' sessions'+
+        (p.lag?' \u00b7 from day '+p.lag+' after the birth':' \u00b7 from the day of birth')+'</span></div>'+
+        '<span class="asg-p bad">'+(d>0?"+":"")+d+' days</span></div>'+
+        '<div class="asg-n">Approved due date <b>'+fDate(p.approvedDue)+'</b>, baby arrived <b>'+fDate(c.birth)+'</b>. '+
+        esc(first(s.n))+'\u2019s diary is blocked '+fShort(p.lockFrom)+' to '+fShort(p.lockTo)+
+        (busy.length?' and she is already booked across the new window.':' and the new window is free for her.')+'</div>'+
+        '<div class="asg-o">'+
+          '<button class="asg-b1" onclick="keepLocked(\''+p.id+'\')">Keep '+esc(first(s.n))+
+            ' \u00b7 start from the approved due date<i>'+fDate(addD(p.approvedDue,p.lag))+' \u2014 she keeps the person she chose</i></button>'+
+          (busy.length?'':'<button class="asg-b1" onclick="moveToBirth(\''+p.id+'\')">Keep '+esc(first(s.n))+
+            ' \u00b7 move to the real birth date<i>'+fDate(from)+' \u2014 her diary is free across it</i></button>')+
+          alts.map(function(a){
+            return '<button class="asg-b1" onclick="reassign(\''+p.id+'\',\''+a.s.id+'\')">Assign '+esc(a.s.name||a.s.n)+
+              '<i>\u2605 '+a.s.rating+' \u00b7 '+a.s.yrs+' yrs \u00b7 '+a.s.langs.join(", ")+
+              (a.s.langs.indexOf(c.lang)>-1?' \u00b7 speaks her language':'')+' \u00b7 free '+fShort(from)+'\u2013'+fShort(to)+'</i></button>';}).join("")+
+          '<button class="asg-b1" onclick="toVendor(\''+p.id+'\')">Hand it to '+esc(ven(p.vendorId).n)+
+            '<i>they allocate and confirm before the first visit</i></button>'+
+        '</div></div>';});
+  }else{
+    h+='<div class="asg-l">Nothing is waiting</div>'+
+      '<div class="asg-c"><div class="asg-n">Every locked person still works against the date her baby arrived. '+
+      'A decision appears here the moment a birth lands away from the approved due date.</div></div>';}
+
+  if(clash.length){
+    h+='<div class="asg-l">Two lines on one diary</div>';
+    clash.slice(0,6).forEach(function(x){
+      h+='<div class="asg-c"><div class="asg-r"><span class="asg-av" style="background:'+cat("st:"+x.s.id).c+'">'+
+        esc(ini(x.s.n))+'</span><div style="flex:1"><b>'+esc(x.s.n)+'</b><span>'+esc(ven(x.s.v).n)+
+        ' \u00b7 two bookings overlap</span></div><span class="asg-p bad">clash</span></div>'+
+        '<div class="asg-n">'+esc(client(x.pair[0].clientId).n)+' \u00b7 '+esc(svc(x.pair[0].svcId).n)+' ('+
+        fShort(x.pair[0].lockFrom)+'\u2013'+fShort(x.pair[0].lockTo)+') against '+
+        esc(client(x.pair[1].clientId).n)+' \u00b7 '+esc(svc(x.pair[1].svcId).n)+' ('+
+        fShort(x.pair[1].lockFrom)+'\u2013'+fShort(x.pair[1].lockTo)+').</div>'+
+        '<div class="asg-o">'+bestMatches(x.pair[1],x.pair[1].lockFrom,x.pair[1].lockTo)
+          .filter(function(a){return a.free&&a.s.id!==x.s.id;}).slice(0,2).map(function(a){
+            return '<button class="asg-b1" onclick="reassign(\''+x.pair[1].id+'\',\''+a.s.id+'\')">Move the second line to '+
+              esc(a.s.n)+'<i>\u2605 '+a.s.rating+' \u00b7 free across that window</i></button>';}).join("")+
+          '<button class="asg-b1" onclick="toVendor(\''+x.pair[1].id+'\')">Hand the second line to the vendor'+
+          '<i>they resolve it from their own bench</i></button></div></div>';});
+  }
+
+  h+='<div class="asg-l">How each mother asked for her people to be chosen</div><div class="asg-g">';
+  CASES.forEach(function(cs){
+    var c=client(cs.clientId),ls=linesOfCase(cs);
+    var locked=ls.filter(function(p){return p.assign==="staff";}).length;
+    var need=ls.filter(needsDecision).length;
+    h+='<div class="asg-t2'+(need?" bad":"")+'" onclick="focusCase(\''+cs.id+'\')">'+
+      '<b>'+esc(c.n)+'</b><span>'+esc(cs.id)+' \u00b7 '+ls.length+' lines \u00b7 '+
+      (cs.pref==="vendor"?"vendor chooses":cs.pref==="best"?"best match":"named people")+'</span>'+
+      '<span>'+locked+' locked \u00b7 '+(c.birth?"born "+fShort(c.birth):"due "+fShort(c.due))+
+      (need?' \u00b7 <b style="color:#C4657E">'+need+' to decide</b>':'')+'</span></div>';});
+  h+='</div></div>';
+  $("#asgOv").innerHTML='<div class="asg">'+h+'</div>';
+  $("#asgOv").classList.add("on");}
+function kfig(v,l,tone){return '<div class="asg-kf'+(tone?" "+tone:"")+'"><b>'+v+'</b><span>'+l+'</span></div>';}
+function closeAssign(){$("#asgOv").classList.remove("on");}
+function focusCase(id){
+  var cs=caseOf(id);closeAssign();
+  V.role="client";V.client=cs.clientId;V.sel=null;paint();
+  toast("Showing "+first(client(cs.clientId).n)+"\u2019s care plan");}
+
+setRole("client");
+</script><div class="asgov" id="asgOv" onclick="if(event.target===this)closeAssign()"></div>
+<script>window.HAWWA_PORTAL="cal";</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   HAWWA BRIDGE
+   One script, injected into every portal. It does three things:
+   carries a payload from one portal to the next, tells the portal it
+   arrived, and puts the same switcher in the corner of all of them.
+   Keep every file in the same folder — the links are relative.
+   ══════════════════════════════════════════════════════════════════════ */
+(function(){
+'use strict';
+var PORTALS=[
+ {k:'home',   f:'HAWWA_Admin_Landing.html',       n:'Home',              s:'Admin console'},
+ {k:'crm',    f:'HAWWA_CRM.html',                 n:'CRM',               s:'Leads & business development'},
+ {k:'plan',   f:'HAWWA_Care_Plan.html',           n:'Care plan',         s:'Client service selection'},
+ {k:'vendor', f:'HAWWA_Vendor_Portal.html',       n:'Vendor portal',     s:'Registration & delivery'},
+ {k:'svc',    f:'HAWWA_Services_Management.html', n:'Services',          s:'Catalogue & approvals'},
+ {k:'ops',    f:'HAWWA_Operations_Portal.html',   n:'Operations',        s:'Network & delivery'},
+ {k:'cal',    f:'HAWWA_Master_Calendar.html',     n:'Calendar',          s:'Master schedule'}
+];
+var ME=(window.HAWWA_PORTAL||'home');
+var KEY='hawwa.bus';
+
+function enc(o){try{return btoa(unescape(encodeURIComponent(JSON.stringify(o))));}catch(e){return '';}}
+function dec(s){try{return JSON.parse(decodeURIComponent(escape(atob(s))));}catch(e){return null;}}
+function store(o){try{sessionStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+function stored(){try{return JSON.parse(sessionStorage.getItem(KEY)||'null');}catch(e){return null;}}
+
+/* what arrived with this page load */
+var inbox=null;
+(function readInbox(){
+  var h=location.hash||'';
+  var m=h.match(/hawwa=([^&]+)/);
+  if(m){inbox=dec(m[1]);if(inbox)store(inbox);
+    try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+  if(!inbox)inbox=stored();
+})();
+
+function portal(k){return PORTALS.filter(function(p){return p.k===k;})[0];}
+function send(target,kind,data,label){
+  var p=portal(target);if(!p)return;
+  var payload={from:ME,fromName:(portal(ME)||{}).n||ME,kind:kind,label:label||kind,
+    at:new Date().toISOString(),data:data||{}};
+  store(payload);
+  location.href=p.f+'#hawwa='+enc(payload);
+}
+function open_(target){
+  var p=portal(target);if(!p)return;
+  location.href=p.f;
+}
+
+/* ── the switcher, identical in every portal ── */
+var css=document.createElement('style');
+css.textContent=
+'.hwbar{position:fixed;right:16px;bottom:16px;z-index:99999;display:flex;flex-direction:column;'+
+'align-items:flex-end;gap:8px;font-family:Manrope,Nunito,system-ui,sans-serif}'+
+'.hwbtn{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #E3E0F2;'+
+'border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;color:#534AB7;cursor:pointer;'+
+'box-shadow:0 10px 30px rgba(60,52,137,.18);transition:.2s}'+
+'.hwbtn:hover{transform:translateY(-1px);box-shadow:0 14px 36px rgba(60,52,137,.26)}'+
+'.hwmenu{display:none;background:#fff;border:1px solid #E3E0F2;border-radius:18px;'+
+'box-shadow:0 24px 60px rgba(60,52,137,.24);overflow:hidden;width:290px}'+
+'.hwmenu.on{display:block}'+
+'.hwmenu h6{margin:0;padding:13px 16px 9px;font:600 10px/1 Manrope,sans-serif;letter-spacing:.14em;'+
+'text-transform:uppercase;color:#9C99BE;background:#FAF9FE}'+
+'.hwitem{display:flex;gap:11px;align-items:center;padding:11px 16px;cursor:pointer;'+
+'border-top:1px solid #F2F0FA;text-decoration:none}'+
+'.hwitem:hover{background:#F7F5FD}'+
+'.hwitem.me{background:#EFEEFC;cursor:default}'+
+'.hwdot{width:8px;height:8px;border-radius:50%;background:#BEB2EA;flex:none}'+
+'.hwitem.me .hwdot{background:#534AB7}'+
+'.hwn{font:700 13px/1.3 Manrope,sans-serif;color:#2D2B55}'+
+'.hws{font:500 11.5px/1.4 Manrope,sans-serif;color:#7C79A3}'+
+'.hwin{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:99999;max-width:min(760px,92vw);'+
+'background:#fff;border:1px solid #E3E0F2;border-left:4px solid #534AB7;border-radius:16px;'+
+'box-shadow:0 20px 50px rgba(60,52,137,.22);padding:14px 18px;display:flex;gap:14px;align-items:center;'+
+'font-family:Manrope,Nunito,system-ui,sans-serif;animation:hwdrop .35s cubic-bezier(.22,1,.36,1)}'+
+'@keyframes hwdrop{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}'+
+'.hwin b{display:block;font-size:13.5px;color:#2D2B55}'+
+'.hwin span{display:block;font-size:12.5px;color:#7C79A3;margin-top:2px;line-height:1.5}'+
+'.hwin button{border:none;border-radius:999px;padding:9px 16px;font:700 12.5px Manrope,sans-serif;cursor:pointer}'+
+'.hwgo{background:#534AB7;color:#fff}.hwno{background:#F2F0FA;color:#7C79A3}'+
+'.hwwarn{border-left-color:#B58033}';
+document.head.appendChild(css);
+
+var bar=document.createElement('div');
+bar.className='hwbar';
+bar.innerHTML=
+ '<div class="hwmenu" id="hwmenu"><h6>HAWWA portals · same folder</h6>'+
+ PORTALS.map(function(p){
+   return p.k===ME
+     ? '<div class="hwitem me"><span class="hwdot"></span><div><div class="hwn">'+p.n+'</div>'+
+       '<div class="hws">you are here</div></div></div>'
+     : '<a class="hwitem" href="'+p.f+'"><span class="hwdot"></span><div><div class="hwn">'+p.n+'</div>'+
+       '<div class="hws">'+p.s+'</div></div></a>';}).join('')+
+ '<div class="hwitem" style="background:#FAF9FE" onclick="HAWWA.help()"><span class="hwdot" style="background:#B58033"></span>'+
+ '<div><div class="hwn">A link did not open?</div><div class="hws">what to check</div></div></div></div>'+
+ '<button class="hwbtn" onclick="HAWWA.toggle()">◇ '+((portal(ME)||{}).n||'HAWWA')+' · switch portal</button>';
+document.body.appendChild(bar);
+
+function toggle(){document.getElementById('hwmenu').classList.toggle('on');}
+function help(){
+  banner('warn','If a portal does not open',
+    'Every link is relative, so all seven files must sit in one folder with the names in this menu. '+
+    'If you renamed one, the link will 404 — rename it back or edit the list at the top of the bridge script.',null,null);
+  toggle();
+}
+
+/* ── the banner that says where you came from ── */
+function banner(tone,title,text,actionLabel,action){
+  var el=document.createElement('div');
+  el.className='hwin'+(tone==='warn'?' hwwarn':'');
+  el.innerHTML='<div style="flex:1;min-width:0"><b>'+title+'</b><span>'+text+'</span></div>'+
+    (actionLabel?'<button class="hwgo" id="hwact">'+actionLabel+'</button>':'')+
+    '<button class="hwno" id="hwdis">Dismiss</button>';
+  document.body.appendChild(el);
+  el.querySelector('#hwdis').onclick=function(){el.remove();};
+  if(actionLabel)el.querySelector('#hwact').onclick=function(){el.remove();if(action)action();};
+  return el;
+}
+
+window.HAWWA={portals:PORTALS,me:ME,inbox:inbox,send:send,open:open_,toggle:toggle,help:help,
+  banner:banner,clear:function(){try{sessionStorage.removeItem(KEY);}catch(e){}}};
+
+/* let the host portal handle it first; otherwise say something sensible */
+setTimeout(function(){
+  if(!inbox)return;
+  if(window.HAWWA_ON_ARRIVE){try{if(window.HAWWA_ON_ARRIVE(inbox)===true)return;}catch(e){}}
+  banner('','Arrived from '+(inbox.fromName||inbox.from),
+    inbox.label+' — this portal has not been wired to act on it yet, so nothing has changed here.',
+    null,null);
+},600);
+})();
+</script>
+
+<script>
+/* ── this portal has the switcher, and reports what arrives ─────────── */
+(function(){
+window.HAWWA_ON_ARRIVE=function(msg){
+  var d=msg.data||{};
+  var bits=Object.keys(d).slice(0,4).map(function(k){return k+': '+String(d[k]).slice(0,40);}).join(' · ');
+  HAWWA.banner('','Handed over from '+(msg.fromName||msg.from),
+    msg.label+(bits?' — '+bits:'')+'. This portal receives the handover but does not act on it yet; '+
+    'the record is held so the next screen built here can read it.',null,null);
+  return true;
+};
+})();
+</script>
+
+</body></html>
